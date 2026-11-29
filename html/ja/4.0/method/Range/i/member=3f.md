@@ -8,7 +8,7 @@ obj が範囲内に含まれている時に true を返します。
 
 <=> メソッドによる演算により範囲内かどうかを判定するには [Range#cover?](../../../method/Range/i/cover=3f.md) を使用してください。
 
-始端・終端・引数が数値であれば、 [Range#cover?](../../../method/Range/i/cover=3f.md) と同様の動きをします。
+始端と終端が数値であれば、 [Range#cover?](../../../method/Range/i/cover=3f.md) と同様の動きをします。
 
 - **param** `obj` -- 比較対象のオブジェクトを指定します。
 
