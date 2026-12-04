@@ -10,4 +10,4 @@
 
 - **param** `path` -- 探すファイルのパスを指定します。
 
-- **SEE** [Gem::Specification.find_by_path](../../../method/Gem=3a=3aSpecification/s/find_by_path.md), [Gem::Specification#activated?](../../../method/Gem=3a=3aSpecification/i/activated=3f.md)
+- **SEE** [Gem::Specification.find_by_path](../../../method/Gem=3a=3aSpecification/s/find_by_path.md), [Gem::Specification#activated?](../../../method/Gem=3a=3aSpecification/i/activated=3f.md), [Gem::Specification.find_unloaded_by_path](../../../method/Gem=3a=3aSpecification/s/find_unloaded_by_path.md)

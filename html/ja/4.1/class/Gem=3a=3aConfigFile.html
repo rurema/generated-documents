@@ -31,7 +31,7 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-11-29-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-04-a/dist/ruby+stdlib.wasm">
 <meta name="rurema-run-help" content="../doc/help.html#run">
 <script type="module" src="../js/run.js"></script>
 
@@ -162,6 +162,10 @@
 
 <li><a href="#I_COOLDOWN--3D">cooldown=</a></li>
 
+<li><a href="#I_CREDENTIAL_STORE">credential_store</a></li>
+
+<li><a href="#I_CREDENTIAL_STORE--3D">credential_store=</a></li>
+
 <li><a href="#I_CREDENTIALS_PATH">credentials_path</a></li>
 
 <li><a href="#I_DISABLE_DEFAULT_GEM_SERVER">disable_default_gem_server</a></li>
@@ -256,6 +260,8 @@
 
 <li><a href="#C_-D-E-F-A-U-L-T_-C-O-O-L-D-O-W-N">DEFAULT_COOLDOWN</a></li>
 
+<li><a href="#C_-D-E-F-A-U-L-T_-C-R-E-D-E-N-T-I-A-L_-S-T-O-R-E">DEFAULT_CREDENTIAL_STORE</a></li>
+
 <li><a href="#C_-D-E-F-A-U-L-T_-G-L-O-B-A-L_-G-E-M_-C-A-C-H-E">DEFAULT_GLOBAL_GEM_CACHE</a></li>
 
 <li><a href="#C_-D-E-F-A-U-L-T_-I-N-S-T-A-L-L_-E-X-T-E-N-S-I-O-N_-I-N_-L-I-B">DEFAULT_INSTALL_EXTENSION_IN_LIB</a></li>
@@ -330,7 +336,7 @@
 </p>
 <p>
 キーは rubygems.org の場合は <code>:rubygems</code>、それ以外の場合はホスト名のシンボルで、値は API キーです。認証情報ファイル(<a href="../method/Gem=3a=3aConfigFile/i/credentials_path.html">Gem::ConfigFile#credentials_path</a>)が無いときは、設定ファイルから読み込んだハッシュをそのまま返します。
-<code>credential_store</code> 設定で OS の認証情報ストアに保存したキーは含まれません。
+<code>credential_store</code> 設定で認証情報ストアに保存したキーは含まれません。
 </p>
 <p>
 [SEE_ALSO] <a href="../method/Gem=3a=3aConfigFile/i/credentials_path.html">Gem::ConfigFile#credentials_path</a>, <a href="../method/Gem=3a=3aConfigFile/i/set_api_key.html">Gem::ConfigFile#set_api_key</a>
@@ -497,6 +503,43 @@ Bundler の <code>cooldown</code> 設定も読み込まれ、この設定との�
 </dl>
 <p>
 [SEE_ALSO] <a href="../method/Gem=3a=3aConfigFile/i/cooldown.html">Gem::ConfigFile#cooldown</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_CREDENTIAL_STORE"><code>credential_store -&gt; bool | String</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Gem=3a=3aConfigFile/i/credential_store.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Gem/ConfigFile.html#method-i-credential_store">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/rubygems/config_file.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+API キーなどの認証情報を、平文の認証情報ファイルの代わりに認証情報ストアに保存し、そこから読み出すかどうかを返します。
+</p>
+<p>
+実験的な機能です。真の場合は、OS の標準の認証情報ストア(macOS の Keychain、Linux の Secret Service、Windows の Credential Manager)が使える環境でそれを使います。文字列の場合は、サードパーティの gem が登録した名前付きのバックエンド(例: <code>&quot;1password&quot;</code>)を使います。偽の場合は認証情報ファイルを使います。デフォルトは偽(<a href="../method/Gem=3a=3aConfigFile/c/DEFAULT_CREDENTIAL_STORE.html">Gem::ConfigFile::DEFAULT_CREDENTIAL_STORE</a>)です。
+</p>
+<p>
+環境変数 <code>RUBYGEMS_CREDENTIAL_STORE</code> で初期値を指定でき、設定ファイルの <code>credential_store</code> キーがあればそちらが優先されます。環境変数と設定ファイルの値は、大文字小文字を区別せず <code>true</code>・<code>1</code>・<code>yes</code>・<code>on</code>・<code>t</code>・<code>y</code> のいずれかなら真に、<code>false</code>・<code>0</code>・<code>no</code>・<code>off</code>・<code>f</code>・<code>n</code> のいずれかなら偽に読み替えられます。空の値は無視され、それ以外の値はバックエンド名の文字列としてそのまま使われます。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Gem=3a=3aConfigFile/i/credential_store=3d.html">Gem::ConfigFile#credential_store=</a>, <a href="../method/Gem=3a=3aConfigFile/i/api_keys.html">Gem::ConfigFile#api_keys</a>, <a href="../method/Gem=3a=3aConfigFile/i/rubygems_api_key.html">Gem::ConfigFile#rubygems_api_key</a>, <a href="../method/Gem=3a=3aConfigFile/i/set_api_key.html">Gem::ConfigFile#set_api_key</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_CREDENTIAL_STORE--3D"><code>credential_store=(store)</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Gem=3a=3aConfigFile/i/credential_store=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Gem/ConfigFile.html#method-i-credential_store-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/rubygems/config_file.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+API キーなどの認証情報を、平文の認証情報ファイルの代わりに認証情報ストアに保存し、そこから読み出すかどうかを設定します。
+</p>
+<p>
+環境変数や設定ファイルの値と違って、<code>store</code> は読み替えられずにそのまま保存されます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>store</code>:</dt>
+<dd>
+真を指定すると OS の標準の認証情報ストアを使います。名前付きのバックエンドを使う場合はその名前を文字列で指定します。偽を指定すると認証情報ファイルを使います。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Gem=3a=3aConfigFile/i/credential_store.html">Gem::ConfigFile#credential_store</a>
 </p>
 </dd>
 
@@ -737,7 +780,7 @@ rubygems.org の API キーを返します。
 </p>
 <p>
 未設定の場合は nil を返します。
-<code>credential_store</code> 設定で OS の認証情報ストアに保存したキーがあれば、そちらを返します。
+<code>credential_store</code> 設定で認証情報ストアに保存したキーがあれば、そちらを返します。
 </p>
 <p>
 [SEE_ALSO] <a href="../method/Gem=3a=3aConfigFile/i/rubygems_api_key=3d.html">Gem::ConfigFile#rubygems_api_key=</a>
@@ -749,6 +792,7 @@ rubygems.org の API キーを返します。
 <dd class="method-description">
 <p>
 rubygems.org の API キーを設定し、認証情報ファイルに書き込みます。
+<code>credential_store</code> 設定が有効なときは、認証情報ファイルではなく認証情報ストアに保存します。ストアに保存できなかった場合は、警告を出力して認証情報ファイルに書き込みます。
 </p>
 <dl>
 <dt class='method-param'>[PARAM] <code>api_key</code>:</dt>
@@ -769,7 +813,7 @@ API キーを文字列で指定します。
 </p>
 <p>
 認証情報ファイルは、パーミッション 0600 で作られます。
-<code>credential_store</code> 設定が有効なときは、認証情報ファイルではなく OS の認証情報ストアに保存します。
+<code>credential_store</code> 設定が有効なときは、認証情報ファイルではなく認証情報ストアに保存します。ストアに保存できなかった場合は、警告を出力して認証情報ファイルに書き込みます。
 </p>
 <dl>
 <dt class='method-param'>[PARAM] <code>host</code>:</dt>
@@ -882,7 +926,7 @@ HTTPS 接続で使う OpenSSL の検証モードを返します。
 <dl>
 <dt>[RETURN]</dt>
 <dd>
-認証情報ストアのキーを消せたかどうかと、認証情報ファイルを消せたかどうかの 2 要素の配列を返します。
+認証情報ストアのキーを消せたかどうかと、認証情報ファイルを消せたかどうかの 2 要素の配列を返します。認証情報ストアを使っていない場合や、使えない場合は、1 つ目の要素は真です。
 </dd>
 </dl>
 <p>
@@ -1054,6 +1098,14 @@ YAML の読み書きに、RubyGems 内蔵の pure Ruby のシリアライザで�
 <dd class="method-description">
 <p>
 <a href="../method/Gem=3a=3aConfigFile/i/cooldown.html">Gem::ConfigFile#cooldown</a> のデフォルト値です。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-D-E-F-A-U-L-T_-C-R-E-D-E-N-T-I-A-L_-S-T-O-R-E"><code>DEFAULT_CREDENTIAL_STORE -&gt; false</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Gem=3a=3aConfigFile/c/DEFAULT_CREDENTIAL_STORE.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Gem/ConfigFile.html#method-c-DEFAULT_CREDENTIAL_STORE">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/rubygems/config_file.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+<a href="../method/Gem=3a=3aConfigFile/i/credential_store.html">Gem::ConfigFile#credential_store</a> のデフォルト値です。
 </p>
 </dd>
 

@@ -31,7 +31,7 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-11-29-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-04-a/dist/ruby+stdlib.wasm">
 <meta name="rurema-run-help" content="../doc/help.html#run">
 <script type="module" src="../js/run.js"></script>
 
@@ -172,7 +172,11 @@ package<span class="p">.</span><span class="nf">spec</span><span class="p">.</sp
 
 <li><a href="#I_BUILD">build</a></li>
 
+<li><a href="#I_BUILD_CONTENT_ADDRESSABLE_FILE">build_content_addressable_file</a></li>
+
 <li><a href="#I_CHECKSUMS">checksums</a></li>
+
+<li><a href="#I_CONTENT_ADDRESS">content_address</a></li>
 
 <li><a href="#I_CONTENTS">contents</a></li>
 
@@ -221,13 +225,24 @@ package<span class="p">.</span><span class="nf">spec</span><span class="p">.</sp
 <h2>特異メソッド</h2>
 <dl>
 
-<dt class="method-heading" id="S_BUILD"><code>build(spec, skip_validation = false, strict_validation = false, file_name = nil) -&gt; String</code><span class="method-since-badge">Ruby 2.0.0 から</span><span class="permalink">[<a href="../method/Gem=3a=3aPackage/s/build.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Gem/Package.html#method-c-build">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/rubygems/package.md">edit</a>]</span></dt>
+<dt class="method-heading" id="S_BUILD"><code>build(spec, skip_validation = false, strict_validation = false, file_name = nil, content_addressable: false) -&gt; String</code><span class="method-since-badge">Ruby 2.0.0 から</span><span class="permalink">[<a href="../method/Gem=3a=3aPackage/s/build.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Gem/Package.html#method-c-build">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/rubygems/package.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 <code>spec</code> から <code>.gem</code> ファイルを作り、作ったファイルの名前を返します。
 </p>
 <p>
 ファイルはカレントディレクトリに作られ、<code>Successfully built RubyGem</code> から始まるメッセージを出力します。ファイル名は <code>file_name</code> を指定した場合はそれに、そうでない場合は <a href="../method/Gem=3a=3aSpecification/i/file_name.html">Gem::Specification#file_name</a> になります。
+<code>content_addressable</code> に真を指定した場合は、ファイル名は <code>.gem</code> ファイルの内容の SHA-256 ダイジェストの先頭 8 文字を使った <code>名前-バージョン-ダイジェスト.gem</code>(例: <code>example-1.0-01234567.gem</code>)になります。
+</p>
+<p>
+content-addressable な <code>.gem</code> ファイルを作るには、<code>spec</code> が次の条件を満たす必要があります。
+</p>
+<p>
+* <a href="../method/Gem=3a=3aSpecification/i/platform.html">Gem::Specification#platform</a> が <a href="../method/Gem=3a=3aPlatform/c/RUBY.html">Gem::Platform::RUBY</a> 以外のプラットフォームである。
+* <a href="../method/Gem=3a=3aSpecification/i/required_ruby_version.html">Gem::Specification#required_ruby_version</a> が <code>~&gt; X.Y.0</code> の形式の単一の条件で、単一の Ruby の ABI を表している。
+</p>
+<p>
+また、content-addressable な gem をインストールできるのは RubyGems 4.1 以降なので、<code>spec</code> の <a href="../method/Gem=3a=3aSpecification/i/required_rubygems_version.html">Gem::Specification#required_rubygems_version</a> は <code>&gt;= 4.1.0.a</code> を満たす条件に書き換えられます。
 </p>
 <dl>
 <dt class='method-param'>[PARAM] <code>spec</code>:</dt>
@@ -246,13 +261,30 @@ package<span class="p">.</span><span class="nf">spec</span><span class="p">.</sp
 <dd>
 作る <code>.gem</code> ファイルの名前を指定します。
 </dd>
+</dl>
+<p>
+<code>content_addressable</code> と同時には指定できません。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>content_addressable</code>:</dt>
+<dd>
+真を指定すると、内容から求めたダイジェストを名前に含む content-addressable な <code>.gem</code> ファイルを作ります。デフォルトは偽です。
+</dd>
 <dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
 <dd>
 <code>skip_validation</code> と <code>strict_validation</code> がともに真の場合に発生します。
 </dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>content_addressable</code> が真のときに、<code>file_name</code> を同時に指定した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>content_addressable</code> が真のときに、<code>spec</code> が上記の条件を満たさない場合、または <code>required_rubygems_version</code> が <code>&gt;= 4.1.0.a</code> を除外する条件になっている場合に発生します。
+</dd>
 </dl>
 <p>
-[SEE_ALSO] <a href="../method/Gem=3a=3aPackage/i/build.html">Gem::Package#build</a>
+[SEE_ALSO] <a href="../method/Gem=3a=3aPackage/i/build.html">Gem::Package#build</a>, <a href="../method/Gem=3a=3aPackage/i/build_content_addressable_file.html">Gem::Package#build_content_addressable_file</a>
 </p>
 </dd>
 
@@ -335,6 +367,35 @@ YAML 文字列は <code>--- !ruby/object:Gem::Specification</code> で始まり�
 </dd>
 
 
+<dt class="method-heading" id="I_BUILD_CONTENT_ADDRESSABLE_FILE"><code>build_content_addressable_file(skip_validation = false, strict_validation = false) -&gt; String</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Gem=3a=3aPackage/i/build_content_addressable_file.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Gem/Package.html#method-i-build_content_addressable_file">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/rubygems/package.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+<a href="../method/Gem=3a=3aPackage/i/spec=3d.html">Gem::Package#spec=</a> で設定した仕様から、内容のダイジェストを名前に含む content-addressable な <code>.gem</code> ファイルを書き出し、書き出したファイルの名前を返します。
+</p>
+<p>
+ファイルはカレントディレクトリに <code>名前-バージョン-ダイジェスト.gem</code>(例: <code>example-1.0-01234567.gem</code>)の名前で作られます。
+Ruby の ABI は <a href="../method/Gem=3a=3aSpecification/i/required_ruby_version.html">Gem::Specification#required_ruby_version</a> から決まり、<a href="../method/Gem=3a=3aSpecification/i/required_rubygems_version.html">Gem::Specification#required_rubygems_version</a> は <code>&gt;= 4.1.0.a</code> を満たす条件に書き換えられます。書き出したファイル名・プラットフォーム・Ruby の ABI を標準出力に表示します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>skip_validation</code>:</dt>
+<dd>
+真を指定すると <a href="../method/Gem=3a=3aSpecification/i/validate.html">Gem::Specification#validate</a> を実行しません。
+</dd>
+<dt class='method-param'>[PARAM] <code>strict_validation</code>:</dt>
+<dd>
+真を指定すると、警告も検証エラーとして扱います。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+仕様のプラットフォームが未設定か <a href="../method/Gem=3a=3aPlatform/c/RUBY.html">Gem::Platform::RUBY</a> の場合、<code>required_ruby_version</code> が単一の Ruby の ABI を表していない場合、または <code>required_rubygems_version</code> が <code>&gt;= 4.1.0.a</code> を除外する条件になっている場合に発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Gem=3a=3aPackage/s/build.html">Gem::Package.build</a>, <a href="../method/Gem=3a=3aPackage/i/content_address.html">Gem::Package#content_address</a>
+</p>
+</dd>
+
+
 <dt class="method-heading" id="I_CHECKSUMS"><code>checksums -&gt; {String =&gt; {String =&gt; String}}</code><span class="method-since-badge">Ruby 2.0.0 から</span><span class="permalink">[<a href="../method/Gem=3a=3aPackage/i/checksums.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Gem/Package.html#method-i-checksums">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/rubygems/package.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
@@ -346,6 +407,26 @@ YAML 文字列は <code>--- !ruby/object:Gem::Specification</code> で始まり�
 </p>
 <p>
 [SEE_ALSO] <a href="../method/Gem=3a=3aPackage/i/verify.html">Gem::Package#verify</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_CONTENT_ADDRESS"><code>content_address -&gt; String | nil</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Gem=3a=3aPackage/i/content_address.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Gem/Package.html#method-i-content_address">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/rubygems/package.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+<code>.gem</code> ファイルの名前が主張する content address を、ファイルの内容の SHA-256 ダイジェストと照合したうえで返します。
+</p>
+<p>
+ファイル名が content address を主張していない場合(<code>名前-バージョン-プラットフォーム.gem</code> の形など)や、仕様が content-addressable な gem の条件を満たさない場合、<code>.gem</code> ファイルのパスが分からない場合は nil を返します。
+</p>
+<dl>
+<dt>[EXCEPTION] <code>Gem::InstallError</code>:</dt>
+<dd>
+ファイル名の content address が、ファイルの内容のダイジェストと一致しない場合に発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Gem=3a=3aPackage/i/build_content_addressable_file.html">Gem::Package#build_content_addressable_file</a>, <a href="../method/Gem=3a=3aSpecification/i/content_address.html">Gem::Specification#content_address</a>
 </p>
 </dd>
 

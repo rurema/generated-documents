@@ -31,7 +31,7 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-11-29-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-04-a/dist/ruby+stdlib.wasm">
 <meta name="rurema-run-help" content="../doc/help.html#run">
 <script type="module" src="../js/run.js"></script>
 
@@ -161,6 +161,8 @@ Gem パッケージのメタデータを扱うためのクラスです。
 
 <li><a href="#S_FIND_INACTIVE_BY_PATH">find_inactive_by_path</a></li>
 
+<li><a href="#S_FIND_UNLOADED_BY_PATH">find_unloaded_by_path</a></li>
+
 <li><a href="#S_FROM_YAML">from_yaml</a></li>
 
 <li><a href="#S_LATEST_SPEC_FOR">latest_spec_for</a></li>
@@ -241,6 +243,10 @@ Gem パッケージのメタデータを扱うためのクラスです。
 <li><a href="#I_CERT_CHAIN--3D">cert_chain=</a></li>
 
 <li><a href="#I_CONFLICTS">conflicts</a></li>
+
+<li><a href="#I_CONTENT_ADDRESS">content_address</a></li>
+
+<li><a href="#I_CONTENT_ADDRESS--3D">content_address=</a></li>
 
 <li><a href="#I_DATE">date</a></li>
 
@@ -375,6 +381,8 @@ Gem パッケージのメタデータを扱うためのクラスです。
 <li><a href="#I_REQUIREMENTS--3D">requirements=</a></li>
 
 <li><a href="#I_RI_DIR">ri_dir</a></li>
+
+<li><a href="#I_RUBY_ABI">ruby_abi</a></li>
 
 <li><a href="#I_RUBYGEMS_VERSION">rubygems_version</a></li>
 
@@ -729,7 +737,30 @@ extend しているため、代わりに <a href="../method/Gem=3a=3aSpecificati
 </dd>
 </dl>
 <p>
-[SEE_ALSO] <a href="../method/Gem=3a=3aSpecification/s/find_by_path.html">Gem::Specification.find_by_path</a>, <a href="../method/Gem=3a=3aSpecification/i/activated=3f.html">Gem::Specification#activated?</a>
+[SEE_ALSO] <a href="../method/Gem=3a=3aSpecification/s/find_by_path.html">Gem::Specification.find_by_path</a>, <a href="../method/Gem=3a=3aSpecification/i/activated=3f.html">Gem::Specification#activated?</a>, <a href="../method/Gem=3a=3aSpecification/s/find_unloaded_by_path.html">Gem::Specification.find_unloaded_by_path</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_FIND_UNLOADED_BY_PATH"><code>find_unloaded_by_path(path) -&gt; Gem::Specification | nil</code><span class="method-since-badge">Ruby 4.0.2 から</span><span class="permalink">[<a href="../method/Gem=3a=3aSpecification/s/find_unloaded_by_path.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Gem/Specification.html#method-c-find_unloaded_by_path">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/rubygems/specification.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+指定した <code>path</code> にマッチするファイルを含む仕様書のうち、同じ名前の gem がまだ読み込まれていないものの中からもっとも合致するものを返します。
+</p>
+<p>
+<a href="../method/Gem=3a=3aSpecification/s/find_inactive_by_path.html">Gem::Specification.find_inactive_by_path</a> は activate されていない仕様書から探しますが、このメソッドは <a href="../method/Gem/m/loaded_specs.html">Gem?.loaded_specs</a> に同じ名前の gem がある仕様書を除きます。
+</p>
+<p>
+見つからなかった場合は nil を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>path</code>:</dt>
+<dd>
+探すファイルのパスを指定します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Gem=3a=3aSpecification/s/find_inactive_by_path.html">Gem::Specification.find_inactive_by_path</a>, <a href="../method/Gem=3a=3aSpecification/s/find_by_path.html">Gem::Specification.find_by_path</a>
 </p>
 </dd>
 
@@ -1265,6 +1296,39 @@ gem をインストールするベースディレクトリのフルパスを返�
 </span></code></pre>
 <p>
 [SEE_ALSO] <a href="../method/Gem=3a=3aSpecification/i/has_conflicts=3f.html">Gem::Specification#has_conflicts?</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_CONTENT_ADDRESS"><code>content_address -&gt; String | nil</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Gem=3a=3aSpecification/i/content_address.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Gem/Specification.html#method-i-content_address">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/rubygems/specification.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+この gem の content address(gem ファイルの内容の SHA-256 ダイジェストの先頭部分)を返します。
+</p>
+<p>
+content-addressable な gem では、ファイル名やインストール先の名前でプラットフォームの代わりに使われます(例: <code>example-1.0-78be552b</code> の <code>78be552b</code>)。
+content-addressable でない gem では nil を返します。
+content address は小文字の 16 進数 8 文字以上 64 文字以下の文字列です。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Gem=3a=3aSpecification/i/content_address=3d.html">Gem::Specification#content_address=</a>, <a href="../method/Gem=3a=3aPackage/s/build.html">Gem::Package.build</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_CONTENT_ADDRESS--3D"><code>content_address=(address)</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Gem=3a=3aSpecification/i/content_address=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Gem/Specification.html#method-i-content_address-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/rubygems/specification.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+この gem の content address を設定します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>address</code>:</dt>
+<dd>
+content address を小文字の 16 進数の文字列で指定します。content-addressable でない gem では nil を指定します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Gem=3a=3aSpecification/i/content_address.html">Gem::Specification#content_address</a>
 </p>
 </dd>
 
@@ -2080,6 +2144,20 @@ API ドキュメントを生成するときに rdoc コマンドに与えるオ�
 </p>
 <p>
 [SEE_ALSO] <a href="../method/Gem=3a=3aSpecification/i/doc_dir.html">Gem::Specification#doc_dir</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_RUBY_ABI"><code>ruby_abi -&gt; String | nil</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Gem=3a=3aSpecification/i/ruby_abi.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Gem/Specification.html#method-i-ruby_abi">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/rubygems/specification.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+この gem が対象とする Ruby の ABI を、<a href="../method/Gem=3a=3aSpecification/i/required_ruby_version.html">Gem::Specification#required_ruby_version</a> から求めて <code>&quot;X.Y&quot;</code> 形式の文字列で返します。
+</p>
+<p>
+<code>required_ruby_version</code> が <code>~&gt; X.Y.0</code> の形式の単一の条件である場合だけ ABI を求められます。それ以外の場合は nil を返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Gem=3a=3aSpecification/i/required_ruby_version.html">Gem::Specification#required_ruby_version</a>, <a href="../method/Gem/m/ruby_abi.html">Gem?.ruby_abi</a>
 </p>
 </dd>
 
