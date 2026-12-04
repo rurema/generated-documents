@@ -20,6 +20,7 @@ Gem パッケージのメタデータを扱うためのクラスです。
 - [find_by_name](../method/Gem=3a=3aSpecification/s/find_by_name.md)
 - [find_by_path](../method/Gem=3a=3aSpecification/s/find_by_path.md)
 - [find_inactive_by_path](../method/Gem=3a=3aSpecification/s/find_inactive_by_path.md)
+- [find_unloaded_by_path](../method/Gem=3a=3aSpecification/s/find_unloaded_by_path.md)
 - [from_yaml](../method/Gem=3a=3aSpecification/s/from_yaml.md)
 - [latest_spec_for](../method/Gem=3a=3aSpecification/s/latest_spec_for.md)
 - [latest_specs](../method/Gem=3a=3aSpecification/s/latest_specs.md)
