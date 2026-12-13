@@ -6,18 +6,22 @@ since_by_name=
 until_by_name=
 rbs_sig={"overloads":[{"segments":[["t","(*path file_name) -> "],["c","Integer"]],"params":["file_name"],"arity":[0,null]}]}
 
-### def File.delete(*filename)    -> Integer
-### def File.unlink(*filename)    -> Integer
+### def File.delete(*filename, recursive: false)    -> Integer
+### def File.unlink(*filename, recursive: false)    -> Integer
 
 ファイルを削除します。削除したファイルの数を返します。
 削除に失敗した場合は例外 [c:Errno::EXXX] が発生します。
 
 このメソッドは通常ファイルの削除用で、ディレクトリの削除には
 [m:Dir.rmdir] を使います。
+`recursive` に true を指定すると、ディレクトリも中身ごと削除します。
 
 - **param** `filename` -- ファイル名を表す文字列を指定します。
 
+- **param** `recursive` -- true を指定すると、ディレクトリも中身ごと削除します。
+
 - **raise** `Errno::EXXX` -- 失敗した場合に発生します。
+- **raise** `ArgumentError` -- `recursive` が true か false でない場合に発生します。
 
 ```ruby title="例"
 IO.write("test.txt", "test")
@@ -30,4 +34,19 @@ rescue
   p $!  # => #<Errno::ENOENT: No such file or directory @ unlink_internal - test.txt>
 end
 ```
+
+`recursive` が true の場合、`filename` がディレクトリであれば、その中のファイルやディレクトリをすべて削除してからディレクトリ自身を削除します。
+`filename` やディレクトリの中にあるシンボリックリンクは、リンク先をたどらずにリンク自体を削除します。
+戻り値は実際に削除したファイルやディレクトリの数ではなく、引数に指定したパスの数です。
+ルートディレクトリや、`.`、`..` で終わるパスを指定すると例外が発生します。
+途中で例外が発生した場合、それまでに削除したものは削除されたままです。
+
+```ruby title="例"
+Dir.mkdir("tree/subdir", parents: true)
+File.write("tree/subdir/file", "content")
+p File.unlink("tree", recursive: true)  # => 1
+p Dir.exist?("tree")                    # => false
+```
+
+- **SEE** [m:FileUtils?.rm_r]
 

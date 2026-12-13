@@ -31,7 +31,7 @@
 <script src="../../../js/search_init.js"></script>
 <script defer src="../../../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-12-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-13-a/dist/ruby+stdlib.wasm">
 <meta name="rurema-run-help" content="../../../doc/help.html#run">
 <script type="module" src="../../../js/run.js"></script>
 
@@ -81,9 +81,9 @@
 <main>
 <dl class="methodlist">
 
-<dt class="method-heading" id="S_DELETE"><code>delete(path) -&gt; 0</code><span class="permalink">[<a href="../../../method/Dir/s/delete.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Dir.html#method-c-delete">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Dir.md">edit</a>]</span></dt>
-<dt class="method-heading"><code>rmdir(path) -&gt; 0</code></dt>
-<dt class="method-heading"><code>unlink(path) -&gt; 0</code></dt>
+<dt class="method-heading" id="S_DELETE"><code>delete(path, parents: false, ignore_non_empty: false) -&gt; 0</code><span class="permalink">[<a href="../../../method/Dir/s/delete.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Dir.html#method-c-delete">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Dir.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>rmdir(path, parents: false, ignore_non_empty: false) -&gt; 0</code></dt>
+<dt class="method-heading"><code>unlink(path, parents: false, ignore_non_empty: false) -&gt; 0</code></dt>
 <dt class="rbs-signature"><code>(path dirname) &rarr; 0</code></dt>
 <dd class="method-description">
 <p>
@@ -94,14 +94,47 @@
 <dd>
 ディレクトリのパスを文字列で指定します。
 </dd>
+<dt class='method-param'>[PARAM] <code>parents</code>:</dt>
+<dd>
+true を指定すると、<code>path</code> を削除したあと、空の親ディレクトリも続けて削除します。
+</dd>
+<dt class='method-param'>[PARAM] <code>ignore_non_empty</code>:</dt>
+<dd>
+true を指定すると、<code>path</code> や親ディレクトリが空でない場合に例外を発生させず、そこで削除を止めて 0 を返します。<code>:parents</code> を指定すると、<code>path</code> 自身は削除できなければ例外が発生しますが、親ディレクトリが空でない場合や存在しない場合は例外を発生させず、そこで削除を止めて 0 を返します。<code>:parents</code> は <code>parents</code> が true の場合にだけ意味があります。
+</dd>
 <dt>[EXCEPTION] <code>Errno::EXXX</code>:</dt>
 <dd>
 失敗した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>parents</code> が true か false でない場合や、<code>ignore_non_empty</code> が true、false、<code>:parents</code> のいずれでもない場合に発生します。
 </dd>
 </dl>
 <span class="caption">例</span>
 <pre class="highlight ruby"><code><span class="no">Dir</span><span class="p">.</span><span class="nf">delete</span><span class="p">(</span><span class="s2">"</span><span class="s2">/tmp/hoge-jbrYBh.tmp</span><span class="s2">"</span><span class="p">)</span>
 </code></pre>
+<p>
+<code>parents</code> が true の場合、<code>path</code> を削除したあと、親ディレクトリを <code>path</code> に近いほうから順に削除します。
+<code>ignore_non_empty</code> を指定していなければ、空でない親ディレクトリに達したところで <a href="../../../class/Errno=3a=3aENOTEMPTY.html">Errno::ENOTEMPTY</a> が発生します。例外が発生しても、それまでに削除したディレクトリは削除されたままです。ファイルシステムのルートと、<code>./foo</code> のような相対パスの先頭の <code>.</code> は削除しません。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="no">Dir</span><span class="p">.</span><span class="nf">mkdir</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo/bar/baz</span><span class="s2">"</span>, <span class="ss">parents:</span> <span class="k">true</span><span class="p">)</span>
+<span class="nb">p</span> <span class="no">Dir</span><span class="p">.</span><span class="nf">rmdir</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo/bar/baz</span><span class="s2">"</span>, <span class="ss">parents:</span> <span class="k">true</span><span class="p">)</span>  <span class="c1"># =&gt; 0
+</span><span class="nb">p</span> <span class="no">Dir</span><span class="p">.</span><span class="nf">exist?</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span><span class="p">)</span>                        <span class="c1"># =&gt; false
+</span>
+<span class="no">Dir</span><span class="p">.</span><span class="nf">mkdir</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo/bar</span><span class="s2">"</span>, <span class="ss">parents:</span> <span class="k">true</span><span class="p">)</span>
+<span class="nb">p</span> <span class="no">Dir</span><span class="p">.</span><span class="nf">rmdir</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span>, <span class="ss">ignore_non_empty:</span> <span class="k">true</span><span class="p">)</span> <span class="c1"># =&gt; 0
+</span><span class="nb">p</span> <span class="no">Dir</span><span class="p">.</span><span class="nf">exist?</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo/bar</span><span class="s2">"</span><span class="p">)</span>                    <span class="c1"># =&gt; true
+</span>
+<span class="no">File</span><span class="p">.</span><span class="nf">write</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo/file</span><span class="s2">"</span>, <span class="s2">"</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">p</span> <span class="no">Dir</span><span class="p">.</span><span class="nf">rmdir</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo/bar</span><span class="s2">"</span>, <span class="ss">parents:</span> <span class="k">true</span>, <span class="ss">ignore_non_empty:</span> <span class="ss">:parents</span><span class="p">)</span> <span class="c1"># =&gt; 0
+</span><span class="nb">p</span> <span class="no">Dir</span><span class="p">.</span><span class="nf">exist?</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo/bar</span><span class="s2">"</span><span class="p">)</span>                    <span class="c1"># =&gt; false
+</span><span class="nb">p</span> <span class="no">Dir</span><span class="p">.</span><span class="nf">exist?</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span><span class="p">)</span>                        <span class="c1"># =&gt; true
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../../../method/FileUtils/m/rmdir.html">FileUtils?.rmdir</a>
+</p>
 </dd>
 
 
