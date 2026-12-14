@@ -31,7 +31,7 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-13-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-14-a/dist/ruby+stdlib.wasm">
 <meta name="rurema-run-help" content="../doc/help.html#run">
 <script type="module" src="../js/run.js"></script>
 
@@ -331,6 +331,10 @@ b <span class="o">=</span> s<span class="p">.</span><span class="nf">encode</spa
 <li><a href="#I_BIT_FLIP">bit_flip</a></li>
 
 <li><a href="#I_BIT_GET">bit_get</a></li>
+
+<li><a href="#I_BIT_INDEX">bit_index</a></li>
+
+<li><a href="#I_BIT_PUT">bit_put</a></li>
 
 <li><a href="#I_BIT_SET">bit_set</a></li>
 
@@ -2204,6 +2208,8 @@ s <span class="o">=</span> <span class="s2">"</span><span class="s2">\x00\xFF</s
 
 
 <dt class="method-heading" id="I_BIT_GET"><code>bit_get(offset, lsb_first: true) -&gt; Integer | nil</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/String/i/bit_get.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/String.html#method-i-bit_get">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/String.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>bit_get(offset, length, lsb_first: true) -&gt; Integer | nil</code></dt>
+<dt class="method-heading"><code>bit_get(range, lsb_first: true) -&gt; Integer | nil</code></dt>
 <dd class="method-description">
 <p>
 0 から数えたビット位置 <code>offset</code> のビットを <code>0</code> か <code>1</code> の整数で返します。
@@ -2212,12 +2218,26 @@ s <span class="o">=</span> <span class="s2">"</span><span class="s2">\x00\xFF</s
 <code>offset</code> が <code>self</code> の範囲を超える場合は <code>nil</code> を返します。
 </p>
 <p>
-既定では、各バイト内のビットは最下位ビット(LSB)から最上位ビット(MSB)の順に番号が付きます。<code>lsb_first</code> に <code>false</code> を指定すると、バイトの並び順はそのままに、各バイト内のビット番号だけが最上位ビット(MSB)から最下位ビット(LSB)の順になります。
+<code>length</code> を指定すると、<code>offset</code> から <code>length</code> ビット分を 1 つの非負の整数として返します。<code>range</code> を指定すると、<code>range</code> が示すビットの範囲を 1 つの非負の整数として返します。範囲の最初のビットが結果の最下位ビットになり、範囲の幅に上限はありません(64 ビットを超える場合は大きな整数を返します)。範囲の端点に負の値を指定しても <code>self</code> の末尾から数えることはありません。末尾まで読むには終端のない範囲を使います。
+</p>
+<p>
+範囲の一部が <code>self</code> の末尾を超える場合は、切り詰められるのではなく <code>nil</code> を返します。ビット数が 0 の範囲は <code>0</code> を返しますが、その開始位置が <code>self</code> の末尾を超えている場合は <code>nil</code> を返します。
+</p>
+<p>
+既定では、各バイト内のビットは最下位ビット(LSB)から最上位ビット(MSB)の順に番号が付きます。<code>lsb_first</code> に <code>false</code> を指定すると、バイトの並び順はそのままに、各バイト内のビット番号だけが最上位ビット(MSB)から最下位ビット(LSB)の順になります。範囲を読む場合は、範囲の最初のビットが結果の最上位ビットになります。
 </p>
 <dl>
 <dt class='method-param'>[PARAM] <code>offset</code>:</dt>
 <dd>
 取得するビットの位置を 0 から数えた整数で指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>length</code>:</dt>
+<dd>
+取得するビット数を指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>range</code>:</dt>
+<dd>
+取得するビットの範囲を <a href="../class/Range.html">Range</a> オブジェクトで指定します。
 </dd>
 <dt class='method-param'>[PARAM] <code>lsb_first</code>:</dt>
 <dd>
@@ -2225,15 +2245,23 @@ s <span class="o">=</span> <span class="s2">"</span><span class="s2">\x00\xFF</s
 </dd>
 <dt>[RETURN]</dt>
 <dd>
-<code>offset</code> のビットが立っていれば <code>1</code>、立っていなければ <code>0</code> を返します。<code>offset</code> が <code>self</code> の範囲を超える場合は <code>nil</code> を返します。
+<code>length</code> と <code>range</code> を指定しない場合は、<code>offset</code> のビットが立っていれば <code>1</code>、立っていなければ <code>0</code> を返します。指定した場合は、その範囲のビットを整数として返します。どちらの場合も、対象が <code>self</code> の範囲を超える場合は <code>nil</code> を返します。
 </dd>
 <dt>[EXCEPTION] <code>IndexError</code>:</dt>
 <dd>
-<code>offset</code> が負の場合に発生します。
+<code>offset</code> または <code>range</code> の端点に負の値を指定した場合に発生します。
 </dd>
 <dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
 <dd>
-<code>offset</code> がビット位置として表現できないほど大きい場合に発生します。
+<code>length</code> に負の数を指定した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>range</code> と <code>length</code> を同時に指定した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+ビット位置として表現できないほど大きい値を指定した場合に発生します。
 </dd>
 <dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
 <dd>
@@ -2247,9 +2275,227 @@ s <span class="o">=</span> <span class="s2">"</span><span class="s2">\x00\xFF</s
 </span><span class="nb">p</span> s<span class="p">.</span><span class="nf">bit_get</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span> <span class="c1"># =&gt; nil
 </span><span class="nb">p</span> s<span class="p">.</span><span class="nf">bit_get</span><span class="p">(</span><span class="mi">0</span>, <span class="ss">lsb_first:</span> <span class="k">false</span><span class="p">)</span> <span class="c1"># =&gt; 1
 </span><span class="nb">p</span> s<span class="p">.</span><span class="nf">bit_get</span><span class="p">(</span><span class="mi">1</span>, <span class="ss">lsb_first:</span> <span class="k">false</span><span class="p">)</span> <span class="c1"># =&gt; 0
+</span>
+data <span class="o">=</span> <span class="s2">"</span><span class="s2">\xF0\xAA</span><span class="s2">"</span><span class="p">.</span><span class="nf">b</span>
+<span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_get</span><span class="p">(</span><span class="mi">0</span>, <span class="mi">8</span><span class="p">)</span>  <span class="c1"># =&gt; 240
+</span><span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_get</span><span class="p">(</span><span class="mi">4</span>, <span class="mi">8</span><span class="p">)</span>  <span class="c1"># =&gt; 175
+</span><span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_get</span><span class="p">(</span><span class="mi">0</span><span class="o">..</span><span class="mi">7</span><span class="p">)</span>  <span class="c1"># =&gt; 240
+</span><span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_get</span><span class="p">(</span><span class="mi">8</span><span class="o">..</span><span class="p">)</span>   <span class="c1"># =&gt; 170
+</span><span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_get</span><span class="p">(</span><span class="mi">0</span>, <span class="mi">16</span><span class="p">)</span> <span class="c1"># =&gt; 43760
+</span><span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_get</span><span class="p">(</span><span class="mi">8</span>, <span class="mi">9</span><span class="p">)</span>  <span class="c1"># =&gt; nil
+</span><span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_get</span><span class="p">(</span><span class="mi">8</span>, <span class="mi">0</span><span class="p">)</span>  <span class="c1"># =&gt; 0
+</span><span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_get</span><span class="p">(</span><span class="mi">4</span>, <span class="mi">8</span>, <span class="ss">lsb_first:</span> <span class="k">false</span><span class="p">)</span> <span class="c1"># =&gt; 10
+</span>
+hdr <span class="o">=</span> <span class="s2">"</span><span class="s2">\x12\x34\x81\x80</span><span class="s2">"</span><span class="p">.</span><span class="nf">b</span>
+<span class="nb">p</span> hdr<span class="p">.</span><span class="nf">bit_get</span><span class="p">(</span><span class="mi">16</span>, <span class="mi">16</span>, <span class="ss">lsb_first:</span> <span class="k">false</span><span class="p">)</span> <span class="c1"># =&gt; 33152
 </span></code></pre>
 <p>
-[SEE_ALSO] <a href="../method/String/i/bit_set=3f.html">String#bit_set?</a>, <a href="../method/String/i/getbyte.html">String#getbyte</a>
+[SEE_ALSO] <a href="../method/String/i/bit_put.html">String#bit_put</a>, <a href="../method/String/i/bit_set=3f.html">String#bit_set?</a>, <a href="../method/String/i/bit_index.html">String#bit_index</a>, <a href="../method/String/i/getbyte.html">String#getbyte</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_BIT_INDEX"><code>bit_index(bit, offset = 0, lsb_first: true) -&gt; Integer | nil</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/String/i/bit_index.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/String.html#method-i-bit_index">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/String.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>bit_index(bit, offset, length, lsb_first: true) -&gt; Integer | nil</code></dt>
+<dt class="method-heading"><code>bit_index(bit, range, lsb_first: true) -&gt; Integer | nil</code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> の中で最初に値が <code>bit</code> に等しいビットの位置を、0 から数えた整数で返します。
+</p>
+<p>
+そのようなビットが無い場合は <code>nil</code> を返します。
+</p>
+<p>
+<code>offset</code> を指定すると、ビット位置 <code>offset</code> から探し始めます。返される位置は、その場合も <code>self</code> の先頭から数えた値です。<code>offset</code> が <code>self</code> の末尾以降の場合は <code>nil</code> を返します。
+</p>
+<p>
+<code>offset</code> と <code>length</code> を指定すると、<code>offset</code> から <code>length</code> ビット分を探す範囲にします。<code>range</code> を指定すると、<code>range</code> が示すビットの範囲を探す範囲にします。探す範囲の終わりが <code>self</code> の末尾を超える場合は、末尾までを探します。
+</p>
+<p>
+既定では、各バイト内のビットは最下位ビット(LSB)から最上位ビット(MSB)の順に番号が付きます。<code>lsb_first</code> に <code>false</code> を指定すると、バイトの並び順はそのままに、各バイト内のビット番号だけが最上位ビット(MSB)から最下位ビット(LSB)の順になります。
+</p>
+<p>
+探索は <code>self</code> のバイト列に対して行われ、文字エンコーディングには依存しません。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>bit</code>:</dt>
+<dd>
+探すビットの値を <code>0</code> か <code>1</code> で指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>offset</code>:</dt>
+<dd>
+探し始めるビットの位置を 0 から数えた整数で指定します。省略した場合は 0 です。
+</dd>
+<dt class='method-param'>[PARAM] <code>length</code>:</dt>
+<dd>
+探す範囲の長さをビット数で指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>range</code>:</dt>
+<dd>
+探す範囲を <a href="../class/Range.html">Range</a> オブジェクトで指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>lsb_first</code>:</dt>
+<dd>
+バイト内のビットの番号の付け方を指定します。既定は <code>true</code>(最下位ビットが 0 番目)です。<code>false</code> を指定すると最上位ビットが 0 番目になります。
+</dd>
+<dt>[RETURN]</dt>
+<dd>
+見つかったビットの位置を、<code>self</code> の先頭から数えた整数で返します。見つからない場合は <code>nil</code> を返します。
+</dd>
+<dt>[EXCEPTION] <code>IndexError</code>:</dt>
+<dd>
+<code>offset</code> または <code>range</code> の端点に負の値を指定した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>length</code> に負の数を指定した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>range</code> と <code>length</code> を同時に指定した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>bit</code> に <code>0</code>、<code>1</code> 以外の整数を指定した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+ビット位置として表現できないほど大きい値を指定した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>lsb_first</code> に <code>true</code>、<code>false</code> 以外を指定した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>TypeError</code>:</dt>
+<dd>
+<code>bit</code> に整数以外を指定した場合に発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>data <span class="o">=</span> <span class="s2">"</span><span class="s2">\xF0</span><span class="s2">"</span><span class="p">.</span><span class="nf">b</span>
+<span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_index</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>     <span class="c1"># =&gt; 4
+</span><span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_index</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>     <span class="c1"># =&gt; 0
+</span><span class="nb">p</span> <span class="s2">"</span><span class="s2">\x00</span><span class="s2">"</span><span class="p">.</span><span class="nf">b</span><span class="p">.</span><span class="nf">bit_index</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="c1"># =&gt; nil
+</span>
+<span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_index</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">5</span><span class="p">)</span>  <span class="c1"># =&gt; 5
+</span><span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_index</span><span class="p">(</span><span class="mi">0</span>, <span class="mi">4</span><span class="p">)</span>  <span class="c1"># =&gt; nil
+</span><span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_index</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">8</span><span class="p">)</span>  <span class="c1"># =&gt; nil
+</span>
+<span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_index</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">0</span>, <span class="mi">4</span><span class="p">)</span>   <span class="c1"># =&gt; nil
+</span><span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_index</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">4</span><span class="o">..</span><span class="p">)</span>    <span class="c1"># =&gt; 4
+</span><span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_index</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">7</span>, <span class="mi">100</span><span class="p">)</span> <span class="c1"># =&gt; 7
+</span>
+<span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_index</span><span class="p">(</span><span class="mi">1</span>, <span class="ss">lsb_first:</span> <span class="k">false</span><span class="p">)</span> <span class="c1"># =&gt; 0
+</span><span class="nb">p</span> data<span class="p">.</span><span class="nf">bit_index</span><span class="p">(</span><span class="mi">0</span>, <span class="ss">lsb_first:</span> <span class="k">false</span><span class="p">)</span> <span class="c1"># =&gt; 4
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/String/i/bit_get.html">String#bit_get</a>, <a href="../method/String/i/bit_count.html">String#bit_count</a>, <a href="../method/String/i/bit_set=3f.html">String#bit_set?</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_BIT_PUT"><code>bit_put(offset, value, lsb_first: true) -&gt; self</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/String/i/bit_put.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/String.html#method-i-bit_put">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/String.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>bit_put(offset, length, value, lsb_first: true) -&gt; self</code></dt>
+<dt class="method-heading"><code>bit_put(range, value, lsb_first: true) -&gt; self</code></dt>
+<dd class="method-description">
+<p>
+0 から数えたビット位置 <code>offset</code> のビットに <code>value</code> を書き込んで <code>self</code> を返します。
+</p>
+<p>
+<code>offset</code> と <code>value</code> だけを指定する形では、<code>value</code> は <code>0</code> か <code>1</code> で、1 ビットだけを書き込みます。<code>length</code> を指定すると、<code>offset</code> から <code>length</code> ビット分に非負の整数 <code>value</code> を書き込みます。<code>range</code> を指定すると、<code>range</code> が示すビットの範囲に <code>value</code> を書き込みます。<code>value</code> の最下位ビットが範囲の最初のビットになります。<a href="../method/String/i/bit_get.html">String#bit_get</a> で同じ範囲を読むと、書き込んだ値が得られます。
+</p>
+<p>
+範囲の外側のビットは変化しません。範囲の端点に負の値を指定しても <code>self</code> の末尾から数えることはありません。末尾まで書き込むには終端のない範囲を使います。
+</p>
+<p>
+<code>value</code> は範囲のビット数に収まっていなければなりません。収まらない値や負の値を指定した場合は、切り詰められるのではなく <code>RangeError</code> が発生し、<code>self</code> は変化しません。下位のビットだけを書き込みたい場合は、あらかじめ <code>value</code> をマスクします。
+</p>
+<p>
+指定した範囲は全体が <code>self</code> の範囲内に収まっていなければなりません。範囲が <code>self</code> の末尾を超える場合は、切り詰められるのではなく <code>IndexError</code> が発生し、<code>self</code> が伸びることはありません。ビット数が 0 の範囲には <code>0</code> だけを指定でき、何も書き込みません。ただし、その開始位置が <code>self</code> の末尾を超えている場合は <code>IndexError</code> が発生します。
+</p>
+<p>
+既定では、各バイト内のビットは最下位ビット(LSB)から最上位ビット(MSB)の順に番号が付きます。<code>lsb_first</code> に <code>false</code> を指定すると、バイトの並び順はそのままに、各バイト内のビット番号だけが最上位ビット(MSB)から最下位ビット(LSB)の順になります。範囲に書き込む場合は、範囲の最初のビットに、<code>value</code> を範囲のビット数で表したときの最上位ビットが書き込まれます。
+</p>
+<p>
+書き込みは <code>self</code> のバイト列に対して行われ、文字エンコーディングは変化しません。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>offset</code>:</dt>
+<dd>
+書き込みを開始するビットの位置を 0 から数えた整数で指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>length</code>:</dt>
+<dd>
+書き込むビット数を指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>range</code>:</dt>
+<dd>
+書き込むビットの範囲を <a href="../class/Range.html">Range</a> オブジェクトで指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>value</code>:</dt>
+<dd>
+書き込む値を非負の整数で指定します。範囲のビット数に収まっていなければなりません。
+</dd>
+<dt class='method-param'>[PARAM] <code>lsb_first</code>:</dt>
+<dd>
+バイト内のビットの番号の付け方を指定します。既定は <code>true</code>(最下位ビットが 0 番目)です。<code>false</code> を指定すると最上位ビットが 0 番目になります。
+</dd>
+<dt>[RETURN]</dt>
+<dd>
+<code>self</code> を返します。
+</dd>
+<dt>[EXCEPTION] <code>RangeError</code>:</dt>
+<dd>
+<code>value</code> が負の場合、または範囲のビット数に収まらない場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>IndexError</code>:</dt>
+<dd>
+<code>offset</code> または <code>range</code> の端点に負の値を指定した場合、または範囲の一部が <code>self</code> の外に及ぶ場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>length</code> に負の数を指定した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>range</code> と <code>length</code> を同時に指定した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+ビット位置として表現できないほど大きい値を指定した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>lsb_first</code> に <code>true</code>、<code>false</code> 以外を指定した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>FrozenError</code>:</dt>
+<dd>
+<code>self</code> が凍結されている場合に発生します。書き込むビット数が 0 の場合でも発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>s <span class="o">=</span> <span class="s2">"</span><span class="s2">\x00</span><span class="s2">"</span><span class="p">.</span><span class="nf">b</span>
+<span class="nb">p</span> s<span class="p">.</span><span class="nf">bit_put</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">1</span><span class="p">)</span> <span class="c1"># =&gt; &quot;\x02&quot;
+</span><span class="nb">p</span> s               <span class="c1"># =&gt; &quot;\x02&quot;
+</span>
+s <span class="o">=</span> <span class="s2">"</span><span class="s2">\x00\x00</span><span class="s2">"</span><span class="p">.</span><span class="nf">b</span>
+<span class="nb">p</span> s<span class="p">.</span><span class="nf">bit_put</span><span class="p">(</span><span class="mi">4</span>, <span class="mi">8</span>, <span class="mi">0xAF</span><span class="p">)</span> <span class="c1"># =&gt; &quot;\xF0\n&quot;
+</span><span class="nb">p</span> s<span class="p">.</span><span class="nf">bit_get</span><span class="p">(</span><span class="mi">4</span>, <span class="mi">8</span><span class="p">)</span>       <span class="c1"># =&gt; 175
+</span>
+s <span class="o">=</span> <span class="s2">"</span><span class="s2">\x00\x00</span><span class="s2">"</span><span class="p">.</span><span class="nf">b</span>
+<span class="nb">p</span> s<span class="p">.</span><span class="nf">bit_put</span><span class="p">(</span><span class="mi">8</span><span class="o">..</span>, <span class="mi">0xAA</span><span class="p">)</span> <span class="c1"># =&gt; &quot;\x00\xAA&quot;
+</span>
+s <span class="o">=</span> <span class="s2">"</span><span class="s2">\xFF\xFF</span><span class="s2">"</span><span class="p">.</span><span class="nf">b</span>
+<span class="nb">p</span> s<span class="p">.</span><span class="nf">bit_put</span><span class="p">(</span><span class="mi">4</span>, <span class="mi">8</span>, <span class="mi">0</span><span class="p">)</span> <span class="c1"># =&gt; &quot;\x0F\xF0&quot;
+</span>
+s <span class="o">=</span> <span class="s2">"</span><span class="s2">\x00</span><span class="s2">"</span><span class="p">.</span><span class="nf">b</span>
+<span class="nb">p</span> s<span class="p">.</span><span class="nf">bit_put</span><span class="p">(</span><span class="mi">0</span>, <span class="mi">4</span>, <span class="mi">0x1F</span> <span class="o">&amp;</span> <span class="mi">0xF</span><span class="p">)</span> <span class="c1"># =&gt; &quot;\x0F&quot;
+</span>s<span class="p">.</span><span class="nf">bit_put</span><span class="p">(</span><span class="mi">0</span>, <span class="mi">4</span>, <span class="mi">0x1F</span><span class="p">)</span>         <span class="c1"># ~&gt; RangeError: 31 out of 4-bit range
+</span>
+<span class="nb">p</span> <span class="s2">"</span><span class="s2">\x00</span><span class="s2">"</span><span class="p">.</span><span class="nf">b</span><span class="p">.</span><span class="nf">bit_put</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">1</span>, <span class="ss">lsb_first:</span> <span class="k">false</span><span class="p">)</span> <span class="c1"># =&gt; &quot;@&quot;
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/String/i/bit_get.html">String#bit_get</a>, <a href="../method/String/i/bit_set.html">String#bit_set</a>, <a href="../method/String/i/bit_clear.html">String#bit_clear</a>, <a href="../method/String/i/bit_flip.html">String#bit_flip</a>
 </p>
 </dd>
 
