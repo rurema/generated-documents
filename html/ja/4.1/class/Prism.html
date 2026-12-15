@@ -31,7 +31,7 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-14-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-15-a/dist/ruby+stdlib.wasm">
 <meta name="rurema-run-help" content="../doc/help.html#run">
 <script type="module" src="../js/run.js"></script>
 
@@ -214,6 +214,7 @@ dumped <span class="o">=</span> <span class="no">Prism</span><span class="p">.</
 <dt class='method-param'>[PARAM] <code>filepath</code>:</dt>
 <dd>
 解析する Ruby プログラムのファイルパスを指定します。
+<a href="../class/Pathname.html">Pathname</a> のように <code>to_path</code> に応答するオブジェクトも指定できます。
 </dd>
 <dt class='method-param'>[PARAM] <code>options</code>:</dt>
 <dd>
@@ -258,8 +259,7 @@ CRuby では <a href="../method/Prism=3a=3aNode/i/node_id.html">Prism::Node#node
 <dd class="method-description">
 <p>
 <code>source</code> を字句解析し、<a href="../class/Prism=3a=3aLexResult.html">Prism::LexResult</a> のインスタンスを返します。
-<code>value</code> は <code>[トークン, 直前からの字句解析器の状態(Integer)]</code> という
-2 要素配列の配列です。これは <a href="../class/Ripper.html">Ripper</a> の <a href="../method/Ripper/s/lex.html">Ripper.lex</a> の戻り値の形式に近いものになっています。オプションは <a href="../method/Prism/m/parse.html">Prism?.parse</a> と同じです。
+<code>value</code> は <a href="../class/Prism=3a=3aToken.html">Prism::Token</a> の配列です。以前の形式との互換性のため、直前からの字句解析器の状態を表す整数は <a href="../method/Prism=3a=3aToken/i/=5b=5d.html"><code>Token#[]</code></a> に 1 を指定して得られます。オプションは <a href="../method/Prism/m/parse.html">Prism?.parse</a> と同じです。
 </p>
 <dl>
 <dt class='method-param'>[PARAM] <code>source</code>:</dt>
@@ -276,7 +276,7 @@ CRuby では <a href="../method/Prism=3a=3aNode/i/node_id.html">Prism::Node#node
 
 result <span class="o">=</span> <span class="no">Prism</span><span class="p">.</span><span class="nf">lex</span><span class="p">(</span><span class="s2">"</span><span class="s2">1 + 2</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">p</span> result<span class="p">.</span><span class="nf">class</span>   <span class="c1"># =&gt; Prism::LexResult
-</span>result<span class="p">.</span><span class="nf">value</span><span class="p">.</span><span class="nf">each</span> <span class="p">{</span> <span class="o">|</span>token, state<span class="o">|</span> <span class="nb">p</span> <span class="p">[</span>token<span class="p">.</span><span class="nf">type</span>, token<span class="p">.</span><span class="nf">value</span>, state<span class="p">]</span> <span class="p">}</span>
+</span>result<span class="p">.</span><span class="nf">value</span><span class="p">.</span><span class="nf">each</span> <span class="p">{</span> <span class="o">|</span>token<span class="o">|</span> <span class="nb">p</span> <span class="p">[</span>token<span class="p">.</span><span class="nf">type</span>, token<span class="p">.</span><span class="nf">value</span>, token<span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="p">]</span> <span class="p">}</span>
 <span class="c1"># =&gt; [:INTEGER, &quot;1&quot;, 2]
 </span><span class="c1"># =&gt; [:PLUS, &quot;+&quot;, 1]
 </span><span class="c1"># =&gt; [:INTEGER, &quot;2&quot;, 2]
@@ -329,6 +329,7 @@ result <span class="o">=</span> <span class="no">Prism</span><span class="p">.</
 <dt class='method-param'>[PARAM] <code>filepath</code>:</dt>
 <dd>
 解析する Ruby プログラムのファイルパスを指定します。
+<a href="../class/Pathname.html">Pathname</a> のように <code>to_path</code> に応答するオブジェクトも指定できます。
 </dd>
 <dt class='method-param'>[PARAM] <code>options</code>:</dt>
 <dd>
@@ -343,7 +344,7 @@ result <span class="o">=</span> <span class="no">Prism</span><span class="p">.</
 result <span class="o">=</span> <span class="no">Prism</span><span class="p">.</span><span class="nf">lex_file</span><span class="p">(</span><span class="s2">"</span><span class="s2">sample.rb</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">p</span> result<span class="p">.</span><span class="nf">class</span>
 <span class="c1"># =&gt; Prism::LexResult
-</span><span class="nb">p</span> result<span class="p">.</span><span class="nf">value</span><span class="p">.</span><span class="nf">map</span> <span class="p">{</span> <span class="o">|</span>token, _state<span class="o">|</span> token<span class="p">.</span><span class="nf">type</span> <span class="p">}</span>
+</span><span class="nb">p</span> result<span class="p">.</span><span class="nf">value</span><span class="p">.</span><span class="nf">map</span><span class="p">(</span><span class="o">&amp;</span><span class="ss">:type</span><span class="p">)</span>
 <span class="c1"># =&gt; [:KEYWORD_DEF, :IDENTIFIER, :PARENTHESIS_LEFT, :IDENTIFIER, :COMMA,
 </span><span class="c1">#     :IDENTIFIER, :PARENTHESIS_RIGHT, :EQUAL, :IDENTIFIER, :PLUS,
 </span><span class="c1">#     :IDENTIFIER, :NEWLINE, :EOF]
@@ -439,7 +440,19 @@ prism はエラー耐性のあるパーサなので、構文エラーがあっ�
 <dt><code>:version</code></dt>
 <dd>
 <p>
-解析に使う Ruby の構文バージョンを文字列(例 <code>&quot;3.3.0&quot;</code>)で指定します。省略時は最新の構文として解析します。
+解析に使う Ruby の構文バージョンを文字列(例 <code>&quot;3.3.0&quot;</code>)で指定します。省略した場合や、nil または <code>&quot;nearest&quot;</code> を指定した場合は、実行中の Ruby の構文バージョンで解析します。prism がその版に対応していない場合は、対応している最も近い版で解析します。<code>&quot;latest&quot;</code> を指定すると、prism が対応する最新の構文で解析します。
+</p>
+</dd>
+<dt><code>:attach_comments</code></dt>
+<dd>
+<p>
+true を指定すると、各コメントを構文木のノードに関連付けます。コメントは、同じ行でそのコメントより前に終わるノードのうち最後に終わるもの、なければそのコメントを含む最も内側のノード、それもなければトップレベルの文の並びに関連付けられます。関連付けられたコメントは <a href="../method/Prism=3a=3aNode/i/comments.html">Prism::Node#comments</a> で得られます。
+</p>
+</dd>
+<dt><code>:raise_error</code></dt>
+<dd>
+<p>
+true、または <code>:plain</code>(装飾なし)・<code>:style</code>(太字)・<code>:color</code>(太字と色)のいずれかを指定すると、ソースコードにエラーがある場合に例外を発生させます。発生する例外は通常 <a href="../class/SyntaxError.html">SyntaxError</a> ですが、エラーの種類によっては <a href="../class/ArgumentError.html">ArgumentError</a> や <a href="../class/LoadError.html">LoadError</a> になります。例外のメッセージにはエラーのある行が含まれ、指定した値によってその装飾が変わります。true の場合の装飾は、標準エラー出力が端末かどうかや環境変数 <code>NO_COLOR</code> の有無で決まります。
 </p>
 </dd>
 </dl>
@@ -464,6 +477,15 @@ result <span class="o">=</span> <span class="no">Prism</span><span class="p">.</
 </span><span class="nb">p</span> result<span class="p">.</span><span class="nf">errors</span><span class="p">.</span><span class="nf">first</span><span class="p">.</span><span class="nf">message</span>  <span class="c1"># =&gt; &quot;unterminated string meets end of file&quot;
 </span><span class="nb">p</span> result<span class="p">.</span><span class="nf">value</span><span class="p">.</span><span class="nf">class</span>           <span class="c1"># =&gt; Prism::ProgramNode (エラーがあっても構文木は返る)
 </span></code></pre>
+<span class="caption">例: 構文エラーで例外を発生させる</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s2">"</span><span class="s2">prism</span><span class="s2">"</span>
+
+<span class="k">begin</span>
+  <span class="no">Prism</span><span class="p">.</span><span class="nf">parse</span><span class="p">(</span><span class="s2">"</span><span class="s2">1 +</span><span class="s2">"</span>, <span class="ss">raise_error:</span> <span class="ss">:plain</span><span class="p">)</span>
+<span class="k">rescue</span> <span class="no">SyntaxError</span> <span class="o">=&gt;</span> e
+  <span class="nb">p</span> e<span class="p">.</span><span class="nf">class</span> <span class="c1"># =&gt; SyntaxError
+</span><span class="k">end</span>
+</code></pre>
 <p>
 [SEE_ALSO] <a href="../class/Prism=3a=3aParseResult.html">Prism::ParseResult</a>
 </p>
@@ -536,6 +558,7 @@ comments <span class="o">=</span> <span class="no">Prism</span><span class="p">.
 <dt class='method-param'>[PARAM] <code>filepath</code>:</dt>
 <dd>
 解析する Ruby プログラムのファイルパスを指定します。
+<a href="../class/Pathname.html">Pathname</a> のように <code>to_path</code> に応答するオブジェクトも指定できます。
 </dd>
 <dt class='method-param'>[PARAM] <code>options</code>:</dt>
 <dd>
@@ -568,6 +591,7 @@ result <span class="o">=</span> <span class="no">Prism</span><span class="p">.</
 <dt class='method-param'>[PARAM] <code>filepath</code>:</dt>
 <dd>
 解析する Ruby プログラムのファイルパスを指定します。
+<a href="../class/Pathname.html">Pathname</a> のように <code>to_path</code> に応答するオブジェクトも指定できます。
 </dd>
 <dt class='method-param'>[PARAM] <code>options</code>:</dt>
 <dd>
@@ -601,6 +625,7 @@ comments <span class="o">=</span> <span class="no">Prism</span><span class="p">.
 <dt class='method-param'>[PARAM] <code>filepath</code>:</dt>
 <dd>
 解析する Ruby プログラムのファイルパスを指定します。
+<a href="../class/Pathname.html">Pathname</a> のように <code>to_path</code> に応答するオブジェクトも指定できます。
 </dd>
 <dt class='method-param'>[PARAM] <code>options</code>:</dt>
 <dd>
@@ -634,6 +659,7 @@ comments <span class="o">=</span> <span class="no">Prism</span><span class="p">.
 <dt class='method-param'>[PARAM] <code>filepath</code>:</dt>
 <dd>
 解析する Ruby プログラムのファイルパスを指定します。
+<a href="../class/Pathname.html">Pathname</a> のように <code>to_path</code> に応答するオブジェクトも指定できます。
 </dd>
 <dt class='method-param'>[PARAM] <code>options</code>:</dt>
 <dd>
@@ -703,6 +729,7 @@ ast, tokens <span class="o">=</span> result<span class="p">.</span><span class="
 <dt class='method-param'>[PARAM] <code>filepath</code>:</dt>
 <dd>
 解析する Ruby プログラムのファイルパスを指定します。
+<a href="../class/Pathname.html">Pathname</a> のように <code>to_path</code> に応答するオブジェクトも指定できます。
 </dd>
 <dt class='method-param'>[PARAM] <code>options</code>:</dt>
 <dd>
@@ -716,7 +743,7 @@ ast, tokens <span class="o">=</span> result<span class="p">.</span><span class="
 
 ast, tokens <span class="o">=</span> <span class="no">Prism</span><span class="p">.</span><span class="nf">parse_lex_file</span><span class="p">(</span><span class="s2">"</span><span class="s2">sample.rb</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">value</span>
 <span class="nb">p</span> ast<span class="p">.</span><span class="nf">class</span> <span class="c1"># =&gt; Prism::ProgramNode
-</span><span class="nb">p</span> tokens<span class="p">.</span><span class="nf">map</span> <span class="p">{</span> <span class="o">|</span>token, _state<span class="o">|</span> token<span class="p">.</span><span class="nf">type</span> <span class="p">}</span>
+</span><span class="nb">p</span> tokens<span class="p">.</span><span class="nf">map</span><span class="p">(</span><span class="o">&amp;</span><span class="ss">:type</span><span class="p">)</span>
 <span class="c1"># =&gt; [:INTEGER, :PLUS, :INTEGER, :NEWLINE, :EOF]
 </span></code></pre>
 <p>
@@ -826,6 +853,7 @@ result <span class="o">=</span> <span class="no">Prism</span><span class="p">.</
 <dt class='method-param'>[PARAM] <code>filepath</code>:</dt>
 <dd>
 解析する Ruby プログラムのファイルパスを指定します。
+<a href="../class/Pathname.html">Pathname</a> のように <code>to_path</code> に応答するオブジェクトも指定できます。
 </dd>
 <dt class='method-param'>[PARAM] <code>options</code>:</dt>
 <dd>

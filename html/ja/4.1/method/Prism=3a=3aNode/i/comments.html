@@ -21,7 +21,7 @@
 <link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/method/Prism=3a=3aNode/i/comments.html">
 
 <title>Prism::Node#comments (Ruby 4.1 リファレンスマニュアル)</title>
-<meta name="description" content="このノードに関連付けられた前後両方のコメントの配列を返します。 [`location.comments'](m:Prism::Location#comments) と同じです。">
+<meta name="description" content="このノードに関連付けられたコメントの配列を、開始位置の順に返します。">
 <script src="../../../script.js"></script>
 <script>var index_rel_prefix = "../../../";</script>
 <script src="../../../js/search_data.js"></script>
@@ -31,7 +31,7 @@
 <script src="../../../js/search_init.js"></script>
 <script defer src="../../../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-14-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-15-a/dist/ruby+stdlib.wasm">
 <meta name="rurema-run-help" content="../../../doc/help.html#run">
 <script type="module" src="../../../js/run.js"></script>
 
@@ -84,8 +84,20 @@
 <dt class="method-heading" id="I_COMMENTS"><code>comments -&gt; [Prism::Comment]</code><span class="method-since-badge">Ruby 3.4 から</span><span class="permalink">[<a href="../../../method/Prism=3a=3aNode/i/comments.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Prism/Node.html#method-i-comments">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/prism/Node.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
-このノードに関連付けられた前後両方のコメントの配列を返します。
-<a href="../../../method/Prism=3a=3aLocation/i/comments.html"><code>location.comments</code></a> と同じです。
+このノードに関連付けられたコメントの配列を、開始位置の順に返します。
+</p>
+<p>
+コメントが関連付けられるのは、<a href="../../../method/Prism/m/parse.html">Prism?.parse</a> などに <code>attach_comments: true</code> を指定して解析した場合だけです。指定しなかった場合は空配列です。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s2">"</span><span class="s2">prism</span><span class="s2">"</span>
+
+result <span class="o">=</span> <span class="no">Prism</span><span class="p">.</span><span class="nf">parse</span><span class="p">(</span><span class="s2">"</span><span class="s2">a = 1 # trailing\n</span><span class="s2">"</span>, <span class="ss">attach_comments:</span> <span class="k">true</span><span class="p">)</span>
+node <span class="o">=</span> result<span class="p">.</span><span class="nf">value</span><span class="p">.</span><span class="nf">statements</span><span class="p">.</span><span class="nf">body</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">p</span> node<span class="p">.</span><span class="nf">comments</span><span class="p">.</span><span class="nf">map</span><span class="p">(</span><span class="o">&amp;</span><span class="ss">:slice</span><span class="p">)</span> <span class="c1"># =&gt; [&quot;# trailing&quot;]
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../../../method/Prism=3a=3aSource/i/comments_for.html">Prism::Source#comments_for</a>
 </p>
 </dd>
 
