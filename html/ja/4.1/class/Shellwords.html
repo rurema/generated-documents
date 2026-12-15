@@ -31,7 +31,7 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-14-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-15-a/dist/ruby+stdlib.wasm">
 <meta name="rurema-run-help" content="../doc/help.html#run">
 <script type="module" src="../js/run.js"></script>
 
@@ -295,6 +295,9 @@ Bourne シェルの単語分割規則に従った空白区切りの単語分割�
 空白、シングルクォート (')、ダブルクォート (&quot;)、バックスラッシュ (\)
 を解釈します。
 </p>
+<p>
+クォートの外やダブルクォートの中にあるバックスラッシュと改行の組は、行継続として取り除きます。シングルクォートの中では取り除きません。行継続だけが空白で区切られて現れても、それが単語になることはありません。バックスラッシュの直後が CRLF の場合は行継続として扱いません。
+</p>
 <dl>
 <dt class='method-param'>[PARAM] <code>line</code>:</dt>
 <dd>
@@ -317,6 +320,13 @@ Bourne シェルの単語分割規則に従った空白区切りの単語分割�
 </span>     
 <span class="nb">p</span> <span class="no">Shellwords</span><span class="p">.</span><span class="nf">shellwords</span><span class="p">(</span><span class="s2">%q{</span><span class="s2">  A B C &quot;D E F&quot; &quot;G&quot;,&quot;H I&quot;  </span><span class="s2">}</span><span class="p">)</span>
 <span class="c1"># =&gt; [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D E F&quot;, &quot;G,H I&quot;]
+</span>
+<span class="c1"># 行継続
+</span><span class="nb">p</span> <span class="no">Shellwords</span><span class="p">.</span><span class="nf">shellwords</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo \\\nbar</span><span class="s2">"</span><span class="p">)</span>      <span class="c1"># =&gt; [&quot;foo&quot;, &quot;bar&quot;]
+</span><span class="nb">p</span> <span class="no">Shellwords</span><span class="p">.</span><span class="nf">shellwords</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo\\\nbar</span><span class="s2">"</span><span class="p">)</span>       <span class="c1"># =&gt; [&quot;foobar&quot;]
+</span><span class="nb">p</span> <span class="no">Shellwords</span><span class="p">.</span><span class="nf">shellwords</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo \\\n bar</span><span class="s2">"</span><span class="p">)</span>     <span class="c1"># =&gt; [&quot;foo&quot;, &quot;bar&quot;]
+</span><span class="nb">p</span> <span class="no">Shellwords</span><span class="p">.</span><span class="nf">shellwords</span><span class="p">(</span><span class="s2">"</span><span class="s2">\&quot;foo\\\nbar\&quot;</span><span class="s2">"</span><span class="p">)</span>   <span class="c1"># =&gt; [&quot;foobar&quot;]
+</span><span class="nb">p</span> <span class="no">Shellwords</span><span class="p">.</span><span class="nf">shellwords</span><span class="p">(</span><span class="s2">"</span><span class="s2">'foo\\\nbar'</span><span class="s2">"</span><span class="p">)</span>     <span class="c1"># =&gt; [&quot;foo\\\nbar&quot;]
 </span></code></pre>
 </dd>
 

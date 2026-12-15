@@ -31,7 +31,7 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-14-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-15-a/dist/ruby+stdlib.wasm">
 <meta name="rurema-run-help" content="../doc/help.html#run">
 <script type="module" src="../js/run.js"></script>
 
@@ -146,6 +146,10 @@ YJIT と ZJIT を同時に有効にすることはできません。
 
 <li><a href="#S_INDUCE_SIDE_EXIT--21">induce_side_exit!</a></li>
 
+<li><a href="#S_MAX_COMPILE_TIME_NS">max_compile_time_ns</a></li>
+
+<li><a href="#S_MAX_COMPILE_TIME_NS--3D">max_compile_time_ns=</a></li>
+
 <li><a href="#S_RESET_STATS--21">reset_stats!</a></li>
 
 <li><a href="#S_STATS">stats</a></li>
@@ -153,6 +157,8 @@ YJIT と ZJIT を同時に有効にすることはできません。
 <li><a href="#S_STATS_ENABLED--3F">stats_enabled?</a></li>
 
 <li><a href="#S_STATS_STRING">stats_string</a></li>
+
+<li><a href="#S_TOTAL_COMPILE_TIME_NS">total_compile_time_ns</a></li>
 
 <li><a href="#S_TRACE_EXIT_LOCATIONS_ENABLED--3F">trace_exit_locations_enabled?</a></li>
 
@@ -256,6 +262,57 @@ ZJIT の開発・テスト用のメソッドです。
 </dd>
 
 
+<dt class="method-heading" id="S_MAX_COMPILE_TIME_NS"><code>max_compile_time_ns -&gt; Integer</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aZJIT/s/max_compile_time_ns.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/RubyVM/ZJIT.html#method-c-max_compile_time_ns">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__ZJIT.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ZJIT がコンパイルに使ってよい時間の上限をナノ秒単位で返します。
+</p>
+<p>
+<a href="../method/RubyVM=3a=3aZJIT/s/total_compile_time_ns.html">RubyVM::ZJIT.total_compile_time_ns</a> がこの値以上になると、ZJIT は新たなコンパイルを止めます。止まったあとでも、<a href="../method/RubyVM=3a=3aZJIT/s/max_compile_time_ns=3d.html">RubyVM::ZJIT.max_compile_time_ns=</a> で上限を <a href="../method/RubyVM=3a=3aZJIT/s/total_compile_time_ns.html">RubyVM::ZJIT.total_compile_time_ns</a> より大きい値にするか 0 にすると、コンパイルを再開します。
+0 は無制限を表し、デフォルトは 0 です。
+</p>
+<p>
+この上限は厳密なものではなく、コンパイルを止めている間にも ZJIT がコンパイルすることがあります。また、上限に達したかどうかはコンパイルが 1 つ終わるごとに判定されるため、上限に達する直前に始まったコンパイルは最後まで実行されます。
+JIT のウォームアップの速さを制御し、コンパイルの負荷をより長い時間に分散させるための機能です(<a class="external" href="https://bugs.ruby-lang.org/issues/22236">[feature#22236]</a>)。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">RubyVM</span><span class="o">::</span><span class="no">ZJIT</span><span class="p">.</span><span class="nf">max_compile_time_ns</span> <span class="c1"># =&gt; 0
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/RubyVM=3a=3aZJIT/s/max_compile_time_ns=3d.html">RubyVM::ZJIT.max_compile_time_ns=</a>, <a href="../method/RubyVM=3a=3aZJIT/s/total_compile_time_ns.html">RubyVM::ZJIT.total_compile_time_ns</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_MAX_COMPILE_TIME_NS--3D"><code>max_compile_time_ns=(ns)</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aZJIT/s/max_compile_time_ns=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/RubyVM/ZJIT.html#method-c-max_compile_time_ns-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__ZJIT.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ZJIT がコンパイルに使ってよい時間の上限をナノ秒単位で設定します。
+</p>
+<p>
+意味は <a href="../method/RubyVM=3a=3aZJIT/s/max_compile_time_ns.html">RubyVM::ZJIT.max_compile_time_ns</a> を参照してください。
+0 は無制限を表します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>ns</code>:</dt>
+<dd>
+上限(ナノ秒)。<a href="../class/Integer.html">Integer</a> 以外は <a href="../class/Integer.html">Integer</a> に変換されます(<code>1.5</code> は <code>1</code> になります)。負の値は渡さないでください(符号なし整数として扱われ、非常に大きな値になります)。
+</dd>
+<dt>[EXCEPTION] <code>TypeError</code>:</dt>
+<dd>
+<code>ns</code> に文字列など <a href="../class/Integer.html">Integer</a> に変換できないものを指定した場合に発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="no">RubyVM</span><span class="o">::</span><span class="no">ZJIT</span><span class="p">.</span><span class="nf">max_compile_time_ns</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="nb">p</span> <span class="no">RubyVM</span><span class="o">::</span><span class="no">ZJIT</span><span class="p">.</span><span class="nf">max_compile_time_ns</span> <span class="c1"># =&gt; 10
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/RubyVM=3a=3aZJIT/s/max_compile_time_ns.html">RubyVM::ZJIT.max_compile_time_ns</a>, <a href="../method/RubyVM=3a=3aZJIT/s/total_compile_time_ns.html">RubyVM::ZJIT.total_compile_time_ns</a>
+</p>
+</dd>
+
+
 <dt class="method-heading" id="S_RESET_STATS--21"><code>reset_stats! -&gt; nil</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aZJIT/s/reset_stats=21.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/RubyVM/ZJIT.html#method-c-reset_stats-21">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__ZJIT.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
@@ -319,6 +376,26 @@ ZJIT の統計情報の要約を、<code>--zjit-stats</code> で終了時に表�
 </p>
 <p>
 [SEE_ALSO] <a href="../method/RubyVM=3a=3aZJIT/s/stats.html">RubyVM::ZJIT.stats</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_TOTAL_COMPILE_TIME_NS"><code>total_compile_time_ns -&gt; Integer</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aZJIT/s/total_compile_time_ns.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/RubyVM/ZJIT.html#method-c-total_compile_time_ns">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__ZJIT.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ZJIT がコンパイルに使った実時間の合計をナノ秒単位で返します。
+</p>
+<p>
+値は単調に増加します。ZJIT が有効でなければ 0 を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="c1"># ruby --zjit で実行した場合
+</span><span class="k">def</span> <span class="nf">add_one</span><span class="p">(</span>x<span class="p">)</span> <span class="o">=</span> x <span class="o">+</span> <span class="mi">1</span>
+<span class="mi">100</span><span class="p">.</span><span class="nf">times</span> <span class="p">{</span> add_one<span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="p">}</span>
+<span class="nb">p</span> <span class="no">RubyVM</span><span class="o">::</span><span class="no">ZJIT</span><span class="p">.</span><span class="nf">total_compile_time_ns</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="c1"># =&gt; true
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/RubyVM=3a=3aZJIT/s/max_compile_time_ns.html">RubyVM::ZJIT.max_compile_time_ns</a>, <a href="../method/RubyVM=3a=3aZJIT/s/max_compile_time_ns=3d.html">RubyVM::ZJIT.max_compile_time_ns=</a>, <a href="../method/RubyVM=3a=3aZJIT/s/stats.html">RubyVM::ZJIT.stats</a>
 </p>
 </dd>
 

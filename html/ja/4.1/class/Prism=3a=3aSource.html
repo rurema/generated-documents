@@ -31,7 +31,7 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-14-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-15-a/dist/ruby+stdlib.wasm">
 <meta name="rurema-run-help" content="../doc/help.html#run">
 <script type="module" src="../js/run.js"></script>
 
@@ -157,6 +157,8 @@ source <span class="o">=</span> <span class="no">Prism</span><span class="p">.</
 
 <li><a href="#I_CHARACTER_OFFSET">character_offset</a></li>
 
+<li><a href="#I_CHECKSUM">checksum</a></li>
+
 <li><a href="#I_CODE_UNITS_CACHE">code_units_cache</a></li>
 
 <li><a href="#I_CODE_UNITS_COLUMN">code_units_column</a></li>
@@ -164,6 +166,14 @@ source <span class="o">=</span> <span class="no">Prism</span><span class="p">.</
 <li><a href="#I_CODE_UNITS_OFFSET">code_units_offset</a></li>
 
 <li><a href="#I_COLUMN">column</a></li>
+
+<li><a href="#I_COMMENT_ATTACHMENTS">comment_attachments</a></li>
+
+<li><a href="#I_COMMENT_RANGES">comment_ranges</a></li>
+
+<li><a href="#I_COMMENTS">comments</a></li>
+
+<li><a href="#I_COMMENTS_FOR">comments_for</a></li>
 
 <li><a href="#I_DEEP_FREEZE">deep_freeze</a></li>
 
@@ -180,6 +190,8 @@ source <span class="o">=</span> <span class="no">Prism</span><span class="p">.</
 <li><a href="#I_LINES">lines</a></li>
 
 <li><a href="#I_OFFSETS">offsets</a></li>
+
+<li><a href="#I_REPLACE_CHECKSUM">replace_checksum</a></li>
 
 <li><a href="#I_REPLACE_OFFSETS">replace_offsets</a></li>
 
@@ -208,7 +220,7 @@ source <span class="o">=</span> <span class="no">Prism</span><span class="p">.</
 <h2>特異メソッド</h2>
 <dl>
 
-<dt class="method-heading" id="S_FOR"><code>for(source, start_line, offsets) -&gt; Prism::Source</code><span class="method-since-badge">Ruby 3.4 から</span><span class="permalink">[<a href="../method/Prism=3a=3aSource/s/for.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Prism/Source.html#method-c-for">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/prism/Source.md">edit</a>]</span></dt>
+<dt class="method-heading" id="S_FOR"><code>for(source, start_line, offsets, comments = [], comment_attachments = [], comment_ranges = [], checksum = nil) -&gt; Prism::Source</code><span class="method-since-badge">Ruby 3.4 から</span><span class="permalink">[<a href="../method/Prism=3a=3aSource/s/for.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Prism/Source.html#method-c-for">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/prism/Source.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 指定したソースコード文字列から <code>Prism::Source</code> のインスタンスを作成します。
@@ -228,6 +240,22 @@ source <span class="o">=</span> <span class="no">Prism</span><span class="p">.</
 <dt class='method-param'>[PARAM] <code>offsets</code>:</dt>
 <dd>
 ソースコード中の各行の開始バイトオフセットの配列を指定します。先頭の要素は必ず 0 です。
+</dd>
+<dt class='method-param'>[PARAM] <code>comments</code>:</dt>
+<dd>
+解析中に見つかったコメントの配列を指定します。省略した場合は空配列です。
+</dd>
+<dt class='method-param'>[PARAM] <code>comment_attachments</code>:</dt>
+<dd>
+ノードごとにまとめた、関連付け済みのコメントの配列を指定します。省略した場合は空配列です。
+</dd>
+<dt class='method-param'>[PARAM] <code>comment_ranges</code>:</dt>
+<dd>
+<a href="../method/Prism=3a=3aSource/i/comment_ranges.html">Prism::Source#comment_ranges</a> に対応する配列を指定します。省略した場合は空配列です。
+</dd>
+<dt class='method-param'>[PARAM] <code>checksum</code>:</dt>
+<dd>
+ソースコードのチェックサムを指定します。省略した場合は nil です。
 </dd>
 </dl>
 <span class="caption">例</span>
@@ -298,6 +326,26 @@ byte_offset に対応する、ソースコード先頭からの文字単位の�
 バイトオフセット
 </dd>
 </dl>
+</dd>
+
+
+<dt class="method-heading" id="I_CHECKSUM"><code>checksum -&gt; Integer | nil</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Prism=3a=3aSource/i/checksum.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Prism/Source.html#method-i-checksum">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/prism/Source.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ソースコードの内容が変わったかどうかを素早く判定するために使える、ソースコードのチェックサムを返します。
+</p>
+<p>
+<a href="../method/Prism=3a=3aSource/s/for.html">Prism::Source.for</a> に <code>checksum</code> を指定せずに作成した場合は nil です。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s2">"</span><span class="s2">prism</span><span class="s2">"</span>
+
+a <span class="o">=</span> <span class="no">Prism</span><span class="p">.</span><span class="nf">parse</span><span class="p">(</span><span class="s2">"</span><span class="s2">1 + 2</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">source</span>
+b <span class="o">=</span> <span class="no">Prism</span><span class="p">.</span><span class="nf">parse</span><span class="p">(</span><span class="s2">"</span><span class="s2">1 + 2</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">source</span>
+c <span class="o">=</span> <span class="no">Prism</span><span class="p">.</span><span class="nf">parse</span><span class="p">(</span><span class="s2">"</span><span class="s2">1 + 3</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">source</span>
+<span class="nb">p</span> a<span class="p">.</span><span class="nf">checksum</span> <span class="o">==</span> b<span class="p">.</span><span class="nf">checksum</span> <span class="c1"># =&gt; true
+</span><span class="nb">p</span> a<span class="p">.</span><span class="nf">checksum</span> <span class="o">==</span> c<span class="p">.</span><span class="nf">checksum</span> <span class="c1"># =&gt; false
+</span></code></pre>
 </dd>
 
 
@@ -377,6 +425,77 @@ byte_offset の位置の、行頭からのバイト単位の桁位置(0 origin)�
 バイトオフセット
 </dd>
 </dl>
+</dd>
+
+
+<dt class="method-heading" id="I_COMMENT_ATTACHMENTS"><code>comment_attachments -&gt; Array</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Prism=3a=3aSource/i/comment_attachments.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Prism/Source.html#method-i-comment_attachments">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/prism/Source.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+各ノードに関連付けられたコメントを、ノードの <code>node_id</code> の順にまとめた配列を返します。
+</p>
+<p>
+<code>attach_comments: true</code> を指定して解析した場合だけ値が入り、指定しなかった場合は空配列です。特定のノードのコメントを得るには <a href="../method/Prism=3a=3aNode/i/comments.html">Prism::Node#comments</a> や <a href="../method/Prism=3a=3aSource/i/comments_for.html">Prism::Source#comments_for</a> を使ってください。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_COMMENT_RANGES"><code>comment_ranges -&gt; Array</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Prism=3a=3aSource/i/comment_ranges.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Prism/Source.html#method-i-comment_ranges">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/prism/Source.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+<a href="../method/Prism=3a=3aSource/i/comment_attachments.html">Prism::Source#comment_attachments</a> の中での、各ノードのコメントの範囲を表す整数の配列を返します。
+</p>
+<p>
+<code>node_id</code> 番目の要素がそのノードのコメントの開始位置、<code>node_id + 1</code> 番目の要素が終了位置(その位置は含まない)を表します。それ以外の要素は nil です。<code>attach_comments: true</code> を指定して解析した場合だけ値が入り、指定しなかった場合は空配列です。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_COMMENTS"><code>comments -&gt; Array</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Prism=3a=3aSource/i/comments.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Prism/Source.html#method-i-comments">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/prism/Source.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+解析中に見つかったコメント(<a href="../class/Prism=3a=3aComment.html">Prism::Comment</a> のサブクラスのインスタンス)の配列を返します。
+</p>
+<p>
+<a href="../method/Prism=3a=3aResult/i/comments.html">Prism::Result#comments</a> はこの値を返します。<code>attach_comments: true</code> を指定して解析した場合は、開始位置の順に並びます。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s2">"</span><span class="s2">prism</span><span class="s2">"</span>
+
+source <span class="o">=</span> <span class="no">Prism</span><span class="p">.</span><span class="nf">parse</span><span class="p">(</span><span class="s2">"</span><span class="s2">a = 1 # trailing\n# alone\n</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">source</span>
+<span class="nb">p</span> source<span class="p">.</span><span class="nf">comments</span><span class="p">.</span><span class="nf">map</span><span class="p">(</span><span class="o">&amp;</span><span class="ss">:slice</span><span class="p">)</span>
+<span class="c1"># =&gt; [&quot;# trailing&quot;, &quot;# alone&quot;]
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Prism=3a=3aResult/i/comments.html">Prism::Result#comments</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_COMMENTS_FOR"><code>comments_for(node_id) -&gt; Array</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Prism=3a=3aSource/i/comments_for.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Prism/Source.html#method-i-comments_for">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/prism/Source.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+<code>node_id</code> で指定したノードに関連付けられたコメントの配列を、開始位置の順に返します。
+</p>
+<p>
+<code>attach_comments: true</code> を指定して解析しなかった場合や、コメントが関連付けられていないノードの場合は空配列です。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>node_id</code>:</dt>
+<dd>
+ノードの <a href="../method/Prism=3a=3aNode/i/node_id.html">Prism::Node#node_id</a> を指定します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s2">"</span><span class="s2">prism</span><span class="s2">"</span>
+
+result <span class="o">=</span> <span class="no">Prism</span><span class="p">.</span><span class="nf">parse</span><span class="p">(</span><span class="s2">"</span><span class="s2">a = 1 # trailing\n</span><span class="s2">"</span>, <span class="ss">attach_comments:</span> <span class="k">true</span><span class="p">)</span>
+node <span class="o">=</span> result<span class="p">.</span><span class="nf">value</span><span class="p">.</span><span class="nf">statements</span><span class="p">.</span><span class="nf">body</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">p</span> result<span class="p">.</span><span class="nf">source</span><span class="p">.</span><span class="nf">comments_for</span><span class="p">(</span>node<span class="p">.</span><span class="nf">node_id</span><span class="p">)</span><span class="p">.</span><span class="nf">map</span><span class="p">(</span><span class="o">&amp;</span><span class="ss">:slice</span><span class="p">)</span>
+<span class="c1"># =&gt; [&quot;# trailing&quot;]
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Prism=3a=3aNode/i/comments.html">Prism::Node#comments</a>
+</p>
 </dd>
 
 
@@ -488,6 +607,31 @@ byte_offset の位置がある行の、行頭のバイトオフセットを返�
 <dd class="method-description">
 <p>
 各行の開始バイトオフセットの配列を返します。末尾にはソースコード全体のバイト数が入ります。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_REPLACE_CHECKSUM"><code>replace_checksum(checksum) -&gt; ()</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Prism=3a=3aSource/i/replace_checksum.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Prism/Source.html#method-i-replace_checksum">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/prism/Source.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+チェックサムを <code>checksum</code> に置き換えます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>checksum</code>:</dt>
+<dd>
+新しいチェックサムを指定します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s2">"</span><span class="s2">prism</span><span class="s2">"</span>
+
+source <span class="o">=</span> <span class="no">Prism</span><span class="p">.</span><span class="nf">parse</span><span class="p">(</span><span class="s2">"</span><span class="s2">1 + 2</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">source</span>
+source<span class="p">.</span><span class="nf">replace_checksum</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+<span class="nb">p</span> source<span class="p">.</span><span class="nf">checksum</span>
+<span class="c1"># =&gt; 42
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Prism=3a=3aSource/i/checksum.html">Prism::Source#checksum</a>
 </p>
 </dd>
 

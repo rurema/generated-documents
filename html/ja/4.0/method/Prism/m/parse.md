@@ -47,4 +47,5 @@ p result.errors.first.message  # => "unterminated string meets end of file"
 p result.value.class           # => Prism::ProgramNode (エラーがあっても構文木は返る)
 ```
 
+
 - **SEE** [Prism::ParseResult](../../../class/Prism=3a=3aParseResult.md)

@@ -13,8 +13,9 @@ rbs_sig=(uninitialized)
 ### ノードクラスの一覧 {#node_classes}
 
 prism の各ノードクラス(`Prism::Node` のサブクラス)と、そのフィールド(子ノードや値を取得するアクセサ)の名前の一覧です。
-prism の `config.yml`(3.3= prism 0.19.0・3.4= 1.2.0・4.0= 1.7.0・4.1= 1.9.0)から機械的に生成しています。
+prism の `config.yml`(3.3= prism 0.19.0・3.4= 1.2.0・4.0= 1.7.0・4.1= 2.1.0)から機械的に生成しています。
 フィールドの構成が版によって異なるノードは、版ごとに行を分けています。各フィールドの意味は公式ドキュメントを参照してください。
+Ruby 4.1 で名前が変わったフィールド(`InNode` の `in_loc`・`then_loc` など)は、以前の名前のメソッドでも参照できます。
 
 | ノードクラス | フィールド |
 |--------------|------------|
@@ -68,6 +69,7 @@ prism の `config.yml`(3.3= prism 0.19.0・3.4= 1.2.0・4.0= 1.7.0・4.1= 1.9.0)
 | `EmbeddedStatementsNode` | `opening_loc`, `statements`, `closing_loc` |
 | `EmbeddedVariableNode` | `operator_loc`, `variable` |
 | `EnsureNode` | `ensure_keyword_loc`, `statements`, `end_keyword_loc` |
+| `ErrorRecoveryNode` | `unexpected` |
 | `FalseNode` | (なし) |
 | `FindPatternNode` | `constant`, `left`, `requireds`, `right`, `opening_loc`, `closing_loc` |
 | `FlipFlopNode` | `left`, `right`, `operator_loc` |
@@ -75,7 +77,7 @@ prism の `config.yml`(3.3= prism 0.19.0・3.4= 1.2.0・4.0= 1.7.0・4.1= 1.9.0)
 | `ForNode` | `index`, `collection`, `statements`, `for_keyword_loc`, `in_keyword_loc`, `do_keyword_loc`, `end_keyword_loc` |
 | `ForwardingArgumentsNode` | (なし) |
 | `ForwardingParameterNode` | (なし) |
-| `ForwardingSuperNode` | `block` |
+| `ForwardingSuperNode` | `keyword_loc`, `block` |
 | `GlobalVariableAndWriteNode` | `name`, `name_loc`, `operator_loc`, `value` |
 | `GlobalVariableOperatorWriteNode` | `name`, `name_loc`, `binary_operator_loc`, `value`, `binary_operator` |
 | `GlobalVariableOrWriteNode` | `name`, `name_loc`, `operator_loc`, `value` |
@@ -88,7 +90,7 @@ prism の `config.yml`(3.3= prism 0.19.0・3.4= 1.2.0・4.0= 1.7.0・4.1= 1.9.0)
 | `ImaginaryNode` | `numeric` |
 | `ImplicitNode` | `value` |
 | `ImplicitRestNode` | (なし) |
-| `InNode` | `pattern`, `statements`, `in_loc`, `then_loc` |
+| `InNode` | `pattern`, `statements`, `in_keyword_loc`, `then_keyword_loc` |
 | `IndexAndWriteNode` | `receiver`, `call_operator_loc`, `opening_loc`, `arguments`, `closing_loc`, `block`, `operator_loc`, `value` |
 | `IndexOperatorWriteNode` | `receiver`, `call_operator_loc`, `opening_loc`, `arguments`, `closing_loc`, `block`, `binary_operator`, `binary_operator_loc`, `value` |
 | `IndexOrWriteNode` | `receiver`, `call_operator_loc`, `opening_loc`, `arguments`, `closing_loc`, `block`, `operator_loc`, `value` |
@@ -117,15 +119,15 @@ prism の `config.yml`(3.3= prism 0.19.0・3.4= 1.2.0・4.0= 1.7.0・4.1= 1.9.0)
 | `LocalVariableTargetNode` | `name`, `depth` |
 | `LocalVariableWriteNode` | `name`, `depth`, `name_loc`, `value`, `operator_loc` |
 | `MatchLastLineNode` | `opening_loc`, `content_loc`, `closing_loc`, `unescaped` |
-| `MatchPredicateNode` | `value`, `pattern`, `operator_loc` |
+| `MatchPredicateNode` | `value`, `pattern`, `keyword_loc` |
 | `MatchRequiredNode` | `value`, `pattern`, `operator_loc` |
 | `MatchWriteNode` | `call`, `targets` |
-| `MissingNode` | (なし) |
 | `ModuleNode` | `locals`, `module_keyword_loc`, `constant_path`, `body`, `end_keyword_loc`, `name` |
 | `MultiTargetNode` | `lefts`, `rest`, `rights`, `lparen_loc`, `rparen_loc` |
 | `MultiWriteNode` | `lefts`, `rest`, `rights`, `lparen_loc`, `rparen_loc`, `operator_loc`, `value` |
 | `NextNode` | `arguments`, `keyword_loc` |
 | `NilNode` | (なし) |
+| `NoBlockParameterNode` | `operator_loc`, `keyword_loc` |
 | `NoKeywordsParameterNode` | `operator_loc`, `keyword_loc` |
 | `NumberedParametersNode` | `maximum` |
 | `NumberedReferenceReadNode` | `number` |
@@ -160,13 +162,13 @@ prism の `config.yml`(3.3= prism 0.19.0・3.4= 1.2.0・4.0= 1.7.0・4.1= 1.9.0)
 | `StatementsNode` | `body` |
 | `StringNode` | `opening_loc`, `content_loc`, `closing_loc`, `unescaped` |
 | `SuperNode` | `keyword_loc`, `lparen_loc`, `arguments`, `rparen_loc`, `block` |
-| `SymbolNode` | `opening_loc`, `value_loc`, `closing_loc`, `unescaped` |
+| `SymbolNode` | `opening_loc`, `content_loc`, `closing_loc`, `unescaped` |
 | `TrueNode` | (なし) |
 | `UndefNode` | `names`, `keyword_loc` |
-| `UnlessNode` | `keyword_loc`, `predicate`, `then_keyword_loc`, `statements`, `else_clause`, `end_keyword_loc` |
-| `UntilNode` | `keyword_loc`, `do_keyword_loc`, `closing_loc`, `predicate`, `statements` |
-| `WhenNode` | `keyword_loc`, `conditions`, `then_keyword_loc`, `statements` |
-| `WhileNode` | `keyword_loc`, `do_keyword_loc`, `closing_loc`, `predicate`, `statements` |
+| `UnlessNode` | `unless_keyword_loc`, `predicate`, `then_keyword_loc`, `statements`, `else_clause`, `end_keyword_loc` |
+| `UntilNode` | `until_keyword_loc`, `do_keyword_loc`, `end_keyword_loc`, `predicate`, `statements` |
+| `WhenNode` | `when_keyword_loc`, `conditions`, `then_keyword_loc`, `statements` |
+| `WhileNode` | `while_keyword_loc`, `do_keyword_loc`, `end_keyword_loc`, `predicate`, `statements` |
 | `XStringNode` | `opening_loc`, `content_loc`, `closing_loc`, `unescaped` |
 | `YieldNode` | `keyword_loc`, `lparen_loc`, `arguments`, `rparen_loc` |
 

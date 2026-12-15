@@ -31,7 +31,7 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-14-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-15-a/dist/ruby+stdlib.wasm">
 <meta name="rurema-run-help" content="../doc/help.html#run">
 <script type="module" src="../js/run.js"></script>
 
@@ -421,8 +421,8 @@ JSON 形式の文字列中に現れる JavaScript の配列の行末に挿入す
 <dt><code>:script_safe</code></dt>
 <dd>
 <p>
-真を指定すると、<code>/</code> を <code>\/</code> に、U+2028・U+2029 を <code>\u2028</code>・<code>\u2029</code> にエスケープし、
-JavaScript に埋め込んでも安全な JSON 形式の文字列を生成します。デフォルトは偽です。
+真を指定すると、<code>&lt;script</code>・<code>&lt;/script</code>・<code>&lt;!--</code> の先頭の <code>&lt;</code> を、大文字小文字を区別せずに <code>\u003c</code> にエスケープし、
+HTML の <code>script</code> 要素に埋め込んでも安全な JSON 形式の文字列を生成します。デフォルトは偽です。
 </p>
 </dd>
 <dt><code>:strict</code></dt>
@@ -953,11 +953,7 @@ state <span class="o">=</span> <span class="no">JSON</span><span class="o">::</s
 <dt class="method-heading"><code>script_safe=(enable)</code></dt>
 <dd class="method-description">
 <p>
-生成する JSON 形式の文字列中のスラッシュ(<code>/</code>)をエスケープするかどうかを取得・設定します。真を指定すると、スラッシュを <code>\/</code> としてエスケープします。
-</p>
-<p>
-Ruby 3.3 以降は、スラッシュに加えて U+2028, U+2029 もエスケープするようになりました。
-<code>escape_slash</code>, <code>escape_slash?</code>, <code>escape_slash=</code> は、この設定が <code>script_safe</code> という名前になる前から使われている別名です。Ruby 4.1 で削除されます。
+生成する JSON 形式の文字列中の <code>&lt;script</code>、<code>&lt;/script</code>、<code>&lt;!--</code> の先頭の <code>&lt;</code> をエスケープするかどうかを取得・設定します。真を指定すると、これらの先頭の <code>&lt;</code> を、大文字小文字を区別せずに <code>\u003c</code> としてエスケープします。スラッシュ(<code>/</code>)や U+2028, U+2029 はエスケープしません。
 </p>
 <dl>
 <dt class='method-param'>[PARAM] <code>enable</code>:</dt>
@@ -970,7 +966,7 @@ Ruby 3.3 以降は、スラッシュに加えて U+2028, U+2029 もエスケー�
 
 state <span class="o">=</span> <span class="no">JSON</span><span class="o">::</span><span class="no">State</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">script_safe:</span> <span class="k">true</span><span class="p">)</span>
 <span class="nb">p</span> state<span class="p">.</span><span class="nf">script_safe?</span>            <span class="c1"># =&gt; true
-</span><span class="nb">p</span> <span class="no">JSON</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="p">[</span><span class="s2">"</span><span class="s2">a/b</span><span class="s2">"</span><span class="p">]</span>, state<span class="p">)</span> <span class="c1"># =&gt; &quot;[\&quot;a\\/b\&quot;]&quot;
+</span><span class="nb">p</span> <span class="no">JSON</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="p">[</span><span class="s2">"</span><span class="s2">&lt;/script&gt;</span><span class="s2">"</span><span class="p">]</span>, state<span class="p">)</span> <span class="c1"># =&gt; &quot;[\&quot;\\u003c/script&gt;\&quot;]&quot;
 </span></code></pre>
 </dd>
 
