@@ -31,7 +31,7 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-15-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-16-a/dist/ruby+stdlib.wasm">
 <meta name="rurema-run-help" content="../doc/help.html#run">
 <script type="module" src="../js/run.js"></script>
 
@@ -1972,7 +1972,8 @@ val を代入します。
 32 ビットの mswin と MinGW 版では <code>long</code> です。
 <a href="../function/RSTRING_LEN.html">RSTRING_LEN</a> や <code>rb_range_beg_len</code> など、長さを受け渡す C API はこの型を使います。拡張ライブラリはこれらの長さを <code>long</code> ではなく <code>rb_len_t</code> で保持してください。
 64 ビットの mswin では、長さを <code>long</code> で保持すると 2GiB で切り詰められ、<code>rb_range_beg_len</code> などの出力引数に <code>long *</code> を渡すとコンパイルエラーになります。
-<code>long</code> が必要なときは <a href="../function/rb_len2long.html">rb_len2long</a> で変換してください。また 64 ビットの mswin では ABI も変わるため、拡張ライブラリの再ビルドが必要です。古い版もサポートする拡張ライブラリは、<a href="../function/HAVE_RB_LEN_T.html">HAVE_RB_LEN_T</a> が未定義のときに <code>typedef long rb_len_t;</code> などで代用できます。
+<code>long</code> が必要なときは <a href="../function/rb_len2long.html">rb_len2long</a> で変換してください。また 64 ビットの mswin では ABI も変わるため、拡張ライブラリの再ビルドが必要です。
+mswin では、拡張ライブラリのビルド時に、互換性のないポインタ型(警告 C4133)がエラーとして扱われます。<code>rb_len_t *</code> の引数に <code>long *</code> を渡す場合だけでなく、型の合わないポインタは、Ruby 4.0 までは警告が出るだけでコンパイルできていたものもコンパイルエラーになります。古い版もサポートする拡張ライブラリは、<a href="../function/HAVE_RB_LEN_T.html">HAVE_RB_LEN_T</a> が未定義のときに <code>typedef long rb_len_t;</code> などで代用できます。
 extconf.rb からは <code>RbConfig::SIZEOF[&quot;rb_len_t&quot;]</code> で大きさを取得できます。なお 64 ビットの mswin でも Fixnum の範囲 (<a href="../function/FIXNUM_MAX.html">FIXNUM_MAX</a>) は 31 ビットのままなので、<a href="../function/LEN2NUM.html">LEN2NUM</a> の結果は <code>2**30</code> 以上で Bignum になります。
 <a class="external" href="https://bugs.ruby-lang.org/issues/22400">[feature#22400]</a>
 </p>

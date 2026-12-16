@@ -4,6 +4,7 @@
 
 [man:uname(2)] で取得したシステム情報を [Hash](../../../class/Hash.md) で返します。
 
+
 - **return** -- 少なくとも :sysname, :nodename, :release, :version, :machine の
         5 つのキーを持つ [Hash](../../../class/Hash.md) を返します。
 
