@@ -31,7 +31,7 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-17-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-18-a/dist/ruby+stdlib.wasm">
 <meta name="rurema-run-help" content="../doc/help.html#run">
 <script type="module" src="../js/run.js"></script>
 
@@ -141,6 +141,8 @@ ipaddr3 <span class="o">=</span> <span class="no">IPAddr</span><span class="p">.
 <dt>特異メソッド</dt>
 <dd>
 <ul class="class-toc">
+
+<li><a href="#S_NETMASK">netmask</a></li>
 
 <li><a href="#S_NEW">new</a></li>
 
@@ -295,6 +297,44 @@ ipaddr3 <span class="o">=</span> <span class="no">IPAddr</span><span class="p">.
 
 <h2>特異メソッド</h2>
 <dl>
+
+<dt class="method-heading" id="S_NETMASK"><code>netmask(prefix, family = Socket::AF_UNSPEC) -&gt; String</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/IPAddr/s/netmask.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/IPAddr.html#method-c-netmask">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ipaddr.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+指定したプリフィックス長とアドレスファミリに対応するサブネットマスクを、文字列表現で返します。
+</p>
+<p>
+IPv4 では <code>&quot;255.255.255.0&quot;</code> のようにドット区切りの 10 進数で、IPv6 では <code>&quot;ffff:ffff:ffff:ffff:0000:0000:0000:0000&quot;</code> のように省略しない 16 進数で返します。
+<code>family</code> の既定値は <code>Socket::AF_UNSPEC</code> ですが、このメソッドでは <code>Socket::AF_INET</code> か <code>Socket::AF_INET6</code> を必ず指定する必要があります。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>prefix</code>:</dt>
+<dd>
+プリフィックス長。IPv4 では 0 から 32、IPv6 では 0 から 128 までの整数を指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>family</code>:</dt>
+<dd>
+アドレスファミリ。<a href="../method/Socket=3a=3aConstants/c/AF_INET.html">Socket::Constants::AF_INET</a> か <a href="../method/Socket=3a=3aConstants/c/AF_INET6.html">Socket::Constants::AF_INET6</a> を指定します。
+</dd>
+<dt>[EXCEPTION] <code>IPAddr::InvalidPrefixError</code>:</dt>
+<dd>
+<code>prefix</code> が整数でない場合や、範囲外の場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>IPAddr::AddressFamilyError</code>:</dt>
+<dd>
+<code>family</code> が <code>Socket::AF_INET</code> でも <code>Socket::AF_INET6</code> でもない場合(省略した場合を含む)に発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s2">"</span><span class="s2">ipaddr</span><span class="s2">"</span>
+<span class="nb">p</span> <span class="no">IPAddr</span><span class="p">.</span><span class="nf">netmask</span><span class="p">(</span><span class="mi">24</span>, <span class="no">Socket</span><span class="o">::</span><span class="no">AF_INET</span><span class="p">)</span>  <span class="c1"># =&gt; &quot;255.255.255.0&quot;
+</span><span class="nb">p</span> <span class="no">IPAddr</span><span class="p">.</span><span class="nf">netmask</span><span class="p">(</span><span class="mi">64</span>, <span class="no">Socket</span><span class="o">::</span><span class="no">AF_INET6</span><span class="p">)</span> <span class="c1"># =&gt; &quot;ffff:ffff:ffff:ffff:0000:0000:0000:0000&quot;
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/IPAddr/i/netmask.html">IPAddr#netmask</a>
+</p>
+</dd>
+
 
 <dt class="method-heading" id="S_NEW"><code>new(addr = '::', family = Socket::AF_UNSPEC) -&gt; IPAddr</code><span class="permalink">[<a href="../method/IPAddr/s/new.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/IPAddr.html#method-c-new">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ipaddr.md">edit</a>]</span></dt>
 <dd class="method-description">
@@ -763,7 +803,7 @@ IPv4 互換でも IPv4 組み込みでもないなら self を返します。
 </span><span class="nb">p</span> <span class="no">IPAddr</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"</span><span class="s2">2001:db8::/32</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">netmask</span>        <span class="c1"># =&gt; &quot;ffff:ffff:0000:0000:0000:0000:0000:0000&quot;
 </span></code></pre>
 <p>
-[SEE_ALSO] <a href="../method/IPAddr/i/wildcard_mask.html">IPAddr#wildcard_mask</a>
+[SEE_ALSO] <a href="../method/IPAddr/i/wildcard_mask.html">IPAddr#wildcard_mask</a>, <a href="../method/IPAddr/s/netmask.html">IPAddr.netmask</a>
 </p>
 </dd>
 
