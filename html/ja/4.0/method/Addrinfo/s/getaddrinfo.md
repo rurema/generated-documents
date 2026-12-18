@@ -1,6 +1,6 @@
 # Addrinfo.getaddrinfo
 
-### def Addrinfo.getaddrinfo(nodename, service, family=nil, socktype=nil, protocol=nil, flags=0) -> [Addrinfo]
+### def Addrinfo.getaddrinfo(nodename, service, family=nil, socktype=nil, protocol=nil, flags=0, timeout: nil) -> [Addrinfo]
 
 パラメータから複数の Addrinfo オブジェクトを生成し、その配列を返します。
 
@@ -35,6 +35,9 @@ p Addrinfo.getaddrinfo("www.kame.net", 80, nil, :STREAM)
 - **param** `socktype` -- ソケットタイプ(整数、文字列、シンボル、もしくは nil)
 - **param** `protocol` -- プロトコル(整数、もしくは nil)
 - **param** `flags` -- フラグ(整数)
+- **param** `timeout` -- 名前解決のタイムアウトを秒数で指定します。`nil` の場合はタイムアウトしません。`nodename` が IP アドレスの場合など、名前解決のための問い合わせをしない場合は無視されます。mswin と mingw ではタイムアウトしません。
 
 - **raise** `SocketError` -- [man:getaddrinfo(3)]がエラーを返したときに発生する例外です
+- **raise** `IO::TimeoutError` -- 名前解決が `timeout` で指定した時間内に終わらなかった場合に発生します。
+- **raise** `ArgumentError` -- `timeout` に負の数を指定した場合に発生します。
 - **SEE** [Addrinfo.foreach](../../../method/Addrinfo/s/foreach.md), [Socket.getaddrinfo](../../../method/Socket/s/getaddrinfo.md)
