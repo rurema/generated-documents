@@ -24,6 +24,12 @@ p "a\nb\nc".each_line.lazy.map(&:chomp).sum("")  # => "abc"
 p [[1], [[2]], [3]].sum([])        # => [1, [2], 3]
 ```
 
-"+" メソッドが再定義されている場合、Enumerable#sum は再定義を無視することがあります(例えばInteger#+)。
+`self` が両端とも [Integer](../../../class/Integer.md) の [Range](../../../class/Range.md) で、ブロックが与えられず、`init` が [Float](../../../class/Float.md) でもない場合は、要素を順に足し合わせるのではなく、等差数列の和の公式を使って計算します。そのため、範囲が広くてもすぐに結果が返ります。
+
+```ruby title="例"
+p (1..10**20).sum  # => 5000000000000000000050000000000000000000
+```
+
+`+` メソッドや `each` メソッドが再定義されている場合、[Enumerable#sum](../../../method/Enumerable/i/sum.md) は再定義を無視することがあります(例えば [Integer#+](../../../method/Integer/i/=2b.md) や [Range#each](../../../method/Range/i/each.md))。
 
 - **SEE** [Array#sum](../../../method/Array/i/sum.md)
