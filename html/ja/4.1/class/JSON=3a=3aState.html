@@ -31,7 +31,7 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-18-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-19-a/dist/ruby+stdlib.wasm">
 <meta name="rurema-run-help" content="../doc/help.html#run">
 <script type="module" src="../js/run.js"></script>
 
@@ -365,7 +365,7 @@ nil を指定した場合は、生成した文字列をそのまま返します�
 <dt><code>:indent</code></dt>
 <dd>
 <p>
-インデントに使用する文字列を指定します。デフォルトは空文字列です。
+インデントに使用する文字列を指定します。デフォルトは空文字列です。オブジェクトの中では <code>:object_nl</code> が、配列の中では <code>:array_nl</code> が空文字列の場合、インデントは出力されません。
 </p>
 </dd>
 <dt><code>:space</code></dt>
@@ -415,7 +415,7 @@ JSON 形式の文字列中に現れる JavaScript の配列の行末に挿入す
 <dd>
 <p>
 入れ子になっているデータの最大の深さを指定します。
-0 を指定すると深さのチェックを行いません。デフォルトは 100 です。
+0 を指定すると深さのチェックを行いません。デフォルトは 100 です。負の数を指定すると <a href="../class/ArgumentError.html">ArgumentError</a> が発生します。
 </p>
 </dd>
 <dt><code>:script_safe</code></dt>
@@ -698,12 +698,12 @@ json <span class="o">=</span> <span class="no">JSON</span><span class="p">.</spa
 json_state <span class="o">=</span> <span class="no">JSON</span><span class="o">::</span><span class="no">State</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">indent:</span> <span class="s2">"</span><span class="s2">\t</span><span class="s2">"</span><span class="p">)</span>
 json_state<span class="p">.</span><span class="nf">indent</span> <span class="c1"># =&gt; &quot;\t&quot;
 </span><span class="nb">p</span> <span class="no">JSON</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="p">{</span><span class="ss">key1:</span> <span class="s2">"</span><span class="s2">value1</span><span class="s2">"</span>, <span class="ss">key2:</span> <span class="s2">"</span><span class="s2">value2</span><span class="s2">"</span><span class="p">}</span>, json_state<span class="p">)</span>
-<span class="c1"># =&gt; &quot;{\t\&quot;key1\&quot;:\&quot;value1\&quot;,\t\&quot;key2\&quot;:\&quot;value2\&quot;}&quot;
+<span class="c1"># =&gt; &quot;{\&quot;key1\&quot;:\&quot;value1\&quot;,\&quot;key2\&quot;:\&quot;value2\&quot;}&quot;
 </span>
 json_state<span class="p">.</span><span class="nf">configure</span><span class="p">(</span><span class="ss">indent:</span> <span class="s2">"</span><span class="s2">  </span><span class="s2">"</span><span class="p">)</span>
 json_state<span class="p">.</span><span class="nf">indent</span> <span class="c1"># =&gt; &quot;  &quot;
 </span><span class="nb">p</span> <span class="no">JSON</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="p">{</span><span class="ss">key1:</span> <span class="s2">"</span><span class="s2">value1</span><span class="s2">"</span>, <span class="ss">key2:</span> <span class="s2">"</span><span class="s2">value2</span><span class="s2">"</span><span class="p">}</span>, json_state<span class="p">)</span>
-<span class="c1"># =&gt; &quot;{  \&quot;key1\&quot;:\&quot;value1\&quot;,  \&quot;key2\&quot;:\&quot;value2\&quot;}&quot;
+<span class="c1"># =&gt; &quot;{\&quot;key1\&quot;:\&quot;value1\&quot;,\&quot;key2\&quot;:\&quot;value2\&quot;}&quot;
 </span></code></pre>
 <p>
 [SEE_ALSO] <a href="../method/JSON=3a=3aState/s/new.html">JSON::State.new</a>
@@ -738,7 +738,7 @@ json_state<span class="p">.</span><span class="nf">indent</span> <span class="c1
 <dt class="method-heading" id="I_INDENT"><code>indent -&gt; String</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/JSON=3a=3aState/i/indent.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/JSON/State.html#method-i-indent">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/json/JSON__State.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
-インデントに使用する文字列を返します。
+インデントに使用する文字列を返します。オブジェクトの中では <a href="../method/JSON=3a=3aState/i/object_nl.html">JSON::State#object_nl</a> が、配列の中では <a href="../method/JSON=3a=3aState/i/array_nl.html">JSON::State#array_nl</a> が空文字列の場合、インデントは出力されません。
 </p>
 <span class="caption">例</span>
 <pre class="highlight ruby"><code><span class="nb">require</span> <span class="s2">"</span><span class="s2">json</span><span class="s2">"</span>
@@ -746,7 +746,7 @@ json_state<span class="p">.</span><span class="nf">indent</span> <span class="c1
 json_state <span class="o">=</span> <span class="no">JSON</span><span class="o">::</span><span class="no">State</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">indent:</span> <span class="s2">"</span><span class="s2">\t</span><span class="s2">"</span><span class="p">)</span>
 json_state<span class="p">.</span><span class="nf">indent</span> <span class="c1"># =&gt; &quot;\t&quot;
 </span><span class="nb">p</span> <span class="no">JSON</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="p">{</span><span class="ss">key1:</span> <span class="s2">"</span><span class="s2">value1</span><span class="s2">"</span>, <span class="ss">key2:</span> <span class="s2">"</span><span class="s2">value2</span><span class="s2">"</span><span class="p">}</span>, json_state<span class="p">)</span>
-<span class="c1"># =&gt; &quot;{\t\&quot;key1\&quot;:\&quot;value1\&quot;,\t\&quot;key2\&quot;:\&quot;value2\&quot;}&quot;
+<span class="c1"># =&gt; &quot;{\&quot;key1\&quot;:\&quot;value1\&quot;,\&quot;key2\&quot;:\&quot;value2\&quot;}&quot;
 </span></code></pre>
 </dd>
 
@@ -754,7 +754,7 @@ json_state<span class="p">.</span><span class="nf">indent</span> <span class="c1
 <dt class="method-heading" id="I_INDENT--3D"><code>indent=(string)</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/JSON=3a=3aState/i/indent=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/JSON/State.html#method-i-indent-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/json/JSON__State.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
-インデントに使用する文字列をセットします。
+インデントに使用する文字列をセットします。オブジェクトの中では <a href="../method/JSON=3a=3aState/i/object_nl.html">JSON::State#object_nl</a> が、配列の中では <a href="../method/JSON=3a=3aState/i/array_nl.html">JSON::State#array_nl</a> が空文字列の場合、インデントは出力されません。
 </p>
 <dl>
 <dt class='method-param'>[PARAM] <code>string</code>:</dt>
@@ -768,10 +768,10 @@ json_state<span class="p">.</span><span class="nf">indent</span> <span class="c1
 json_state <span class="o">=</span> <span class="no">JSON</span><span class="o">::</span><span class="no">State</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="ss">indent:</span> <span class="s2">"</span><span class="s2">\t</span><span class="s2">"</span><span class="p">)</span>
 json_state<span class="p">.</span><span class="nf">indent</span> <span class="c1"># =&gt; &quot;\t&quot;
 </span><span class="nb">p</span> <span class="no">JSON</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="p">{</span><span class="ss">key1:</span> <span class="s2">"</span><span class="s2">value1</span><span class="s2">"</span>, <span class="ss">key2:</span> <span class="s2">"</span><span class="s2">value2</span><span class="s2">"</span><span class="p">}</span>, json_state<span class="p">)</span>
-<span class="c1"># =&gt; &quot;{\t\&quot;key1\&quot;:\&quot;value1\&quot;,\t\&quot;key2\&quot;:\&quot;value2\&quot;}&quot;
+<span class="c1"># =&gt; &quot;{\&quot;key1\&quot;:\&quot;value1\&quot;,\&quot;key2\&quot;:\&quot;value2\&quot;}&quot;
 </span>json_state<span class="p">.</span><span class="nf">indent</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">  </span><span class="s2">"</span>
 <span class="nb">p</span> <span class="no">JSON</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="p">{</span><span class="ss">key1:</span> <span class="s2">"</span><span class="s2">value1</span><span class="s2">"</span>, <span class="ss">key2:</span> <span class="s2">"</span><span class="s2">value2</span><span class="s2">"</span><span class="p">}</span>, json_state<span class="p">)</span>
-<span class="c1"># =&gt; &quot;{  \&quot;key1\&quot;:\&quot;value1\&quot;,  \&quot;key2\&quot;:\&quot;value2\&quot;}&quot;
+<span class="c1"># =&gt; &quot;{\&quot;key1\&quot;:\&quot;value1\&quot;,\&quot;key2\&quot;:\&quot;value2\&quot;}&quot;
 </span></code></pre>
 </dd>
 
@@ -810,6 +810,12 @@ json_state<span class="p">.</span><span class="nf">max_nesting</span>           
 <p>
 この値にゼロをセットすると、ネストの深さのチェックを行いません。
 </p>
+<dl>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>depth</code> に負の数を指定した場合に発生します。
+</dd>
+</dl>
 <span class="caption">例</span>
 <pre class="highlight ruby"><code><span class="nb">require</span> <span class="s2">"</span><span class="s2">json</span><span class="s2">"</span>
 
