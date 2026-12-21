@@ -1,5 +1,5 @@
 # URI::LDAP#filter
 
-### def filter    -> String
+### def filter    -> String | nil
 
-自身の filter を文字列で返します。
+自身の filter を文字列で返します。設定されていない場合は nil を返します。

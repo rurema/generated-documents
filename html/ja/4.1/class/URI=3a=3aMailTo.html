@@ -31,7 +31,7 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-19-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-21-a/dist/ruby+stdlib.wasm">
 <meta name="rurema-run-help" content="../doc/help.html#run">
 <script type="module" src="../js/run.js"></script>
 
@@ -387,7 +387,7 @@ mailto URI を表すクラスです。<a class="external" href="https://tools.ie
 </dd>
 
 
-<dt class="method-heading" id="S_NEW"><code>new(scheme, userinfo, host, port, registry, path, opaque, query, fragment, arg_check = false) -&gt; URI::MailTo</code><span class="permalink">[<a href="../method/URI=3a=3aMailTo/s/new.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/URI/MailTo.html#method-c-new">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/uri/MailTo.md">edit</a>]</span></dt>
+<dt class="method-heading" id="S_NEW"><code>new(scheme, userinfo, host, port, registry, path, opaque, query, fragment, parser = URI::DEFAULT_PARSER, arg_check = false) -&gt; URI::MailTo</code><span class="permalink">[<a href="../method/URI=3a=3aMailTo/s/new.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/URI/MailTo.html#method-c-new">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/uri/MailTo.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 汎用的な構成要素から URI::MailTo オブジェクトを生成します。
@@ -430,17 +430,21 @@ nil を与えます。
 <dd>
 構成要素を表す文字列を与えます。
 </dd>
+<dt class='method-param'>[PARAM] <code>parser</code>:</dt>
+<dd>
+内部で使用する URI パーサを与えます。
+</dd>
 <dt class='method-param'>[PARAM] <code>arg_check</code>:</dt>
 <dd>
 真が与えられた場合は、各引数が字句規則に適合しているか否かを検査します。適合しない場合は例外 URI::InvalidComponentError が起ります。
 </dd>
 <dt>[EXCEPTION] <code>URI::InvalidURIError</code>:</dt>
 <dd>
-use_registry が偽のとき、registry が与えられると発生します。
+<code>registry</code> に nil 以外を与えた場合に発生します。
 </dd>
 <dt>[EXCEPTION] <code>URI::InvalidComponentError</code>:</dt>
 <dd>
-各要素が適合しない場合に発生します。
+<code>opaque</code> が mailto URI の形式でない場合に発生します。また、<code>arg_check</code> が真で、各要素が適合しない場合に発生します。
 </dd>
 </dl>
 </dd>
@@ -454,7 +458,7 @@ use_registry が偽のとき、registry が与えられると発生します。
 <dt class="method-heading" id="I_HEADERS"><code>headers -&gt; [[String]]</code><span class="permalink">[<a href="../method/URI=3a=3aMailTo/i/headers.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/URI/MailTo.html#method-i-headers">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/uri/MailTo.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
-自身のヘッダーを文字列の配列の配列として設定します。
+自身のヘッダーを文字列の配列の配列として返します。
 </p>
 <span class="caption">例</span>
 <pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'uri'</span>
@@ -482,8 +486,9 @@ m <span class="o">=</span> <span class="no">URI</span><span class="p">(</span><s
 <span class="caption">例</span>
 <pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'uri'</span>
 m <span class="o">=</span> <span class="no">URI</span><span class="p">(</span><span class="s2">"</span><span class="s2">mailto:nospam@example.com</span><span class="s2">"</span><span class="p">)</span>
-m<span class="p">.</span><span class="nf">headers</span> <span class="o">=</span>  <span class="no">URI</span><span class="p">.</span><span class="nf">escape</span><span class="p">(</span><span class="s2">"</span><span class="s2">subject=hello hello</span><span class="s2">"</span><span class="p">)</span>
-</code></pre>
+m<span class="p">.</span><span class="nf">headers</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">subject=hello%20hello</span><span class="s2">"</span>
+<span class="nb">p</span> m<span class="p">.</span><span class="nf">to_s</span> <span class="c1"># =&gt; &quot;mailto:nospam@example.com?subject=hello%20hello&quot;
+</span></code></pre>
 </dd>
 
 
@@ -518,7 +523,7 @@ m<span class="p">.</span><span class="nf">headers</span> <span class="o">=</span
 <pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'uri'</span>
 m <span class="o">=</span> <span class="no">URI</span><span class="p">(</span><span class="s2">"</span><span class="s2">mailto:nospam@example.com</span><span class="s2">"</span><span class="p">)</span>
 m<span class="p">.</span><span class="nf">to</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">nospaaaam@example.com</span><span class="s2">"</span>
-<span class="nb">p</span> m                                        <span class="c1"># =&gt; #&lt;URI::MailTo:0xb7bf0614 URL:mailto:nospaaaam@example.com&gt;
+<span class="nb">p</span> m                                        <span class="c1"># =&gt; #&lt;URI::MailTo mailto:nospaaaam@example.com&gt;
 </span></code></pre>
 </dd>
 
@@ -534,7 +539,7 @@ URI オブジェクトからメールテキスト文字列を生成します。
 p mailto = URI("mailto:ruby-list@ruby-lang.org?subject=subscribe&amp;cc=myaddr")
 print mailto.to_mailtext
 
-=&gt; #&lt;URI::MailTo:0x20104a0e URL:mailto:ruby-list@ruby-lang.org?subject=subscribe&amp;cc=myaddr&gt;
+=&gt; #&lt;URI::MailTo mailto:ruby-list@ruby-lang.org?subject=subscribe&amp;cc=myaddr&gt;
    To: ruby-list@ruby-lang.org
    Subject: subscribe
    Cc: myaddr

@@ -11,5 +11,6 @@
 ```ruby title="例"
 require 'uri'
 m = URI("mailto:nospam@example.com")
-m.headers =  URI.escape("subject=hello hello")
+m.headers = "subject=hello%20hello"
+p m.to_s # => "mailto:nospam@example.com?subject=hello%20hello"
 ```

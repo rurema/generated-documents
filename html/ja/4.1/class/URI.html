@@ -31,7 +31,7 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-19-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-21-a/dist/ruby+stdlib.wasm">
 <meta name="rurema-run-help" content="../doc/help.html#run">
 <script type="module" src="../js/run.js"></script>
 
@@ -249,7 +249,7 @@ ary <span class="o">=</span> <span class="no">URI</span><span class="p">.</span>
 </dd>
 <dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
 <dd>
-str のフォーマットが不正である場合に発生します
+<code>str</code> が ASCII 文字以外を含む場合に発生します
 </dd>
 </dl>
 <p>
@@ -529,11 +529,15 @@ URI 文字列
 <dd>
 パースに失敗した場合に発生します。
 </dd>
+<dt>[EXCEPTION] <code>URI::BadURIError</code>:</dt>
+<dd>
+<code>uri_str</code> と <code>path</code> の先頭がどちらも相対 URI の場合に発生します。
+</dd>
 </dl>
 <span class="caption">例</span>
 <pre class="highlight text"><code>require 'uri'
 p URI.join('http://www.ruby-lang.org/', '/ja/man-1.6/')
-=&gt; #&lt;URI::HTTP:0x2010017a URL:http://www.ruby-lang.org/ja/man-1.6/&gt;
+=&gt; #&lt;URI::HTTP http://www.ruby-lang.org/ja/man-1.6/&gt;
 </code></pre>
 </dd>
 
@@ -561,7 +565,7 @@ p URI.join('http://www.ruby-lang.org/', '/ja/man-1.6/')
 <pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'uri'</span>
 <span class="nb">p</span> uri <span class="o">=</span> <span class="no">URI</span><span class="p">.</span><span class="nf">parse</span><span class="p">(</span><span class="s2">"</span><span class="s2">http://www.ruby-lang.org/</span><span class="s2">"</span><span class="p">)</span>
 
-<span class="c1"># =&gt; #&lt;URI::HTTP:0x201002a6 URL:http://www.ruby-lang.org/&gt;
+<span class="c1"># =&gt; #&lt;URI::HTTP http://www.ruby-lang.org/&gt;
 </span><span class="nb">p</span> uri<span class="p">.</span><span class="nf">scheme</span>    <span class="c1"># =&gt; &quot;http&quot;
 </span><span class="nb">p</span> uri<span class="p">.</span><span class="nf">host</span>      <span class="c1"># =&gt; &quot;www.ruby-lang.org&quot;
 </span><span class="nb">p</span> uri<span class="p">.</span><span class="nf">port</span>      <span class="c1"># =&gt; 80
@@ -647,9 +651,13 @@ scheme に対応させるクラスを指定します。
 <dd>
 引数 klass をそのまま返します。
 </dd>
+<dt>[EXCEPTION] <code>NameError</code>:</dt>
+<dd>
+<code>scheme</code> を大文字にした文字列が、定数名として使えない場合に発生します。
+</dd>
 <dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
 <dd>
-scheme を大文字にした文字列が、定数名として使えない場合に発生します。
+<code>scheme</code> が ASCII 文字以外を含む場合に発生します。
 </dd>
 </dl>
 <span class="caption">例</span>

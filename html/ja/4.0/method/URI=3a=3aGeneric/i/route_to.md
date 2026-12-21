@@ -6,9 +6,11 @@
 
 - **param** `dst` -- URI を文字列かURIオブジェクトで与えます。
 
+- **raise** `URI::BadURIError` -- 自身または `dst` が相対 URI の場合に発生します。
+
 ```ruby title="例"
 require 'uri'
 p URI('http://example.com/').route_to('http://example.com/foo/bar.html')
   
-# => #<URI::Generic:0x20100198 URL:foo/bar.html>
+# => #<URI::Generic foo/bar.html>
 ```

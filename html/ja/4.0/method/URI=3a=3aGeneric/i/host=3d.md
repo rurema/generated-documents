@@ -8,6 +8,6 @@
 
 - **raise** `URI::InvalidComponentError` -- 不正な引数 s に対して発生します。
 
-- **raise** `URI::InvalidURIError` -- host と registry を同時に設定した場合に発生します。
+- **raise** `URI::InvalidURIError` -- opaque と host を同時に設定した場合に発生します。
 
 - **SEE** [URI::Generic#hostname=](../../../method/URI=3a=3aGeneric/i/hostname=3d.md)
