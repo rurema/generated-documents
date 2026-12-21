@@ -318,7 +318,7 @@ hash と eql? が再定義されているため、<a href="../class/Hash.html">H
 <dd class="method-description">
 <p>
 URI::Generic.build と同じですが、例外 URI::InvalidComponentError
-が発生した場合に、引数の各要素を URI.escape して再度 build を試みます。
+が発生した場合に、引数の各要素をエスケープして再度 build を試みます。
 </p>
 <dl>
 <dt class='method-param'>[PARAM] <code>ary</code>:</dt>
@@ -393,7 +393,7 @@ URI の構成要素を表すシンボルの配列を返します。
 </dd>
 <dt class='method-param'>[PARAM] <code>registry</code>:</dt>
 <dd>
-構成要素を表す文字列を与えます。
+nil を与えます。
 </dd>
 <dt class='method-param'>[PARAM] <code>path</code>:</dt>
 <dd>
@@ -421,7 +421,11 @@ URI の構成要素を表すシンボルの配列を返します。
 </dd>
 <dt>[EXCEPTION] <code>URI::InvalidURIError</code>:</dt>
 <dd>
-use_registry が偽のとき、registry が与えられると発生します。
+<code>registry</code> に nil 以外を与えた場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>URI::InvalidComponentError</code>:</dt>
+<dd>
+<code>arg_check</code> が真で、各要素が適合しない場合に発生します。
 </dd>
 </dl>
 </dd>
@@ -456,16 +460,20 @@ rel が文字列の場合は URI.parse(rel) によって、URI に変換して�
 <dd>
 連結したいパスを文字列か URI オブジェクトで与えます。
 </dd>
+<dt>[EXCEPTION] <code>URI::BadURIError</code>:</dt>
+<dd>
+自身と <code>rel</code> がどちらも相対 URI の場合に発生します。
+</dd>
 </dl>
 <span class="caption">例</span>
 <pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'uri'</span>
 <span class="nb">p</span> <span class="no">URI</span><span class="p">(</span><span class="s1">'http://example.com/'</span><span class="p">)</span> <span class="o">+</span> <span class="s1">'/foo/bar.html'</span>
-<span class="c1"># =&gt; #&lt;URI::HTTP:0x201001c0 URL:http://example.com/foo/bar.html&gt;
-</span><span class="nb">p</span> <span class="no">URI</span><span class="p">(</span><span class="s1">'http://a/b/c/d;p?q'</span><span class="p">)</span><span class="p">.</span><span class="nf">merge</span><span class="p">(</span><span class="s1">'?y'</span><span class="p">)</span>             <span class="c1"># =&gt; #&lt;URI::HTTP:0xb7ca2e2c URL:http://a/b/c/d;p?y&gt;
-</span><span class="nb">p</span> <span class="no">URI</span><span class="p">(</span><span class="s1">'http://a/b/c/d;p?q'</span><span class="p">)</span><span class="p">.</span><span class="nf">merge</span><span class="p">(</span><span class="s1">'/./g'</span><span class="p">)</span>           <span class="c1"># =&gt; #&lt;URI::HTTP:0xb7ca2738 URL:http://a/g&gt;
-</span><span class="nb">p</span> <span class="no">URI</span><span class="p">(</span><span class="s1">'http://a/b/c/d;p?q'</span><span class="p">)</span><span class="p">.</span><span class="nf">merge</span><span class="p">(</span><span class="s1">'/../g'</span><span class="p">)</span>          <span class="c1"># =&gt; #&lt;URI::HTTP:0xb7ca2008 URL:http://a/g&gt;
-</span><span class="nb">p</span> <span class="no">URI</span><span class="p">(</span><span class="s1">'http://a/b/c/d;p?q'</span><span class="p">)</span><span class="p">.</span><span class="nf">merge</span><span class="p">(</span><span class="s1">'../../../g'</span><span class="p">)</span>     <span class="c1"># =&gt; #&lt;URI::HTTP:0xb7ca1888 URL:http://a/g&gt;
-</span><span class="nb">p</span> <span class="no">URI</span><span class="p">(</span><span class="s1">'http://a/b/c/d;p?q'</span><span class="p">)</span><span class="p">.</span><span class="nf">merge</span><span class="p">(</span><span class="s1">'../../../../g'</span><span class="p">)</span>  <span class="c1"># =&gt; #&lt;URI::HTTP:0xb7ca10a4 URL:http://a/g&gt;
+<span class="c1"># =&gt; #&lt;URI::HTTP http://example.com/foo/bar.html&gt;
+</span><span class="nb">p</span> <span class="no">URI</span><span class="p">(</span><span class="s1">'http://a/b/c/d;p?q'</span><span class="p">)</span><span class="p">.</span><span class="nf">merge</span><span class="p">(</span><span class="s1">'?y'</span><span class="p">)</span>             <span class="c1"># =&gt; #&lt;URI::HTTP http://a/b/c/d;p?y&gt;
+</span><span class="nb">p</span> <span class="no">URI</span><span class="p">(</span><span class="s1">'http://a/b/c/d;p?q'</span><span class="p">)</span><span class="p">.</span><span class="nf">merge</span><span class="p">(</span><span class="s1">'/./g'</span><span class="p">)</span>           <span class="c1"># =&gt; #&lt;URI::HTTP http://a/g&gt;
+</span><span class="nb">p</span> <span class="no">URI</span><span class="p">(</span><span class="s1">'http://a/b/c/d;p?q'</span><span class="p">)</span><span class="p">.</span><span class="nf">merge</span><span class="p">(</span><span class="s1">'/../g'</span><span class="p">)</span>          <span class="c1"># =&gt; #&lt;URI::HTTP http://a/g&gt;
+</span><span class="nb">p</span> <span class="no">URI</span><span class="p">(</span><span class="s1">'http://a/b/c/d;p?q'</span><span class="p">)</span><span class="p">.</span><span class="nf">merge</span><span class="p">(</span><span class="s1">'../../../g'</span><span class="p">)</span>     <span class="c1"># =&gt; #&lt;URI::HTTP http://a/g&gt;
+</span><span class="nb">p</span> <span class="no">URI</span><span class="p">(</span><span class="s1">'http://a/b/c/d;p?q'</span><span class="p">)</span><span class="p">.</span><span class="nf">merge</span><span class="p">(</span><span class="s1">'../../../../g'</span><span class="p">)</span>  <span class="c1"># =&gt; #&lt;URI::HTTP http://a/g&gt;
 </span></code></pre>
 </dd>
 
@@ -481,11 +489,15 @@ rel が文字列の場合は URI.parse(rel) によって、URI に変換して�
 <dd>
 自身の相対パスを算出するための、ルートとなる Absolute URI を与えます。
 </dd>
+<dt>[EXCEPTION] <code>URI::BadURIError</code>:</dt>
+<dd>
+自身または <code>src</code> が相対 URI の場合に発生します。
+</dd>
 </dl>
 <span class="caption">例</span>
 <pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'uri'</span>
 <span class="nb">p</span> <span class="no">URI</span><span class="p">(</span><span class="s1">'http://example.com/foo/bar.html'</span><span class="p">)</span> <span class="o">-</span> <span class="s1">'http://example.com/'</span>
-<span class="c1"># =&gt; #&lt;URI::Generic:0x20100256 URL:foo/bar.html&gt;
+<span class="c1"># =&gt; #&lt;URI::Generic foo/bar.html&gt;
 </span></code></pre>
 </dd>
 
@@ -493,7 +505,7 @@ rel が文字列の場合は URI.parse(rel) によって、URI に変換して�
 <dt class="method-heading" id="I_--3D--3D"><code>self == uri -&gt; bool</code><span class="permalink">[<a href="../method/URI=3a=3aGeneric/i/=3d=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.2/URI/Generic.html#method-i-3D-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/uri/Generic.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
-引数に指定した URI (文字列またはURIオブジェクト)との一致判定を行います。URI は正規化して比較されます。
+引数に指定した URI オブジェクトとの一致判定を行います。URI は正規化して比較されます。
 </p>
 <dl>
 <dt class='method-param'>[PARAM] <code>uri</code>:</dt>
@@ -532,7 +544,7 @@ u2 <span class="o">=</span> <span class="no">URI</span><span class="p">(</span><
 <dl>
 <dt class='method-param'>[PARAM] <code>oth</code>:</dt>
 <dd>
-<a href="../class/URI.html">URI</a> オブジェクトか文字列を指定します。
+URI を表す文字列を指定します。
 </dd>
 </dl>
 <span class="caption">例</span>
@@ -540,7 +552,7 @@ u2 <span class="o">=</span> <span class="no">URI</span><span class="p">(</span><
 
 uri <span class="o">=</span> <span class="no">URI</span><span class="p">(</span><span class="s2">"</span><span class="s2">http://my.example.com</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">p</span> uri<span class="p">.</span><span class="nf">coerce</span><span class="p">(</span><span class="s2">"</span><span class="s2">http://foo.com</span><span class="s2">"</span><span class="p">)</span>
-<span class="c1"># =&gt; [#&lt;URI::HTTP:0x00000000bcb028 URL:http://foo.com/&gt;, #&lt;URI::HTTP:0x00000000d92178 URL:http://my.example.com&gt;]
+<span class="c1"># =&gt; [#&lt;URI::HTTP http://foo.com&gt;, #&lt;URI::HTTP http://my.example.com&gt;]
 </span></code></pre>
 </dd>
 
@@ -622,7 +634,7 @@ HTTP_PROXY(環境変数が大文字小文字を区別しない場合は http_pro
 <dd>
 環境変数 <a href="../class/ENV.html">ENV</a> の代わりに参照するオブジェクトを指定します。
 </dd>
-<dt>[EXCEPTION] <code>BadURIError</code>:</dt>
+<dt>[EXCEPTION] <code>URI::BadURIError</code>:</dt>
 <dd>
 selfが相対URIであった場合に発生します。
 </dd>
@@ -655,10 +667,6 @@ u <span class="o">=</span> <span class="no">URI</span><span class="p">(</span><s
 <dt class='method-param'>[PARAM] <code>s</code>:</dt>
 <dd>
 自身の fragment を表す文字列を指定します。
-</dd>
-<dt>[EXCEPTION] <code>URI::InvalidComponentError</code>:</dt>
-<dd>
-不正な引数 s に対して発生します。
 </dd>
 </dl>
 </dd>
@@ -699,7 +707,7 @@ u <span class="o">=</span> <span class="no">URI</span><span class="p">(</span><s
 </dd>
 <dt>[EXCEPTION] <code>URI::InvalidURIError</code>:</dt>
 <dd>
-host と registry を同時に設定した場合に発生します。
+opaque と host を同時に設定した場合に発生します。
 </dd>
 </dl>
 <p>
@@ -750,16 +758,16 @@ u <span class="o">=</span> <span class="no">URI</span><span class="p">(</span><s
 </dd>
 <dt>[EXCEPTION] <code>URI::InvalidURIError</code>:</dt>
 <dd>
-host と registry を同時に設定した場合に発生します。
+opaque と host を同時に設定した場合に発生します。
 </dd>
 </dl>
 </dd>
 
 
-<dt class="method-heading" id="I_MERGE--21"><code>merge!(rel) -&gt; self</code><span class="permalink">[<a href="../method/URI=3a=3aGeneric/i/merge=21.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.2/URI/Generic.html#method-i-merge-21">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/uri/Generic.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_MERGE--21"><code>merge!(rel) -&gt; self | nil</code><span class="permalink">[<a href="../method/URI=3a=3aGeneric/i/merge=21.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.2/URI/Generic.html#method-i-merge-21">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/uri/Generic.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
-与えられたパス rel を自身へ連結します。
+与えられたパス rel を自身へ連結します。連結しても自身が変化しなかった場合は nil を返します。
 </p>
 <p>
 <a class="external" href="https://tools.ietf.org/html/rfc2396">[RFC2396]</a> の Section 5.2 の仕様に従います。
@@ -770,12 +778,16 @@ rel が文字列の場合は URI.parse(rel) によって、URI に変換して�
 <dd>
 連結したいパスを文字列か URI オブジェクトで与えます。
 </dd>
+<dt>[EXCEPTION] <code>URI::BadURIError</code>:</dt>
+<dd>
+自身と <code>rel</code> がどちらも相対 URI の場合に発生します。
+</dd>
 </dl>
 <span class="caption">例</span>
 <pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'uri'</span>
 u <span class="o">=</span> <span class="no">URI</span><span class="p">(</span><span class="s1">'http://example.com/'</span><span class="p">)</span>
 u<span class="p">.</span><span class="nf">merge!</span><span class="p">(</span><span class="s1">'/foo/bar.html'</span><span class="p">)</span>
-<span class="nb">p</span> u<span class="p">.</span><span class="nf">to_s</span>                                   <span class="c1"># =&gt; http://example.com/foo/bar.html
+<span class="nb">p</span> u<span class="p">.</span><span class="nf">to_s</span>                                   <span class="c1"># =&gt; &quot;http://example.com/foo/bar.html&quot;
 </span></code></pre>
 </dd>
 
@@ -866,7 +878,7 @@ selfのパーサを返します。未定義であった場合は URI::DEFAULT_PA
 </dd>
 <dt>[EXCEPTION] <code>URI::InvalidURIError</code>:</dt>
 <dd>
-userinfo と registry を同時に設定した場合に発生します。
+opaque と password を同時に設定した場合に発生します。また、user が設定されていないのに password を設定した場合に発生します。
 </dd>
 </dl>
 </dd>
@@ -909,10 +921,10 @@ opaque と path を同時に設定した場合に発生します。
 </dd>
 
 
-<dt class="method-heading" id="I_PORT"><code>port -&gt; String | nil</code><span class="permalink">[<a href="../method/URI=3a=3aGeneric/i/port.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.2/URI/Generic.html#method-i-port">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/uri/Generic.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_PORT"><code>port -&gt; Integer | nil</code><span class="permalink">[<a href="../method/URI=3a=3aGeneric/i/port.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.2/URI/Generic.html#method-i-port">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/uri/Generic.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
-自身の port を文字列で返します。設定されていない場合は nil を返します。
+自身の port を整数で返します。設定されていない場合は nil を返します。
 </p>
 </dd>
 
@@ -933,7 +945,7 @@ opaque と path を同時に設定した場合に発生します。
 </dd>
 <dt>[EXCEPTION] <code>URI::InvalidURIError</code>:</dt>
 <dd>
-port と registry を同時に設定した場合に発生します。
+opaque と port を同時に設定した場合に発生します。
 </dd>
 </dl>
 </dd>
@@ -961,22 +973,18 @@ port と registry を同時に設定した場合に発生します。
 <dd>
 自身の query を表す文字列を指定します。
 </dd>
-<dt>[EXCEPTION] <code>URI::InvalidComponentError</code>:</dt>
-<dd>
-不正な引数 s に対して発生します。
-</dd>
 <dt>[EXCEPTION] <code>URI::InvalidURIError</code>:</dt>
 <dd>
-opaque と query を同時に設定した場合に発生します。
+opaque と query を同時に設定した場合に発生します。また、<code>s</code> に <code>%zz</code> のように <code>%</code> の直後の 2 文字がどちらも 16 進数字でない並びが含まれる場合に発生します。
 </dd>
 </dl>
 </dd>
 
 
-<dt class="method-heading" id="I_REGISTRY"><code>registry -&gt; String | nil</code><span class="permalink">[<a href="../method/URI=3a=3aGeneric/i/registry.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.2/URI/Generic.html#method-i-registry">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/uri/Generic.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_REGISTRY"><code>registry -&gt; nil</code><span class="permalink">[<a href="../method/URI=3a=3aGeneric/i/registry.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.2/URI/Generic.html#method-i-registry">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/uri/Generic.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
-自身の registry を文字列で返します。設定されていない場合は nil を返します。
+常に nil を返します。
 </p>
 </dd>
 
@@ -984,20 +992,16 @@ opaque と query を同時に設定した場合に発生します。
 <dt class="method-heading" id="I_REGISTRY--3D"><code>registry=(s)</code><span class="permalink">[<a href="../method/URI=3a=3aGeneric/i/registry=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.2/URI/Generic.html#method-i-registry-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/uri/Generic.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
-自身の registry を設定します。
+registry は設定できません。呼び出すと常に例外 <a href="../class/URI=3a=3aInvalidURIError.html">URI::InvalidURIError</a> が発生します。
 </p>
 <dl>
 <dt class='method-param'>[PARAM] <code>s</code>:</dt>
 <dd>
 自身の registry を表す文字列を指定します。
 </dd>
-<dt>[EXCEPTION] <code>URI::InvalidComponentError</code>:</dt>
-<dd>
-不正な引数 s に対して発生します。
-</dd>
 <dt>[EXCEPTION] <code>URI::InvalidURIError</code>:</dt>
 <dd>
-server 部と registry を同時に設定した場合に発生します。
+常に発生します。
 </dd>
 </dl>
 </dd>
@@ -1026,12 +1030,16 @@ server 部と registry を同時に設定した場合に発生します。
 <dd>
 URI を文字列かURIオブジェクトで与えます。
 </dd>
+<dt>[EXCEPTION] <code>URI::BadURIError</code>:</dt>
+<dd>
+自身または <code>dst</code> が相対 URI の場合に発生します。
+</dd>
 </dl>
 <span class="caption">例</span>
 <pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'uri'</span>
 <span class="nb">p</span> <span class="no">URI</span><span class="p">(</span><span class="s1">'http://example.com/'</span><span class="p">)</span><span class="p">.</span><span class="nf">route_to</span><span class="p">(</span><span class="s1">'http://example.com/foo/bar.html'</span><span class="p">)</span>
   
-<span class="c1"># =&gt; #&lt;URI::Generic:0x20100198 URL:foo/bar.html&gt;
+<span class="c1"># =&gt; #&lt;URI::Generic foo/bar.html&gt;
 </span></code></pre>
 </dd>
 
@@ -1071,6 +1079,10 @@ URI を文字列かURIオブジェクトで与えます。
 <dt class='method-param'>[PARAM] <code>components</code>:</dt>
 <dd>
 構成要素名をシンボルで指定します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+自身の構成要素でない名前を <code>components</code> に指定した場合に発生します。
 </dd>
 </dl>
 <span class="caption">例</span>
@@ -1122,7 +1134,7 @@ userinfo が「username:password」の形式である場合は、username 部を
 </dd>
 <dt>[EXCEPTION] <code>URI::InvalidURIError</code>:</dt>
 <dd>
-user と registry を同時に設定した場合に発生します。
+opaque と user を同時に設定した場合に発生します。
 </dd>
 </dl>
 </dd>
@@ -1141,6 +1153,9 @@ user と registry を同時に設定した場合に発生します。
 <p>
 自身の userinfo を設定します。
 </p>
+<p>
+Ruby 3.2.10、3.3.10、3.4.7 以降では、<code>s</code> に password を含めなかった場合、設定済みの password は破棄されます。
+</p>
 <dl>
 <dt class='method-param'>[PARAM] <code>s</code>:</dt>
 <dd>
@@ -1153,7 +1168,7 @@ user と registry を同時に設定した場合に発生します。
 </dd>
 <dt>[EXCEPTION] <code>URI::InvalidURIError</code>:</dt>
 <dd>
-userinfo と registry を同時に設定した場合に発生します。
+opaque と userinfo を同時に設定した場合に発生します。
 </dd>
 </dl>
 <span class="caption">例</span>

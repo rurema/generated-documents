@@ -14,6 +14,6 @@ HTTP_PROXY(環境変数が大文字小文字を区別しない場合は http_pro
 
 - **param** `env` -- 環境変数 [ENV](../../../class/ENV.md) の代わりに参照するオブジェクトを指定します。
 
-- **raise** `BadURIError` -- selfが相対URIであった場合に発生します。
+- **raise** `URI::BadURIError` -- selfが相対URIであった場合に発生します。
 
 - **SEE** [ENV](../../../class/ENV.md)

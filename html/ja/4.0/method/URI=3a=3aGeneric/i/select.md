@@ -6,6 +6,8 @@
 
 - **param** `components` -- 構成要素名をシンボルで指定します。
 
+- **raise** `ArgumentError` -- 自身の構成要素でない名前を `components` に指定した場合に発生します。
+
 ```ruby title="例"
 require 'uri'
   

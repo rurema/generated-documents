@@ -2,10 +2,8 @@
 
 ### def registry=(s)
 
-自身の registry を設定します。
+registry は設定できません。呼び出すと常に例外 [URI::InvalidURIError](../../../class/URI=3a=3aInvalidURIError.md) が発生します。
 
 - **param** `s` -- 自身の registry を表す文字列を指定します。
 
-- **raise** `URI::InvalidComponentError` -- 不正な引数 s に対して発生します。
-
-- **raise** `URI::InvalidURIError` -- server 部と registry を同時に設定した場合に発生します。
+- **raise** `URI::InvalidURIError` -- 常に発生します。

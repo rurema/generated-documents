@@ -21,7 +21,7 @@
 <link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/method/URI=3a=3aGeneric/i/merge=21.html">
 
 <title>URI::Generic#merge! (Ruby 4.1 リファレンスマニュアル)</title>
-<meta name="description" content="与えられたパス rel を自身へ連結します。">
+<meta name="description" content="与えられたパス rel を自身へ連結します。連結しても自身が変化しなかった場合は nil を返します。">
 <script src="../../../script.js"></script>
 <script>var index_rel_prefix = "../../../";</script>
 <script src="../../../js/search_data.js"></script>
@@ -31,7 +31,7 @@
 <script src="../../../js/search_init.js"></script>
 <script defer src="../../../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-19-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-21-a/dist/ruby+stdlib.wasm">
 <meta name="rurema-run-help" content="../../../doc/help.html#run">
 <script type="module" src="../../../js/run.js"></script>
 
@@ -81,10 +81,10 @@
 <main>
 <dl class="methodlist">
 
-<dt class="method-heading" id="I_MERGE--21"><code>merge!(rel) -&gt; self</code><span class="permalink">[<a href="../../../method/URI=3a=3aGeneric/i/merge=21.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/URI/Generic.html#method-i-merge-21">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/uri/Generic.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_MERGE--21"><code>merge!(rel) -&gt; self | nil</code><span class="permalink">[<a href="../../../method/URI=3a=3aGeneric/i/merge=21.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/URI/Generic.html#method-i-merge-21">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/uri/Generic.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
-与えられたパス rel を自身へ連結します。
+与えられたパス rel を自身へ連結します。連結しても自身が変化しなかった場合は nil を返します。
 </p>
 <p>
 <a class="external" href="https://tools.ietf.org/html/rfc2396">[RFC2396]</a> の Section 5.2 の仕様に従います。
@@ -95,12 +95,16 @@ rel が文字列の場合は URI.parse(rel) によって、URI に変換して�
 <dd>
 連結したいパスを文字列か URI オブジェクトで与えます。
 </dd>
+<dt>[EXCEPTION] <code>URI::BadURIError</code>:</dt>
+<dd>
+自身と <code>rel</code> がどちらも相対 URI の場合に発生します。
+</dd>
 </dl>
 <span class="caption">例</span>
 <pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'uri'</span>
 u <span class="o">=</span> <span class="no">URI</span><span class="p">(</span><span class="s1">'http://example.com/'</span><span class="p">)</span>
 u<span class="p">.</span><span class="nf">merge!</span><span class="p">(</span><span class="s1">'/foo/bar.html'</span><span class="p">)</span>
-<span class="nb">p</span> u<span class="p">.</span><span class="nf">to_s</span>                                   <span class="c1"># =&gt; http://example.com/foo/bar.html
+<span class="nb">p</span> u<span class="p">.</span><span class="nf">to_s</span>                                   <span class="c1"># =&gt; &quot;http://example.com/foo/bar.html&quot;
 </span></code></pre>
 </dd>
 

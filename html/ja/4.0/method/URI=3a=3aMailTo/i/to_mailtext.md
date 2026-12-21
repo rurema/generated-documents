@@ -10,7 +10,7 @@ require 'uri'
 p mailto = URI("mailto:ruby-list@ruby-lang.org?subject=subscribe&cc=myaddr")
 print mailto.to_mailtext
 
-=> #<URI::MailTo:0x20104a0e URL:mailto:ruby-list@ruby-lang.org?subject=subscribe&cc=myaddr>
+=> #<URI::MailTo mailto:ruby-list@ruby-lang.org?subject=subscribe&cc=myaddr>
    To: ruby-list@ruby-lang.org
    Subject: subscribe
    Cc: myaddr

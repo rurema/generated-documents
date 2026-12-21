@@ -15,13 +15,13 @@ rbs_sig=(uninitialized)
 ```ruby title="例"
 require 'uri'
 p URI::FTP.build([nil, "www.example.com", 10020, "/path",  'a'])
-# => #<URI::FTP:0x201c4f9c URL:ftp://www.example.com:10020/path;type=a>
+# => #<URI::FTP ftp://www.example.com:10020/%2Fpath;type=a>
   
 p URI::FTP.build({:host => "www.example.com", :path => "/path",  :typecode => 'a'})
-# => #<URI::FTP:0x201bd9cc URL:ftp://www.example.com/path;type=a>
+# => #<URI::FTP ftp://www.example.com/%2Fpath;type=a>
   
 p URI::FTP.build([nil, 'example.com', nil, '/foo', 'i']).to_s
-# => 'ftp://example.com/%2Ffoo;type=i'
+# => "ftp://example.com/%2Ffoo;type=i"
 ```
 
 - **param** `ary` -- 構成要素を表す文字列の配列を与えます。要素は
@@ -41,7 +41,5 @@ p URI::FTP.build([nil, 'example.com', nil, '/foo', 'i']).to_s
             "d" はディレクトリを表します。"a" がテキストで、"i" がバイナリなのは、
             それぞれのデータタイプがFTPのプロトコルで ASCII と IMAGE と呼ばれていたためです。
 
-- **raise** `URI::InvalidComponentError` -- 各要素が適合しない場合に発生します。
-
-- **raise** `ArgumentError` -- typecode に定められた以外の文字を与えると発生します。
+- **raise** `URI::InvalidComponentError` -- 各要素が適合しない場合に発生します。typecode に定められた以外の文字を与えた場合にも発生します。
 

@@ -25,5 +25,5 @@ p Hash[ary]           # => {"a" => "2", "b" => "3"}
 
 - **param** `str` -- デコード対象の文字列
 - **param** `enc` -- エンコーディング
-- **raise** `ArgumentError` -- str のフォーマットが不正である場合に発生します
+- **raise** `ArgumentError` -- `str` が ASCII 文字以外を含む場合に発生します
 - **SEE** [URI.decode_www_form_component](../../../method/URI/s/decode_www_form_component.md), [URI.encode_www_form](../../../method/URI/s/encode_www_form.md)

@@ -10,4 +10,4 @@
 
 - **raise** `URI::InvalidComponentError` -- 不正な引数 s に対して発生します。
 
-- **raise** `URI::InvalidURIError` -- userinfo と registry を同時に設定した場合に発生します。
+- **raise** `URI::InvalidURIError` -- opaque と password を同時に設定した場合に発生します。また、user が設定されていないのに password を設定した場合に発生します。

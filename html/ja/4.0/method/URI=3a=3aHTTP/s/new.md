@@ -1,6 +1,6 @@
 # URI::HTTP.new
 
-### def URI::HTTP.new(scheme, userinfo, host, port, registry, path, opaque, query, fragment, arg_check = false)     -> URI::HTTP
+### def URI::HTTP.new(scheme, userinfo, host, port, registry, path, opaque, query, fragment, parser = URI::DEFAULT_PARSER, arg_check = false)     -> URI::HTTP
 
 汎用的な構成要素から URI::HTTP オブジェクトを生成します。build
 と異なり、デフォルトでは引数の正当性を検査しません。
@@ -23,8 +23,10 @@
 
 - **param** `fragment` -- 構成要素を表す文字列を与えます。
 
+- **param** `parser` -- 内部で使用する URI パーサを与えます。
+
 - **param** `arg_check` -- 真が与えられた場合は、各引数が字句規則に適合しているか否かを検査します。適合しな い場合は例外 URI::InvalidComponentError が起ります。
 
 - **raise** `URI::InvalidURIError` -- registry に nil 以外を与えた時に発生します。デフォルトでは引数の正当性は、これ以外 検査しません。
 
-- **raise** `URI::InvalidComponentError` -- 各要素が適合しない場合に発生します。
+- **raise** `URI::InvalidComponentError` -- `arg_check` が真で、各要素が適合しない場合に発生します。
