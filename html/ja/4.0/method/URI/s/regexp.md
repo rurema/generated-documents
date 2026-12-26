@@ -13,6 +13,8 @@ schemes を与えた場合は、そのスキームの URI にのみマッチす�
 また、有効なURIではない文字列(たとえば"http://") にもマッチするため、有効なURIかどうかは必要に応じて別途検査してください。
 
 このメソッドは Ruby 2.2 から obsolete です。
+警告を有効にして呼び出すと、警告が出力されます。
+代わりに `URI::RFC2396_PARSER.make_regexp` のように、[URI::RFC2396_PARSER](../../../method/URI/c/RFC2396_PARSER.md) の [URI::RFC2396_Parser#make_regexp](../../../method/URI=3a=3aRFC2396_Parser/i/make_regexp.md) を使ってください。
 
 - **param** `schemes` -- マッチさせたいスキームを、文字列の配列として与えます。
 

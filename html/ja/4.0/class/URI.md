@@ -23,4 +23,9 @@ URI を扱うためのモジュールです。
 
 ## Constants
 
+- [DEFAULT_PARSER](../method/URI/c/DEFAULT_PARSER.md)
+- [PARSER](../method/URI/c/PARSER.md)
+- [Parser](../method/URI/c/Parser.md)
+- [RFC2396_PARSER](../method/URI/c/RFC2396_PARSER.md)
+- [RFC3986_PARSER](../method/URI/c/RFC3986_PARSER.md)
 - [UNSAFE](../method/URI/c/UNSAFE.md)

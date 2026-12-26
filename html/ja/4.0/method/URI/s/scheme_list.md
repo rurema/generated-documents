@@ -9,8 +9,10 @@
 
 ```ruby title="例"
 require 'uri'
-p URI.scheme_list
-# => {"HTTPS" => URI::HTTPS, "LDAP" => URI::LDAP, "FILE" => URI::File, "FTP" => URI::FTP, "LDAPS" => URI::LDAPS, "MAILTO" => URI::MailTo, "WS" => URI::WS, "WSS" => URI::WSS, "HTTP" => URI::HTTP}
+p URI.scheme_list.keys.sort
+# => ["FILE", "FTP", "HTTP", "HTTPS", "LDAP", "LDAPS", "MAILTO", "WS", "WSS"]
+p URI.scheme_list["HTTP"]
+# => URI::HTTP
 ```
 
 - **SEE** [URI.register_scheme](../../../method/URI/s/register_scheme.md)

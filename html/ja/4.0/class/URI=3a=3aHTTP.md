@@ -12,3 +12,8 @@ HTTP URI を表すクラスです。
 - [authority](../method/URI=3a=3aHTTP/i/authority.md)
 - [origin](../method/URI=3a=3aHTTP/i/origin.md)
 - [request_uri](../method/URI=3a=3aHTTP/i/request_uri.md)
+
+## Constants
+
+- [COMPONENT](../method/URI=3a=3aHTTP/c/COMPONENT.md)
+- [DEFAULT_PORT](../method/URI=3a=3aHTTP/c/DEFAULT_PORT.md)

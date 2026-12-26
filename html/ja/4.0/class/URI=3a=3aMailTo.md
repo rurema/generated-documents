@@ -15,3 +15,8 @@ mailto URI を表すクラスです。[RFC:2368]。
 - [to=](../method/URI=3a=3aMailTo/i/to=3d.md)
 - [to_mailtext](../method/URI=3a=3aMailTo/i/to_mailtext.md)
 - [to_rfc822text](../method/URI=3a=3aMailTo/i/to_rfc822text.md)
+
+## Constants
+
+- [COMPONENT](../method/URI=3a=3aMailTo/c/COMPONENT.md)
+- [DEFAULT_PORT](../method/URI=3a=3aMailTo/c/DEFAULT_PORT.md)

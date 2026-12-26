@@ -31,10 +31,6 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.10.1-2026-12-21-a/dist/ruby+stdlib.wasm">
-<meta name="rurema-run-help" content="../doc/help.html#run">
-<script type="module" src="../js/run.js"></script>
-
 </head>
 <body>
 
@@ -131,27 +127,12 @@ obj のクラスを返します。この場合の「クラス」とは C レベ�
 </tr>
 
 <tr>
-<td class="signature"><a href="../function/CLONESETUP.html">CLONESETUP</a></td>
-<td class="description"><p>
-OBJSETUP() の変種。
-clone を、obj から clone で作ったオブジェクトとして初期化します。
-</p>
-</td>
-</tr>
-
-<tr>
 <td class="signature"><a href="../function/DATA_PTR.html">DATA_PTR</a></td>
 <td class="description"><p>
-実際は struct RData* 型である dta から、それがラップしているポインタを取り出します。
-</p>
-</td>
-</tr>
-
-<tr>
-<td class="signature"><a href="../function/DUPSETUP.html">DUPSETUP</a></td>
-<td class="description"><p>
-OBJSETUP() の変種。
-dup を、obj から dup で作ったオブジェクトとして初期化します。
+<code>dta</code> から、それがラップしているポインタを取り出します。
+<code>RTYPEDDATA_DATA</code> と同じです。
+<code>struct RData</code> は非推奨です。<code>TypedData</code> の API を使ってください。
+<a class="external" href="https://bugs.ruby-lang.org/issues/21768">[feature#21768]</a>
 </p>
 </td>
 </tr>
@@ -160,6 +141,16 @@ dup を、obj から dup で作ったオブジェクトとして初期化しま�
 <td class="signature"><a href="../function/FIX2INT.html">FIX2INT</a></td>
 <td class="description"><p>
 Fixnum を int に変換します。返り値が int の範囲から外れる場合は RangeError が発生します。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../function/FIX2LEN.html">FIX2LEN</a></td>
+<td class="description"><p>
+Fixnum <code>x</code> を <code>rb_len_t</code> に変換します。
+<code>x</code> には Fixnum を指定してください。
+<code>rb_len_t</code> が <code>long</code> の環境では <a href="../function/FIX2LONG.html">FIX2LONG</a> と同じです。
 </p>
 </td>
 </tr>
@@ -177,6 +168,16 @@ Fixnum は常に long に収まります。
 <td class="signature"><a href="../function/FIX2UINT.html">FIX2UINT</a></td>
 <td class="description"><p>
 Fixnum を unsigned int に変換します。返り値が unsigned int の範囲から外れる場合は RangeError が発生します。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../function/FIX2ULEN.html">FIX2ULEN</a></td>
+<td class="description"><p>
+Fixnum <code>x</code> を <code>rb_ulen_t</code> に変換します。
+<code>x</code> には Fixnum を指定してください。範囲のチェックは行われず、負の Fixnum は大きな値になります。
+<code>rb_ulen_t</code> が <code>unsigned long</code> の環境では <a href="../function/FIX2ULONG.html">FIX2ULONG</a> と同じです。
 </p>
 </td>
 </tr>
@@ -356,6 +357,16 @@ cが’0’から’9’、’a’から’f’、’A’から’F’のとき�
 </tr>
 
 <tr>
+<td class="signature"><a href="../function/LEN2FIX.html">LEN2FIX</a></td>
+<td class="description"><p>
+<code>rb_len_t</code> の値 <code>n</code> を Fixnum に変換します。
+<code>n</code> は Fixnum の範囲内でなければなりません。範囲外かもしれないときは <a href="../function/LEN2NUM.html">LEN2NUM</a> を使います。
+<code>rb_len_t</code> が <code>long</code> の環境では <a href="../function/LONG2FIX.html">LONG2FIX</a> と同じです。
+</p>
+</td>
+</tr>
+
+<tr>
 <td class="signature"><a href="../function/LEN2NUM.html">LEN2NUM</a></td>
 <td class="description"><p>
 <code>rb_len_t</code> の値 <code>n</code> を Fixnum か Bignum に変換します。
@@ -516,6 +527,15 @@ x を short 型の整数に変換します。
 <td class="signature"><a href="../function/NUM2UINT.html">NUM2UINT</a></td>
 <td class="description"><p>
 x を unsigned int 型の整数に変換します。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../function/NUM2ULEN.html">NUM2ULEN</a></td>
+<td class="description"><p>
+<code>x</code> を <code>rb_ulen_t</code> に変換します。
+<code>rb_ulen_t</code> が <code>unsigned long</code> の環境では <a href="../function/NUM2ULONG.html">NUM2ULONG</a>、64 ビットの mswin では <a href="../function/NUM2ULL.html">NUM2ULL</a> と同じです。範囲の扱いも同じで、<code>-1</code> のような負の Fixnum は例外にならず、大きな値になります。
 </p>
 </td>
 </tr>
@@ -2166,6 +2186,17 @@ NoMemoryErrorをraiseする。しかしraise自体にもメモリ容量を使う
 </tr>
 
 <tr>
+<td class="signature"><a href="../function/rb_mod_descendants.html">rb_mod_descendants</a></td>
+<td class="description"><p>
+<a href="../method/Module/i/ancestors.html">Module#ancestors</a> に <code>mod</code> を含むクラスやモジュールの配列を返します。
+<code>mod</code> 自身と特異クラスは含まれません。
+<a href="../method/Module/i/descendants.html">Module#descendants</a> と同じです。
+<a class="external" href="https://bugs.ruby-lang.org/issues/9779">[feature#9779]</a>
+</p>
+</td>
+</tr>
+
+<tr>
 <td class="signature"><a href="../function/rb_mod_include_p.html">rb_mod_include_p</a></td>
 <td class="description"><p>
 モジュール mod が mod2 をインクルードしていれば真。
@@ -3125,7 +3156,12 @@ Ruby の引数 1 つにつき、C の引数 1 つを使います。
 
 <tr>
 <td class="signature"><a href="../function/RDATA.html">RDATA</a></td>
-<td class="description"></td>
+<td class="description"><p>
+<code>RTYPEDDATA(obj)</code> と同じです。
+<code>struct RData</code> は非推奨です。<code>TypedData</code> の API を使ってください。
+<a class="external" href="https://bugs.ruby-lang.org/issues/21768">[feature#21768]</a>
+</p>
+</td>
 </tr>
 
 <tr>
@@ -3313,6 +3349,15 @@ Ruby レベルで <code>$0 = name</code> とするのと似ていますが、イ
 Ruby 3.3 で追加され、4.1 で公開 API として文書化されました。
 <a class="external" href="https://bugs.ruby-lang.org/issues/21853">[feature#21853]</a>
 Ruby は C の構造体を <code>malloc</code> で別に確保せず、オブジェクトのスロットに直接埋め込むことがあります。ポインタをたどる回数や <code>malloc</code> の負荷が減り、場合によってはメモリ使用量も減ります。ただし保証ではなく、構造体がスロットに収まらないときなどは埋め込まれません。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../function/RUBY_TYPED_THREAD_SAFE_FREE.html">RUBY_TYPED_THREAD_SAFE_FREE</a></td>
+<td class="description"><p>
+<code>rb_data_type_t</code> の <code>flags</code> に指定するフラグで、<code>dfree</code> がスレッドセーフであることを宣言します。指定すると、GC は任意のスレッド (Ruby のスレッドでないものも含む) で、他の <code>dfree</code> の呼び出しや Ruby のコードと並行して <code>dfree</code> を呼ぶことがあります。共有している状態をスレッドセーフでない方法で扱う <code>dfree</code> には指定しないでください。構造体とそれだけが所有するメモリを <code>xfree</code> するだけの <code>dfree</code> はスレッドセーフです。このフラグは <code>RUBY_TYPED_FREE_IMMEDIATELY</code> の指定を兼ねます。
+<a class="external" href="https://bugs.ruby-lang.org/issues/22067">[feature#22067]</a>
 </p>
 </td>
 </tr>
