@@ -14,6 +14,8 @@
 このときは nil を返します。
 
 このメソッドは Ruby 2.2 から obsolete です。
+警告を有効にして呼び出すと、警告が出力されます。
+代わりに `URI::RFC2396_PARSER.extract(str)` のように、[URI::RFC2396_PARSER](../../../method/URI/c/RFC2396_PARSER.md) の [URI::RFC2396_Parser#extract](../../../method/URI=3a=3aRFC2396_Parser/i/extract.md) を使ってください。
 
 - **param** `str` -- 文字列を与えます。
 

@@ -1,0 +1,29 @@
+type=class
+superclass=URI=Generic
+included=
+extended=
+dynamically_included=
+dynamically_extended=
+library=uri
+aliases=
+aliasof=
+source_location=manual/api/uri/File.md
+
+file URI を表すクラスです。
+
+file URI は [RFC:8089] で定義されています。
+
+このクラスでは userinfo と port は無視されます。そのため [m:URI::Generic#userinfo=]・[m:URI::Generic#user=]・[m:URI::Generic#password=] で設定しようとすると [c:URI::InvalidURIError] が発生し、[m:URI::Generic#port=] で設定しても port は変化しません。
+
+```ruby title="例"
+require 'uri'
+u = URI.parse("file://user@example.com:8080/etc/hosts")
+p u        # => #<URI::File file://example.com/etc/hosts>
+p u.port   # => nil
+begin
+  u.user = "alice"
+rescue URI::InvalidURIError
+  puts "InvalidURIError"
+end
+# => InvalidURIError
+```

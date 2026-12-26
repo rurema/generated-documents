@@ -81,7 +81,7 @@
 <main>
 <dl class="methodlist">
 
-<dt class="method-heading" id="S_DECODE_WWW_FORM"><code>decode_www_form(str, enc=Encoding::UTF_8) -&gt; [[String, String]]</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../../../method/URI/s/decode_www_form.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.3/URI.html#method-c-decode_www_form">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/uri/URI.md">edit</a>]</span></dt>
+<dt class="method-heading" id="S_DECODE_WWW_FORM"><code>decode_www_form(str, enc=Encoding::UTF_8, separator: '&amp;', use__charset_: false, isindex: false) -&gt; [[String, String]]</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../../../method/URI/s/decode_www_form.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.3/URI.html#method-c-decode_www_form">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/uri/URI.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 文字列から URL-encoded form data をデコードします。
@@ -96,7 +96,7 @@ enc で指定したエンコーディングの文字列がパーセントエン�
 <p>
 このメソッドは
 <a class="external" href="https://url.spec.whatwg.org/#concept-urlencoded-parser">https://url.spec.whatwg.org/#concept-urlencoded-parser</a>
-にもとづいて実装されています。そのため「&amp;」区切りのみに対応していて、「;」区切りには対応していません。
+にもとづいて実装されています。そのため既定では「&amp;」区切りのみに対応していて、「;」区切りには対応していません(<code>separator</code> で区切りを変えられます)。
 </p>
 <pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'uri'</span>
 ary <span class="o">=</span> <span class="no">URI</span><span class="p">.</span><span class="nf">decode_www_form</span><span class="p">(</span><span class="s2">"</span><span class="s2">a=1&amp;a=2&amp;b=3</span><span class="s2">"</span><span class="p">)</span>
@@ -104,6 +104,29 @@ ary <span class="o">=</span> <span class="no">URI</span><span class="p">.</span>
 </span><span class="nb">p</span> ary<span class="p">.</span><span class="nf">assoc</span><span class="p">(</span><span class="s1">'a'</span><span class="p">)</span><span class="p">.</span><span class="nf">last</span> <span class="c1"># =&gt; '1'
 </span><span class="nb">p</span> ary<span class="p">.</span><span class="nf">assoc</span><span class="p">(</span><span class="s1">'b'</span><span class="p">)</span><span class="p">.</span><span class="nf">last</span> <span class="c1"># =&gt; '3'
 </span><span class="nb">p</span> <span class="no">Hash</span><span class="p">[</span>ary<span class="p">]</span>           <span class="c1"># =&gt; {&quot;a&quot;=&gt;&quot;2&quot;, &quot;b&quot;=&gt;&quot;3&quot;}
+</span></code></pre>
+<p>
+<code>separator</code> を指定すると、「&amp;」以外の文字列でペアを区切れます。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'uri'</span>
+<span class="nb">p</span> <span class="no">URI</span><span class="p">.</span><span class="nf">decode_www_form</span><span class="p">(</span><span class="s1">'foo=0--bar=1--baz'</span>, <span class="ss">separator:</span> <span class="s1">'--'</span><span class="p">)</span>
+<span class="c1"># =&gt; [[&quot;foo&quot;, &quot;0&quot;], [&quot;bar&quot;, &quot;1&quot;], [&quot;baz&quot;, &quot;&quot;]]
+</span><span class="nb">p</span> <span class="no">URI</span><span class="p">.</span><span class="nf">decode_www_form</span><span class="p">(</span><span class="s1">'a=1;b=2'</span>, <span class="ss">separator:</span> <span class="s1">';'</span><span class="p">)</span>
+<span class="c1"># =&gt; [[&quot;a&quot;, &quot;1&quot;], [&quot;b&quot;, &quot;2&quot;]]
+</span></code></pre>
+<p>
+<code>isindex</code> に真を与えると、最初のペアに「=」がない場合に、その文字列を値、キーを空文字列としたペアとして扱います。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'uri'</span>
+<span class="nb">p</span> <span class="no">URI</span><span class="p">.</span><span class="nf">decode_www_form</span><span class="p">(</span><span class="s1">'hello&amp;a=1'</span><span class="p">)</span>                  <span class="c1"># =&gt; [[&quot;hello&quot;, &quot;&quot;], [&quot;a&quot;, &quot;1&quot;]]
+</span><span class="nb">p</span> <span class="no">URI</span><span class="p">.</span><span class="nf">decode_www_form</span><span class="p">(</span><span class="s1">'hello&amp;a=1'</span>, <span class="ss">isindex:</span> <span class="k">true</span><span class="p">)</span>   <span class="c1"># =&gt; [[&quot;&quot;, &quot;hello&quot;], [&quot;a&quot;, &quot;1&quot;]]
+</span></code></pre>
+<p>
+<code>use__charset_</code> に真を与えると、キーが <code>_charset_</code> で値が有効なエンコーディング名であるペアがあった場合に、<code>enc</code> の代わりにそのエンコーディングを使います。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'uri'</span>
+ary <span class="o">=</span> <span class="no">URI</span><span class="p">.</span><span class="nf">decode_www_form</span><span class="p">(</span><span class="s1">'_charset_=euc-jp&amp;b=%A4%A2'</span>, <span class="ss">use__charset_:</span> <span class="k">true</span><span class="p">)</span>
+<span class="nb">p</span> ary<span class="p">.</span><span class="nf">last</span><span class="p">.</span><span class="nf">last</span><span class="p">.</span><span class="nf">encoding</span><span class="p">.</span><span class="nf">name</span> <span class="c1"># =&gt; &quot;CP51932&quot;
 </span></code></pre>
 <dl>
 <dt class='method-param'>[PARAM] <code>str</code>:</dt>
@@ -113,6 +136,18 @@ ary <span class="o">=</span> <span class="no">URI</span><span class="p">.</span>
 <dt class='method-param'>[PARAM] <code>enc</code>:</dt>
 <dd>
 エンコーディング
+</dd>
+<dt class='method-param'>[PARAM] <code>separator</code>:</dt>
+<dd>
+ペアの区切りとなる文字列。デフォルトは <code>'&amp;'</code> です
+</dd>
+<dt class='method-param'>[PARAM] <code>use__charset_</code>:</dt>
+<dd>
+真を与えると、<code>_charset_</code> というキーのペアの値を、エンコーディングとして使います。デフォルトは <code>false</code> です
+</dd>
+<dt class='method-param'>[PARAM] <code>isindex</code>:</dt>
+<dd>
+真を与えると、最初のペアが「=」を含まない場合に、キーが空文字列で値がその文字列のペアにします。デフォルトは <code>false</code> です
 </dd>
 <dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
 <dd>

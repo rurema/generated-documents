@@ -23,3 +23,12 @@ ldap://<host>/<dn>[?<attrs>[?<scope>[?<filter>[?<extensions>]]]]
 - [filter=](../method/URI=3a=3aLDAP/i/filter=3d.md)
 - [scope](../method/URI=3a=3aLDAP/i/scope.md)
 - [scope=](../method/URI=3a=3aLDAP/i/scope=3d.md)
+
+## Constants
+
+- [COMPONENT](../method/URI=3a=3aLDAP/c/COMPONENT.md)
+- [DEFAULT_PORT](../method/URI=3a=3aLDAP/c/DEFAULT_PORT.md)
+- [SCOPE](../method/URI=3a=3aLDAP/c/SCOPE.md)
+- [SCOPE_BASE](../method/URI=3a=3aLDAP/c/SCOPE_BASE.md)
+- [SCOPE_ONE](../method/URI=3a=3aLDAP/c/SCOPE_ONE.md)
+- [SCOPE_SUB](../method/URI=3a=3aLDAP/c/SCOPE_SUB.md)

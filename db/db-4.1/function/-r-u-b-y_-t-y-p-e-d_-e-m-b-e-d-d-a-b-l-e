@@ -19,7 +19,8 @@ Ruby は C の構造体を `malloc` で別に確保せず、オブジェクト�
 - 構造体へのポインタや構造体の内部を指すポインタを保持してはいけません。GC のコンパクションで無効になります。オブジェクトがスタック上にある間だけ、渡して使えます。C 側で生成したオブジェクトは `RB_GC_GUARD` で保護してください (Ruby から引数として渡されたオブジェクトなら不要です)。
 - [f:DATA_PTR]、`RTYPEDDATA_DATA`、`TypedData_Wrap_Struct` は使えません (`TypedData_Wrap_Struct` は `TypeError` になります)。`RTYPEDDATA_GET_DATA` か `TypedData_Get_Struct` を使います。
 - `dfree` で構造体そのものを free してはいけません。`RUBY_DEFAULT_FREE` は指定できます。
-- `RUBY_TYPED_FREE_IMMEDIATELY` も指定する必要があります (指定がないと `TypeError` になります)。
+- `RUBY_TYPED_FREE_IMMEDIATELY` か [f:RUBY_TYPED_THREAD_SAFE_FREE] を指定する必要があります (どちらもないと `TypeError` になります)。
+- `dfree` に `NULL` と `RUBY_DEFAULT_FREE` 以外の関数を指定する場合は、[f:RUBY_TYPED_THREAD_SAFE_FREE] を指定しないと埋め込まれません (エラーにはならず、構造体は別に確保されます)。
 
 構造体の大きさが可変のときは、`TypedData_Make_Struct` の代わりに `rb_data_typed_object_zalloc` を使えます。
 
