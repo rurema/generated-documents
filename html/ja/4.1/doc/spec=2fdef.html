@@ -413,6 +413,28 @@ yield を呼び出すことです。他に <a href="../method/Proc/s/new.html">P
 <span class="nb">p</span> foo<span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="p">{</span> <span class="nb">print</span> <span class="s2">"</span><span class="s2">Ruby! </span><span class="s2">"</span> <span class="p">}</span> <span class="c1"># =&gt; Ruby! Ruby! Ruby!
 </span></code></pre>
 <p>
+<code>&amp;</code> の後に <code>nil</code> を書いて <code>&amp;nil</code> とすると、そのメソッドがブロックを受け付けないことを宣言できます。このメソッドにブロックを与えて呼び出すと <code>ArgumentError</code> が発生します。ブロックやラムダ式の仮引数にも <code>&amp;nil</code> を書けます。
+</p>
+<span class="caption">例: ブロックを受け付けないメソッド</span>
+<pre class="highlight ruby"><code><span class="k">def</span> <span class="nf">foo</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="o">&amp;</span><span class="kp">nil</span><span class="p">)</span>
+  <span class="n">x</span>
+<span class="k">end</span>
+<span class="nb">p</span> <span class="n">foo</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>     <span class="c1"># =&gt; 1</span>
+<span class="n">foo</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="p">{</span> <span class="p">}</span>   <span class="c1"># ~&gt; ArgumentError: no block accepted</span>
+</code></pre>
+<p>
+メソッド定義の仮引数の並びの末尾にはコンマを書くこともできます。引数を 1 行に 1 つずつ書くときに、後から引数を追加しやすくなります。ただし、<code>&amp;</code> を伴う引数や <code>...</code> の後ろには書けません。ラムダ式 <code>-&gt;(a, b) {}</code> の仮引数の末尾にも書けません。
+</p>
+<span class="caption">例: 末尾のコンマ</span>
+<pre class="highlight ruby"><code><span class="k">def</span> <span class="nf">foo</span><span class="p">(</span>
+  <span class="n">x</span><span class="p">,</span>
+  <span class="ss">y: </span><span class="mi">1</span><span class="p">,</span>
+<span class="p">)</span>
+  <span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">]</span>
+<span class="k">end</span>
+<span class="nb">p</span> <span class="n">foo</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="c1"># =&gt; [0, 1]</span>
+</code></pre>
+<p>
 メソッド定義において、仮引数はその種類毎に以下の順序でしか指定することはできません。いずれも省略することは可能です。
 </p>
 <ul>
