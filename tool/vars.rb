@@ -57,9 +57,9 @@ MINIMUM_SUPPORTED_RUBY_VERSION = Gem::Version.new("3.3")
 # 焼き込んだビルド）を使う。アセットはサイトの wasm/<リリース名>/ 配下に
 # 同期されている（同一オリジンなので CORS 設定も不要）。凍結版・
 # 未リリース版は含めない。
-# リリース名は「<npm パッケージ版>-<ruby.wasm 版>-<通し番号>」形式
-RUBY_WASM_RELEASE = "2.9.3-2.9.4-1"
-RUBY_WASM_URLS = %w[3.2 3.3 3.4 4.0].to_h { |v|
+# リリース名は「<@ruby/wasm-wasi の npm パッケージの版>-<通し番号>」形式
+RUBY_WASM_RELEASE = "2.11.1-1"
+RUBY_WASM_URLS = %w[3.2 3.3 3.4 4.0 4.1].to_h { |v|
   [v, "https://docs.ruby-lang.org/wasm/#{RUBY_WASM_RELEASE}/ruby-#{v}.wasm"]
 }
 
