@@ -1,0 +1,51 @@
+type=class
+superclass=Object
+included=
+extended=
+dynamically_included=
+dynamically_extended=
+library=rdoc.markup
+aliases=
+aliasof=
+source_location=manual/api/rdoc/markup/simple_markup.md
+
+RDoc 形式のドキュメントを目的の形式に変換するためのクラスです。
+
+例:
+
+```ruby
+require 'rdoc'
+require 'rdoc/markup/to_html'
+
+h = RDoc::Markup::ToHtml.new
+p h.convert("*bold*")
+# => "\n<p><strong>bold</strong></p>\n"
+```
+
+独自のフォーマットを行うようにパーサを拡張する事もできます。
+
+
+```ruby title="例"
+require 'rdoc'
+require 'rdoc/markup/to_html'
+
+class WikiHtml < RDoc::Markup::ToHtml
+  def initialize(...)
+    super
+    # WikiWord を追加。
+    @markup.add_regexp_handling(/\b([A-Z][a-z]+[A-Z]\w+)/, :WIKIWORD)
+  end
+
+  # WikiWord のフォントを赤く表示。
+  def handle_regexp_WIKIWORD(text)
+    "<font color=red>" + text + "</font>"
+  end
+end
+
+p WikiHtml.new.convert("see WikiWord here")
+# => "\n<p>see <font color=red>WikiWord</font> here</p>\n"
+```
+
+
+変換する形式を変更する場合、フォーマッタ(例. [c:RDoc::Markup::ToHtml])
+を変更、拡張する必要があります。

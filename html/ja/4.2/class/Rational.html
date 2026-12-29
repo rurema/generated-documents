@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/class/Rational.html">
+
+<title>class Rational (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="有理数を表すクラスです。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/_builtin.html","name":"組み込みライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/Rational.html","name":"Rationalクラス","position":4}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../library/_builtin.html">組み込みライブラリ</a>
+      </li>
+      <li>
+        Rationalクラス
+      </li>
+    </ol>
+  </nav>
+
+<h1>class Rational</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+  <nav>
+    クラス・モジュールの継承リスト:
+    <ol class="inline-ancestors-list">
+      
+        <li>
+          <a href="../class/BasicObject.html">BasicObject</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Kernel.html">Kernel</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Object.html">Object</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Comparable.html">Comparable</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Numeric.html">Numeric</a>
+        </li>
+        
+      
+      <li>
+        Rational
+      </li>
+    </ol>
+  </nav>
+
+
+
+
+
+
+
+
+
+
+
+<h2>要約</h2>
+<p>
+有理数を表すクラスです。
+</p>
+<p>
+分子・分母を <a href="../class/Integer.html">Integer</a> オブジェクトとして保持します。
+</p>
+<p>
+<code>Rational</code> オブジェクトはリテラルや <a href="../method/Kernel/m/Rational.html">Kernel?.Rational</a> メソッドによって生成できます。
+</p>
+<span class="caption">リテラルによる生成</span>
+<pre class="highlight ruby"><code><span class="c1"># 10 進整数に `r` を付けた形式
+</span><span class="nb">p</span> <span class="o">-</span>3r <span class="c1"># =&gt; (-3/1)
+</span>
+<span class="c1"># 10 進小数に `r` を付けた形式
+</span><span class="nb">p</span> 0.1r <span class="c1"># =&gt; (1/10)
+</span><span class="c1"># Float のリテラル `0.1` と違い、
+</span><span class="c1"># 誤差無しで 0.1 を表す Rational オブジェクトが得られる
+</span>
+<span class="nb">p</span> <span class="mi">3</span><span class="o">/</span>4r <span class="c1"># =&gt; (3/4)
+</span><span class="c1"># `3/4r` という形式の Rational のリテラルがあるわけではなく、
+</span><span class="c1"># Integer のリテラル `3` と Rational のリテラル `4r` と
+</span><span class="c1"># 除算演算子 `/` からなる演算子式
+</span><span class="c1"># `3r/4` と書くこともできる
+</span></code></pre>
+<span class="caption">Rational メソッドによる生成</span>
+<pre class="highlight ruby"><code><span class="c1"># 分子・分母を引数として与える
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">3</span>, <span class="mi">4</span><span class="p">)</span>     <span class="c1"># =&gt; (3/4)
+</span>
+<span class="c1"># 整数の場合、分母 `1` は略せる
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="c1"># =&gt; (3/1)
+</span>
+<span class="c1"># 分数形式の文字列を与える
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s2">"</span><span class="s2">3/4</span><span class="s2">"</span><span class="p">)</span>    <span class="c1"># =&gt; (3/4)
+</span>
+<span class="c1"># 10 進整数、10 進小数の形式の文字列を与える
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s2">"</span><span class="s2">3</span><span class="s2">"</span><span class="p">)</span> <span class="c1"># =&gt; (3/1)
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s2">"</span><span class="s2">-0.1</span><span class="s2">"</span><span class="p">)</span> <span class="c1"># =&gt; (-1/10)
+</span></code></pre>
+<p>
+<code>Rational.new</code> で生成することはできません（<a href="../class/Integer.html">Integer</a> や <a href="../class/Float.html">Float</a>
+と同様）。
+</p>
+<pre class="highlight ruby"><code><span class="no">Rational</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">3</span><span class="p">)</span> <span class="c1"># ~&gt; NoMethodError
+</span></code></pre>
+<p>
+<a href="../class/Rational.html">Rational</a> オブジェクトは常に既約（それ以上約分できないこと）かつ分母が正であるような分子・分母を保持しています。
+</p>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span>, <span class="o">-</span><span class="mi">6</span><span class="p">)</span> <span class="c1"># =&gt; (-1/3)
+</span>
+<span class="c1"># 計算結果として生じる Rational オブジェクトもそうなっている
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span>, <span class="mi">3</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="o">-</span><span class="mi">4</span><span class="p">)</span> <span class="c1"># =&gt; (-1/6)
+</span></code></pre>
+
+
+
+<h2>目次</h2>
+<dl>
+
+<dt>インスタンスメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#I_--2A">*</a></li>
+
+<li><a href="#I_--2A--2A">**</a></li>
+
+<li><a href="#I_--2B">+</a></li>
+
+<li><a href="#I_--2D">-</a></li>
+
+<li><a href="#I_--2D--40">-@</a></li>
+
+<li><a href="#I_--2F">/</a></li>
+
+<li><a href="#I_--3C--3D--3E">&lt;=&gt;</a></li>
+
+<li><a href="#I_--3D--3D">==</a></li>
+
+<li><a href="#I_ABS">abs</a></li>
+
+<li><a href="#I_CEIL">ceil</a></li>
+
+<li><a href="#I_COERCE">coerce</a></li>
+
+<li><a href="#I_DENOMINATOR">denominator</a></li>
+
+<li><a href="#I_FDIV">fdiv</a></li>
+
+<li><a href="#I_FLOOR">floor</a></li>
+
+<li><a href="#I_HASH">hash</a></li>
+
+<li><a href="#I_INSPECT">inspect</a></li>
+
+<li><a href="#I_ABS">magnitude</a></li>
+
+<li><a href="#I_NEGATIVE--3F">negative?</a></li>
+
+<li><a href="#I_NUMERATOR">numerator</a></li>
+
+<li><a href="#I_POSITIVE--3F">positive?</a></li>
+
+<li><a href="#I_--2F">quo</a></li>
+
+<li><a href="#I_RATIONALIZE">rationalize</a></li>
+
+<li><a href="#I_ROUND">round</a></li>
+
+<li><a href="#I_TO_F">to_f</a></li>
+
+<li><a href="#I_TO_I">to_i</a></li>
+
+<li><a href="#I_TO_R">to_r</a></li>
+
+<li><a href="#I_TO_S">to_s</a></li>
+
+<li><a href="#I_TRUNCATE">truncate</a></li>
+
+</ul>
+</dd>
+
+<dt>private特異メソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#S_CONVERT">convert</a></li>
+
+</ul>
+</dd>
+
+<dt>privateメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#I_MARSHAL_DUMP">marshal_dump</a></li>
+
+</ul>
+</dd>
+
+<dt>追加されるメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#I_TO_D">to_d</a></li>
+
+</ul>
+</dd>
+
+</dl>
+
+
+
+
+  <h2>継承しているメソッド</h2>
+
+
+<dl>
+  
+  
+  
+<dt>Numericから継承しているメソッド</dt>
+<dd>
+  <ul class="class-toc">
+    
+      <li><a href="../method/Numeric/i/=25.html">%</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/=2b=40.html">+@</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/abs2.html">abs2</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/angle.html">angle</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/angle.html">arg</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/conj.html">conj</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/conj.html">conjugate</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/div.html">div</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/divmod.html">divmod</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/eql=3f.html">eql?</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/finite=3f.html">finite?</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/i.html">i</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/imag.html">imag</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/imag.html">imaginary</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/infinite=3f.html">infinite?</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/integer=3f.html">integer?</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/=25.html">modulo</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/nonzero=3f.html">nonzero?</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/angle.html">phase</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/polar.html">polar</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/real.html">real</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/real=3f.html">real?</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/rect.html">rect</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/rect.html">rectangular</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/remainder.html">remainder</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/step.html">step</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/to_c.html">to_c</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/to_int.html">to_int</a></li>
+      
+    
+      <li><a href="../method/Numeric/i/zero=3f.html">zero?</a></li>
+      
+    
+  </ul>
+</dd>
+
+<dt>Comparableから継承しているメソッド</dt>
+<dd>
+  <ul class="class-toc">
+    
+      <li><a href="../method/Comparable/i/=3c.html">&lt;</a></li>
+      
+    
+      <li><a href="../method/Comparable/i/=3c=3d.html">&lt;=</a></li>
+      
+    
+      <li><a href="../method/Comparable/i/=3e.html">&gt;</a></li>
+      
+    
+      <li><a href="../method/Comparable/i/=3e=3d.html">&gt;=</a></li>
+      
+    
+      <li><a href="../method/Comparable/i/between=3f.html">between?</a></li>
+      
+    
+      <li><a href="../method/Comparable/i/clamp.html">clamp</a></li>
+      
+    
+  </ul>
+</dd>
+
+</dl>
+
+
+<p class="ancestor-hint">このほか <a href="../class/Object.html">Object</a> / <a href="../class/Kernel.html">Kernel</a> / <a href="../class/BasicObject.html">BasicObject</a> で定義されたメソッドも使えます。</p>
+
+
+
+
+
+
+<h2>インスタンスメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="I_--2A"><code>self * other -&gt; Rational | Float</code><span class="permalink">[<a href="../method/Rational/i/=2a.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-2A">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Integer.html">Integer</a>) &rarr; <a href="../class/Rational.html">Rational</a></code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Rational.html">Rational</a>) &rarr; <a href="../class/Rational.html">Rational</a></code></dt>
+<dt class="rbs-signature"><code>[T &lt; Numeric] (T) &rarr; T</code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> に <code>other</code> を掛けた値（＝積）を返します。
+</p>
+<p>
+<code>Rational</code> オブジェクトを左項とする算術演算子 <code>*</code> はこのメソッドの呼び出しになります。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>other</code>:</dt>
+<dd>
+<code>self</code> に対する乗数
+</dd>
+</dl>
+<p>
+<code>other</code> に <a href="../class/Float.html">Float</a> を指定した場合は、計算結果を <a href="../class/Float.html">Float</a> で返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>r <span class="o">=</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">3</span>, <span class="mi">4</span><span class="p">)</span>
+<span class="nb">p</span> r <span class="o">*</span> <span class="mi">2</span>              <span class="c1"># =&gt; (3/2)
+</span><span class="nb">p</span> r <span class="o">*</span> <span class="mi">4</span>              <span class="c1"># =&gt; (3/1)
+</span><span class="nb">p</span> r <span class="o">*</span> <span class="mf">0.5</span>            <span class="c1"># =&gt; 0.375
+</span><span class="nb">p</span> r <span class="o">*</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">2</span><span class="p">)</span> <span class="c1"># =&gt; (3/8)
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_--2A--2A"><code>self ** other -&gt; Rational | Float</code><span class="permalink">[<a href="../method/Rational/i/=2a=2a.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-2A-2A">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Complex.html">Complex</a>) &rarr; <a href="../class/Complex.html">Complex</a></code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Numeric.html">Numeric</a>) &rarr; <a href="../class/Numeric.html">Numeric</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> の <code>other</code> 乗を返します。
+</p>
+<p>
+<code>Rational</code> オブジェクトを左項とする算術演算子 <code>**</code> はこのメソッドの呼び出しになります。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>other</code>:</dt>
+<dd>
+<code>self</code> に対する冪指数（べきしすう）
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+計算結果の分母・分子が巨大すぎる場合に発生します。
+</dd>
+</dl>
+<p>
+<code>other</code> に <a href="../class/Float.html">Float</a> を指定した場合は、計算結果を <a href="../class/Float.html">Float</a> で返します。
+<code>other</code> が有理数であっても、計算結果が無理数だった場合は <a href="../class/Float.html">Float</a> を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>r <span class="o">=</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">3</span>, <span class="mi">4</span><span class="p">)</span>
+<span class="nb">p</span> r <span class="o">**</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span>, <span class="mi">1</span><span class="p">)</span>  <span class="c1"># =&gt; (9/16)
+</span><span class="nb">p</span> r <span class="o">**</span> <span class="mi">2</span>             <span class="c1"># =&gt; (9/16)
+</span><span class="nb">p</span> r <span class="o">**</span> <span class="mf">2.0</span>           <span class="c1"># =&gt; 0.5625
+</span><span class="nb">p</span> r <span class="o">**</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">2</span><span class="p">)</span>  <span class="c1"># =&gt; 0.8660254037844386
+</span></code></pre>
+<p>
+計算結果の分母・分子が巨大すぎるときは <a href="../class/ArgumentError.html">ArgumentError</a> が発生します。
+</p>
+<span class="caption">計算結果が巨大すぎる例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mi">10000000000000000000</span>
+<span class="c1"># ~&gt; ArgumentError: exponent is too large
+</span></code></pre>
+<p>
+判定の閾値は変わりえます。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_--2B"><code>self + other -&gt; Rational | Float</code><span class="permalink">[<a href="../method/Rational/i/=2b.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-2B">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Float.html">Float</a>) &rarr; <a href="../class/Float.html">Float</a></code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Complex.html">Complex</a>) &rarr; <a href="../class/Complex.html">Complex</a></code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Numeric.html">Numeric</a>) &rarr; <a href="../class/Rational.html">Rational</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> に <code>other</code> を足した値（＝和）を返します。
+</p>
+<p>
+<code>Rational</code> オブジェクトを左項とする算術演算子 <code>+</code> はこのメソッドの呼び出しになります。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>other</code>:</dt>
+<dd>
+<code>self</code> に加算する数値
+</dd>
+</dl>
+<p>
+<code>other</code> に <a href="../class/Float.html">Float</a> を指定した場合は、計算結果を <a href="../class/Float.html">Float</a> で返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>r <span class="o">=</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">3</span>, <span class="mi">4</span><span class="p">)</span>
+<span class="nb">p</span> r <span class="o">+</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">2</span><span class="p">)</span>   <span class="c1"># =&gt; (5/4)
+</span><span class="nb">p</span> r <span class="o">+</span> <span class="mi">1</span>                <span class="c1"># =&gt; (7/4)
+</span><span class="nb">p</span> r <span class="o">+</span> <span class="mf">0.5</span>              <span class="c1"># =&gt; 1.25
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_--2D"><code>self - other -&gt; Rational | Float</code><span class="permalink">[<a href="../method/Rational/i/=2d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-2D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Float.html">Float</a>) &rarr; <a href="../class/Float.html">Float</a></code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Complex.html">Complex</a>) &rarr; <a href="../class/Complex.html">Complex</a></code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Numeric.html">Numeric</a>) &rarr; <a href="../class/Rational.html">Rational</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> から <code>other</code> を引いた値（＝差）を返します。
+</p>
+<p>
+<code>Rational</code> オブジェクトを左項とする算術演算子 <code>-</code> はこのメソッドの呼び出しになります。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>other</code>:</dt>
+<dd>
+<code>self</code> から減算する数値
+</dd>
+</dl>
+<p>
+<code>other</code> に <a href="../class/Float.html">Float</a> を指定した場合は、計算結果を <a href="../class/Float.html">Float</a> で返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>r <span class="o">=</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">3</span>, <span class="mi">4</span><span class="p">)</span>
+<span class="nb">p</span> r <span class="o">-</span> <span class="mi">1</span>              <span class="c1"># =&gt; (-1/4)
+</span><span class="nb">p</span> r <span class="o">-</span> <span class="mf">0.5</span>            <span class="c1"># =&gt; 0.25
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_--2D--40"><code>- self -&gt; Rational</code><span class="method-since-badge">Ruby 1.9.1 から</span><span class="permalink">[<a href="../method/Rational/i/=2d=40.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-2D-40">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Rational.html">Rational</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> の符号を反転させたものを返します。
+</p>
+<p>
+<code>Rational</code> オブジェクトに対する単項演算子 <code>-</code> はこのメソッドの呼び出しになります。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>r <span class="o">=</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">3</span>, <span class="mi">4</span><span class="p">)</span>
+<span class="nb">p</span><span class="p">(</span><span class="o">-</span> r<span class="p">)</span>        <span class="c1"># =&gt; (-3/4)
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_--2F"><code>self / other -&gt; Rational | Float</code><span class="permalink">[<a href="../method/Rational/i/=2f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-2F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>quo(other) -&gt; Rational | Float</code><span class="method-since-badge">Ruby 1.9.3 から</span></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Float.html">Float</a>) &rarr; <a href="../class/Float.html">Float</a></code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Complex.html">Complex</a>) &rarr; <a href="../class/Complex.html">Complex</a></code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Numeric.html">Numeric</a>) &rarr; <a href="../class/Rational.html">Rational</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> を <code>other</code> で割った値（＝商）を返します。
+</p>
+<p>
+<code>Rational</code> オブジェクトを左項とする算術演算子 <code>/</code> はこのメソッドの呼び出しになります。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>other</code>:</dt>
+<dd>
+<code>self</code> を割る数
+</dd>
+</dl>
+<p>
+<code>other</code> に <a href="../class/Float.html">Float</a> を指定した場合は、計算結果を <a href="../class/Float.html">Float</a> で返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>r <span class="o">=</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">3</span>, <span class="mi">4</span><span class="p">)</span>
+<span class="nb">p</span> r <span class="o">/</span> <span class="mi">2</span>              <span class="c1"># =&gt; (3/8)
+</span><span class="nb">p</span> r <span class="o">/</span> <span class="mf">2.0</span>            <span class="c1"># =&gt; 0.375
+</span><span class="nb">p</span> r <span class="o">/</span> <span class="mf">0.5</span>            <span class="c1"># =&gt; 1.5
+</span><span class="nb">p</span> r <span class="o">/</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">2</span><span class="p">)</span> <span class="c1"># =&gt; (3/2)
+</span>r <span class="o">/</span> <span class="mi">0</span>                <span class="c1"># ~&gt; ZeroDivisionError
+</span></code></pre>
+<dl>
+<dt>[EXCEPTION] <code>ZeroDivisionError</code>:</dt>
+<dd>
+<code>other</code> が <code>0</code> のときに発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Numeric/i/quo.html">Numeric#quo</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_--3C--3D--3E"><code>self &lt;=&gt; other -&gt; -1 | 0 | 1 | nil</code><span class="permalink">[<a href="../method/Rational/i/=3c=3d=3e.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-3C-3D-3E">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Integer.html">Integer</a> | <a href="../class/Rational.html">Rational</a>) &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dt class="rbs-signature"><code>(untyped) &rarr; <a href="../class/Integer.html">Integer</a>?</code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> を <code>other</code> と比較し、<code>self</code> が <code>other</code> より大きければ <code>1</code> を、等しければ <code>0</code> を、小さければ <code>-1</code> を返します。比較できないときは <code>nil</code> を返します。
+</p>
+<p>
+<code>Rational</code> オブジェクトを左項とする二項演算子 <code>&lt;=&gt;</code> はこのメソッドの呼び出しになります。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>other</code>:</dt>
+<dd>
+比較対象
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span>, <span class="mi">3</span><span class="p">)</span>  <span class="o">&lt;=&gt;</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span>, <span class="mi">3</span><span class="p">)</span>  <span class="c1"># =&gt; 0
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>     <span class="o">&lt;=&gt;</span> <span class="mi">5</span>             <span class="c1"># =&gt; 0
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span>, <span class="mi">3</span><span class="p">)</span>  <span class="o">&lt;=&gt;</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">1</span>,<span class="mi">3</span><span class="p">)</span> <span class="c1"># =&gt; 1
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">3</span><span class="p">)</span>  <span class="o">&lt;=&gt;</span> <span class="mi">1</span>             <span class="c1"># =&gt; -1
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">3</span><span class="p">)</span>  <span class="o">&lt;=&gt;</span> <span class="mf">0.3</span>           <span class="c1"># =&gt; 1
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">3</span><span class="p">)</span>  <span class="o">&lt;=&gt;</span> <span class="k">nil</span>           <span class="c1"># =&gt; nil
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_--3D--3D"><code>self == other -&gt; bool</code><span class="permalink">[<a href="../method/Rational/i/=3d=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-3D-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(untyped) &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> が数値として <code>other</code> と等しければ <code>true</code> を、そうでなければ <code>false</code> を返します。
+</p>
+<p>
+<code>other</code> が数値でないときは <code>false</code> を返します。
+</p>
+<p>
+<code>Rational</code> オブジェクトを左項とする比較演算子 <code>==</code> はこのメソッドの呼び出しになります。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>other</code>:</dt>
+<dd>
+比較対象
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span>, <span class="mi">3</span><span class="p">)</span>  <span class="o">==</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span>, <span class="mi">3</span><span class="p">)</span> <span class="c1"># =&gt; true
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>     <span class="o">==</span> <span class="mi">5</span>              <span class="c1"># =&gt; true
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>     <span class="o">==</span> <span class="mf">0.0</span>            <span class="c1"># =&gt; true
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'1/3'</span><span class="p">)</span> <span class="o">==</span> <span class="mf">0.33</span>           <span class="c1"># =&gt; false
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'1/2'</span><span class="p">)</span> <span class="o">==</span> <span class="s1">'1/2'</span>          <span class="c1"># =&gt; false
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_ABS"><code>abs -&gt; Rational</code><span class="method-since-badge">Ruby 1.9.1 から</span><span class="permalink">[<a href="../method/Rational/i/abs.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-abs">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>magnitude -&gt; Rational</code></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Rational.html">Rational</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> の絶対値（absolute value）を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">2</span><span class="p">)</span><span class="p">.</span><span class="nf">abs</span>   <span class="c1"># =&gt; (1/2)
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span>, <span class="mi">2</span><span class="p">)</span><span class="p">.</span><span class="nf">abs</span>  <span class="c1"># =&gt; (1/2)
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_CEIL"><code>ceil(precision = 0) -&gt; Integer | Rational</code><span class="permalink">[<a href="../method/Rational/i/ceil.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-ceil">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Integer.html">Integer</a> digits) &rarr; (<a href="../class/Integer.html">Integer</a> | <a href="../class/Rational.html">Rational</a>)</code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> と等しいかより大きな整数のうち最小のものを返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>precision</code>:</dt>
+<dd>
+計算結果の精度
+</dd>
+<dt>[EXCEPTION] <code>TypeError</code>:</dt>
+<dd>
+<code>precision</code> に整数以外のものを指定すると発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="p">.</span><span class="nf">ceil</span>    <span class="c1"># =&gt; 3
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span>, <span class="mi">3</span><span class="p">)</span><span class="p">.</span><span class="nf">ceil</span> <span class="c1"># =&gt; 1
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span>, <span class="mi">2</span><span class="p">)</span><span class="p">.</span><span class="nf">ceil</span>  <span class="c1"># =&gt; -1
+</span></code></pre>
+<p>
+<code>precision</code> を指定した場合は指定した桁数の数値と、上述の性質に最も近い整数か <a href="../class/Rational.html">Rational</a> を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'-123.456'</span><span class="p">)</span><span class="p">.</span><span class="nf">ceil</span><span class="p">(</span><span class="mi">+1</span><span class="p">)</span>     <span class="c1"># =&gt; (-617/5)
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'-123.456'</span><span class="p">)</span><span class="p">.</span><span class="nf">ceil</span><span class="p">(</span><span class="mi">+1</span><span class="p">)</span><span class="p">.</span><span class="nf">to_f</span>  <span class="c1"># =&gt; -123.4
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'-123.456'</span><span class="p">)</span><span class="p">.</span><span class="nf">ceil</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>      <span class="c1"># =&gt; -123
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'-123.456'</span><span class="p">)</span><span class="p">.</span><span class="nf">ceil</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>     <span class="c1"># =&gt; -120
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Rational/i/floor.html">Rational#floor</a>, <a href="../method/Rational/i/round.html">Rational#round</a>, <a href="../method/Rational/i/truncate.html">Rational#truncate</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_COERCE"><code>coerce(other) -&gt; Array</code><span class="permalink">[<a href="../method/Rational/i/coerce.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-coerce">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Numeric.html">Numeric</a>) &rarr; [ <a href="../class/Numeric.html">Numeric</a>, <a href="../class/Numeric.html">Numeric</a> ]</code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> と <code>other</code> が同じクラスになるよう、<code>self</code> か <code>other</code> を変換し <code>[other, self]</code> という配列にして返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>other</code>:</dt>
+<dd>
+比較または変換するオブジェクト
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="p">.</span><span class="nf">coerce</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="c1"># =&gt; [(2/1), (1/1)]
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="p">.</span><span class="nf">coerce</span><span class="p">(</span><span class="mf">2.2</span><span class="p">)</span> <span class="c1"># =&gt; [2.2, 1.0]
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_DENOMINATOR"><code>denominator -&gt; Integer</code><span class="permalink">[<a href="../method/Rational/i/denominator.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-denominator">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> の分母（denominator）を返します。分母は常に正の整数です。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span><span class="p">.</span><span class="nf">denominator</span>     <span class="c1"># =&gt; 1
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">7</span>, <span class="mi">1</span><span class="p">)</span><span class="p">.</span><span class="nf">denominator</span>  <span class="c1"># =&gt; 1
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">9</span>, <span class="o">-</span><span class="mi">4</span><span class="p">)</span><span class="p">.</span><span class="nf">denominator</span> <span class="c1"># =&gt; 4
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span>, <span class="o">-</span><span class="mi">10</span><span class="p">)</span><span class="p">.</span><span class="nf">denominator</span> <span class="c1"># =&gt; 5
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Rational/i/numerator.html">Rational#numerator</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_FDIV"><code>fdiv(other) -&gt; Float</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Rational/i/fdiv.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-fdiv">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Numeric.html">Numeric</a>) &rarr; <a href="../class/Float.html">Float</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> を <code>other</code> で割った商を <a href="../class/Float.html">Float</a> で返します。
+<code>other</code> に虚数を指定することはできません。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>other</code>:</dt>
+<dd>
+<code>self</code> を割る数
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span>, <span class="mi">3</span><span class="p">)</span><span class="p">.</span><span class="nf">fdiv</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="c1"># =&gt; 0.6666666666666666
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span>, <span class="mi">3</span><span class="p">)</span><span class="p">.</span><span class="nf">fdiv</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span> <span class="c1"># =&gt; 1.3333333333333333
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="p">.</span><span class="nf">fdiv</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>    <span class="c1"># =&gt; 0.6666666666666666
+</span>
+<span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="p">.</span><span class="nf">fdiv</span><span class="p">(</span><span class="no">Complex</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">0</span><span class="p">)</span><span class="p">)</span>  <span class="c1"># =&gt; 1.0
+</span><span class="no">Rational</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="p">.</span><span class="nf">fdiv</span><span class="p">(</span><span class="no">Complex</span><span class="p">(</span><span class="mi">0</span>, <span class="mi">1</span><span class="p">)</span><span class="p">)</span>  <span class="c1"># ~&gt; RangeError
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_FLOOR"><code>floor(precision = 0) -&gt; Integer | Rational</code><span class="permalink">[<a href="../method/Rational/i/floor.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-floor">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Integer.html">Integer</a> digits) &rarr; (<a href="../class/Integer.html">Integer</a> | <a href="../class/Rational.html">Rational</a>)</code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> と等しいかより小さな整数のうち最大のものを返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>precision</code>:</dt>
+<dd>
+計算結果の精度
+</dd>
+<dt>[EXCEPTION] <code>TypeError</code>:</dt>
+<dd>
+<code>precision</code> に整数以外のものを指定すると発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="p">.</span><span class="nf">floor</span>   <span class="c1"># =&gt; 3
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span>, <span class="mi">3</span><span class="p">)</span><span class="p">.</span><span class="nf">floor</span>  <span class="c1"># =&gt; 0
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span>, <span class="mi">2</span><span class="p">)</span><span class="p">.</span><span class="nf">floor</span> <span class="c1"># =&gt; -2
+</span></code></pre>
+<p>
+<a href="../method/Rational/i/to_i.html">Rational#to_i</a> とは違う結果を返す事に注意してください。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">+7</span>, <span class="mi">4</span><span class="p">)</span><span class="p">.</span><span class="nf">to_i</span>  <span class="c1"># =&gt; 1
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">+7</span>, <span class="mi">4</span><span class="p">)</span><span class="p">.</span><span class="nf">floor</span> <span class="c1"># =&gt; 1
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="o">-</span><span class="mi">7</span>, <span class="mi">4</span><span class="p">)</span><span class="p">.</span><span class="nf">to_i</span>  <span class="c1"># =&gt; -1
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="o">-</span><span class="mi">7</span>, <span class="mi">4</span><span class="p">)</span><span class="p">.</span><span class="nf">floor</span> <span class="c1"># =&gt; -2
+</span></code></pre>
+<p>
+<code>precision</code> を指定した場合は指定した桁数の数値と、上述の性質に最も近い整数か <a href="../class/Rational.html">Rational</a> を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'-123.456'</span><span class="p">)</span><span class="p">.</span><span class="nf">floor</span><span class="p">(</span><span class="mi">+1</span><span class="p">)</span>     <span class="c1"># =&gt; (-247/2)
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'-123.456'</span><span class="p">)</span><span class="p">.</span><span class="nf">floor</span><span class="p">(</span><span class="mi">+1</span><span class="p">)</span><span class="p">.</span><span class="nf">to_f</span>  <span class="c1"># =&gt; -123.5
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'-123.456'</span><span class="p">)</span><span class="p">.</span><span class="nf">floor</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>      <span class="c1"># =&gt; -124
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'-123.456'</span><span class="p">)</span><span class="p">.</span><span class="nf">floor</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>     <span class="c1"># =&gt; -130
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Rational/i/ceil.html">Rational#ceil</a>, <a href="../method/Rational/i/round.html">Rational#round</a>, <a href="../method/Rational/i/truncate.html">Rational#truncate</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_HASH"><code>hash -&gt; Integer</code><span class="permalink">[<a href="../method/Rational/i/hash.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-hash">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> のハッシュ値を返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Object/i/hash.html">Object#hash</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_INSPECT"><code>inspect -&gt; String</code><span class="permalink">[<a href="../method/Rational/i/inspect.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-inspect">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/String.html">String</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> を人間が読みやすい形の文字列表現にして返します。
+</p>
+<p>
+<code>&quot;(3/5)&quot;</code>, <code>&quot;(-17/7)&quot;</code> のように10進数の表記を返します。
+</p>
+<dl>
+<dt>[RETURN]</dt>
+<dd>
+有理数の表記にした文字列を返します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">5</span>, <span class="mi">8</span><span class="p">)</span><span class="p">.</span><span class="nf">inspect</span>  <span class="c1"># =&gt; &quot;(5/8)&quot;
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="p">.</span><span class="nf">inspect</span>   <span class="c1"># =&gt; &quot;(2/1)&quot;
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="o">-</span><span class="mi">8</span>, <span class="mi">6</span><span class="p">)</span><span class="p">.</span><span class="nf">inspect</span> <span class="c1"># =&gt; &quot;(-4/3)&quot;
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span><span class="p">.</span><span class="nf">inspect</span> <span class="c1"># =&gt; &quot;(1/2)&quot;
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Rational/i/to_s.html">Rational#to_s</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_NEGATIVE--3F"><code>negative? -&gt; bool</code><span class="method-since-badge">Ruby 2.3.0 から</span><span class="permalink">[<a href="../method/Rational/i/negative=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-negative-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> が負の数なら <code>true</code> を、そうでないなら <code>false</code> を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">2</span><span class="p">)</span><span class="p">.</span><span class="nf">negative?</span>  <span class="c1"># =&gt; false
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span>, <span class="mi">2</span><span class="p">)</span><span class="p">.</span><span class="nf">negative?</span> <span class="c1"># =&gt; true
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Rational/i/positive=3f.html">Rational#positive?</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_NUMERATOR"><code>numerator -&gt; Integer</code><span class="permalink">[<a href="../method/Rational/i/numerator.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-numerator">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> の分子（numerator）を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">7</span><span class="p">)</span><span class="p">.</span><span class="nf">numerator</span>     <span class="c1"># =&gt; 7
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">7</span>, <span class="mi">1</span><span class="p">)</span><span class="p">.</span><span class="nf">numerator</span>  <span class="c1"># =&gt; 7
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">9</span>, <span class="o">-</span><span class="mi">4</span><span class="p">)</span><span class="p">.</span><span class="nf">numerator</span> <span class="c1"># =&gt; -9
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span>, <span class="o">-</span><span class="mi">10</span><span class="p">)</span><span class="p">.</span><span class="nf">numerator</span> <span class="c1"># =&gt; 1
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Rational/i/denominator.html">Rational#denominator</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_POSITIVE--3F"><code>positive? -&gt; bool</code><span class="method-since-badge">Ruby 2.3.0 から</span><span class="permalink">[<a href="../method/Rational/i/positive=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-positive-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> が正の数なら <code>true</code> を、そうでないなら <code>false</code> を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">2</span><span class="p">)</span><span class="p">.</span><span class="nf">positive?</span>  <span class="c1"># =&gt; true
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span>, <span class="mi">2</span><span class="p">)</span><span class="p">.</span><span class="nf">positive?</span> <span class="c1"># =&gt; false
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Rational/i/negative=3f.html">Rational#negative?</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_RATIONALIZE"><code>rationalize(eps = 0) -&gt; Rational</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Rational/i/rationalize.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-rationalize">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(?<a href="../class/Numeric.html">Numeric</a> eps) &rarr; <a href="../class/Rational.html">Rational</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> から <code>eps</code> で指定した許容誤差の範囲に収まるような <a href="../class/Rational.html">Rational</a> を返します。
+</p>
+<p>
+<code>eps</code> を省略した場合は <code>self</code> を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>eps</code>:</dt>
+<dd>
+許容する誤差
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>r <span class="o">=</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">5033165</span>, <span class="mi">16777216</span><span class="p">)</span>
+<span class="nb">p</span> r<span class="p">.</span><span class="nf">rationalize</span>                 <span class="c1"># =&gt; (5033165/16777216)
+</span><span class="nb">p</span> r<span class="p">.</span><span class="nf">rationalize</span><span class="p">(</span><span class="no">Rational</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span><span class="p">)</span> <span class="c1"># =&gt; (3/10)
+</span><span class="nb">p</span> r<span class="p">.</span><span class="nf">rationalize</span><span class="p">(</span><span class="no">Rational</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span><span class="p">)</span>  <span class="c1"># =&gt; (1/3)
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_ROUND"><code>round(precision = 0) -&gt; Integer | Rational</code><span class="permalink">[<a href="../method/Rational/i/round.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-round">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(?half: Numeric::round_mode) &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Integer.html">Integer</a> digits, ?half: Numeric::round_mode) &rarr; (<a href="../class/Integer.html">Integer</a> | <a href="../class/Rational.html">Rational</a>)</code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> ともっとも近い整数を返します。
+</p>
+<p>
+中央値 <code>0.5</code>, <code>-0.5</code> はそれぞれ <code>1</code>, <code>-1</code> に切り上げされます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>precision</code>:</dt>
+<dd>
+計算結果の精度
+</dd>
+<dt>[EXCEPTION] <code>TypeError</code>:</dt>
+<dd>
+<code>precision</code> に整数以外のものを指定すると発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="p">.</span><span class="nf">round</span>   <span class="c1"># =&gt; 3
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span>, <span class="mi">3</span><span class="p">)</span><span class="p">.</span><span class="nf">round</span>  <span class="c1"># =&gt; 1
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span>, <span class="mi">2</span><span class="p">)</span><span class="p">.</span><span class="nf">round</span> <span class="c1"># =&gt; -2
+</span></code></pre>
+<p>
+<code>precision</code> を指定した場合は指定した桁数の数値と、上述の性質に最も近い整数か <a href="../class/Rational.html">Rational</a> を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'-123.456'</span><span class="p">)</span><span class="p">.</span><span class="nf">round</span><span class="p">(</span><span class="mi">+1</span><span class="p">)</span>    <span class="c1"># =&gt; (-247/2)
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'-123.456'</span><span class="p">)</span><span class="p">.</span><span class="nf">round</span><span class="p">(</span><span class="mi">+1</span><span class="p">)</span><span class="p">.</span><span class="nf">to_f</span> <span class="c1"># =&gt; -123.5
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'-123.456'</span><span class="p">)</span><span class="p">.</span><span class="nf">round</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>     <span class="c1"># =&gt; -123
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'-123.456'</span><span class="p">)</span><span class="p">.</span><span class="nf">round</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>    <span class="c1"># =&gt; -120
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'-123.456'</span><span class="p">)</span><span class="p">.</span><span class="nf">round</span><span class="p">(</span><span class="o">-</span><span class="mi">2</span><span class="p">)</span>    <span class="c1"># =&gt; -100
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Rational/i/ceil.html">Rational#ceil</a>, <a href="../method/Rational/i/floor.html">Rational#floor</a>, <a href="../method/Rational/i/truncate.html">Rational#truncate</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_TO_F"><code>to_f -&gt; Float</code><span class="permalink">[<a href="../method/Rational/i/to_f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-to_f">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Float.html">Float</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> の値を最も良く表現する <a href="../class/Float.html">Float</a> に変換します。
+</p>
+<p>
+絶対値が極端に小さい、または大きい場合にはゼロや正負の無限大が返ることがあります。
+</p>
+<dl>
+<dt>[RETURN]</dt>
+<dd>
+<a href="../class/Float.html">Float</a> を返します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="p">.</span><span class="nf">to_f</span>           <span class="c1"># =&gt; 2.0
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">9</span>, <span class="mi">4</span><span class="p">)</span><span class="p">.</span><span class="nf">to_f</span>        <span class="c1"># =&gt; 2.25
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span>, <span class="mi">4</span><span class="p">)</span><span class="p">.</span><span class="nf">to_f</span>       <span class="c1"># =&gt; -0.75
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">20</span>, <span class="mi">3</span><span class="p">)</span><span class="p">.</span><span class="nf">to_f</span>       <span class="c1"># =&gt; 6.666666666666667
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">1</span>, <span class="mi">10</span><span class="o">**</span><span class="mi">1000</span><span class="p">)</span><span class="p">.</span><span class="nf">to_f</span> <span class="c1"># =&gt; 0.0
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span>, <span class="mi">10</span><span class="o">**</span><span class="mi">1000</span><span class="p">)</span><span class="p">.</span><span class="nf">to_f</span>  <span class="c1"># =&gt; -0.0
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">10</span><span class="o">**</span><span class="mi">1000</span><span class="p">)</span><span class="p">.</span><span class="nf">to_f</span>    <span class="c1"># =&gt; Infinity
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="o">-</span><span class="mi">10</span><span class="o">**</span><span class="mi">1000</span><span class="p">)</span><span class="p">.</span><span class="nf">to_f</span>   <span class="c1"># =&gt; -Infinity
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_TO_I"><code>to_i -&gt; Integer</code><span class="permalink">[<a href="../method/Rational/i/to_i.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-to_i">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+小数点以下を切り捨てて値を整数に変換して返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">2</span>, <span class="mi">3</span><span class="p">)</span><span class="p">.</span><span class="nf">to_i</span> <span class="c1"># =&gt; 0
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="p">.</span><span class="nf">to_i</span>    <span class="c1"># =&gt; 3
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mf">300.6</span><span class="p">)</span><span class="p">.</span><span class="nf">to_i</span>  <span class="c1"># =&gt; 300
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">98</span>, <span class="mi">71</span><span class="p">)</span><span class="p">.</span><span class="nf">to_i</span> <span class="c1"># =&gt; 1
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="o">-</span><span class="mi">31</span>, <span class="mi">2</span><span class="p">)</span><span class="p">.</span><span class="nf">to_i</span> <span class="c1"># =&gt; -15
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Rational/i/truncate.html">Rational#truncate</a>, <a href="../method/Rational/i/ceil.html">Rational#ceil</a>, <a href="../method/Rational/i/floor.html">Rational#floor</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_TO_R"><code>to_r -&gt; Rational</code><span class="permalink">[<a href="../method/Rational/i/to_r.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-to_r">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Rational.html">Rational</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">3</span>, <span class="mi">4</span><span class="p">)</span><span class="p">.</span><span class="nf">to_r</span>  <span class="c1"># =&gt; (3/4)
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span><span class="p">.</span><span class="nf">to_r</span>   <span class="c1"># =&gt; (8/1)
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_TO_S"><code>to_s -&gt; String</code><span class="permalink">[<a href="../method/Rational/i/to_s.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-to_s">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/String.html">String</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> を人間が読みやすい形の文字列表現にして返します。
+</p>
+<p>
+<code>&quot;3/5&quot;</code>, <code>&quot;-17/7&quot;</code> のように10進数の表記を返します。
+</p>
+<dl>
+<dt>[RETURN]</dt>
+<dd>
+有理数の表記にした文字列を返します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">3</span>, <span class="mi">4</span><span class="p">)</span><span class="p">.</span><span class="nf">to_s</span>  <span class="c1"># =&gt; &quot;3/4&quot;
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span><span class="p">.</span><span class="nf">to_s</span>   <span class="c1"># =&gt; &quot;8/1&quot;
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="o">-</span><span class="mi">8</span>, <span class="mi">6</span><span class="p">)</span><span class="p">.</span><span class="nf">to_s</span> <span class="c1"># =&gt; &quot;-4/3&quot;
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span><span class="p">.</span><span class="nf">to_s</span> <span class="c1"># =&gt; &quot;1/2&quot;
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Rational/i/inspect.html">Rational#inspect</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_TRUNCATE"><code>truncate(precision = 0) -&gt; Rational | Integer</code><span class="permalink">[<a href="../method/Rational/i/truncate.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-truncate">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Integer.html">Integer</a> ndigits) &rarr; (<a href="../class/Integer.html">Integer</a> | <a href="../class/Rational.html">Rational</a>)</code></dt>
+<dd class="method-description">
+<p>
+小数点以下を切り捨てて値を整数に変換して返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>precision</code>:</dt>
+<dd>
+計算結果の精度
+</dd>
+<dt>[EXCEPTION] <code>TypeError</code>:</dt>
+<dd>
+<code>precision</code> に整数以外のものを指定すると発生します。
+</dd>
+</dl>
+<p>
+<code>precision</code> を指定した場合は指定した桁数で切り捨てた整数か
+<a href="../class/Rational.html">Rational</a> を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'-123.456'</span><span class="p">)</span><span class="p">.</span><span class="nf">truncate</span><span class="p">(</span><span class="mi">+1</span><span class="p">)</span>     <span class="c1"># =&gt; (-617/5)
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'-123.456'</span><span class="p">)</span><span class="p">.</span><span class="nf">truncate</span><span class="p">(</span><span class="mi">+1</span><span class="p">)</span><span class="p">.</span><span class="nf">to_f</span>  <span class="c1"># =&gt; -123.4
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'-123.456'</span><span class="p">)</span><span class="p">.</span><span class="nf">truncate</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>      <span class="c1"># =&gt; -123
+</span><span class="nb">p</span> <span class="no">Rational</span><span class="p">(</span><span class="s1">'-123.456'</span><span class="p">)</span><span class="p">.</span><span class="nf">truncate</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span>     <span class="c1"># =&gt; -120
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Rational/i/ceil.html">Rational#ceil</a>, <a href="../method/Rational/i/floor.html">Rational#floor</a>
+</p>
+</dd>
+
+
+</dl>
+
+<h2>private特異メソッド</h2>
+<dl>
+
+<dt class="method-heading" id="S_CONVERT"><code>convert(*arg) -&gt; Rational</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Rational/s/convert.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-c-convert">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+引数を有理数(<a href="../class/Rational.html">Rational</a>)に変換した結果を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>arg</code>:</dt>
+<dd>
+変換対象のオブジェクトです。
+</dd>
+</dl>
+<p>
+<a href="../method/Kernel/m/Rational.html">Kernel?.Rational</a> の本体です。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Kernel/m/Rational.html">Kernel?.Rational</a>
+</p>
+</dd>
+
+
+</dl>
+
+<h2>privateメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="I_MARSHAL_DUMP"><code>marshal_dump -&gt; Array</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Rational/i/marshal_dump.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-marshal_dump">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+<a href="../method/Marshal/m/load.html">Marshal?.load</a> のためのメソッドです。
+<code>Rational::compatible#marshal_load</code> で復元可能な配列を返します。
+</p>
+<p>
+[注意] <code>Rational::compatible</code> は通常の方法では参照できません。
+</p>
+</dd>
+
+
+</dl>
+
+<h2>追加されるメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="I_TO_D"><code>to_d(precision = 0) -&gt; BigDecimal</code><span class="permalink">[<a href="../method/Rational/i/to_d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Rational.html#method-i-to_d">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/bigdecimal/util.md">edit</a>]</span> <span class="kindinfo">[added by <a href="../library/bigdecimal=2futil.html">bigdecimal/util</a>]</span>
+</dt>
+<dd class="method-description">
+<p>
+自身を <a href="../class/BigDecimal.html">BigDecimal</a> に変換します。
+</p>
+<p>
+<code>precision</code> 桁まで計算を行います。
+<code>precision</code> に 0 を指定した場合は桁数を自動的に決めます。
+<code>precision</code> を省略した場合は 0 を指定したものとみなします。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>precision</code>:</dt>
+<dd>
+計算を行う桁数
+</dd>
+<dt>[RETURN]</dt>
+<dd>
+<a href="../class/BigDecimal.html">BigDecimal</a> に変換したオブジェクト
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>precision</code> に負の数を指定した場合に発生します。
+</dd>
+</dl>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s2">"</span><span class="s2">bigdecimal</span><span class="s2">"</span>
+<span class="nb">require</span> <span class="s2">"</span><span class="s2">bigdecimal/util</span><span class="s2">"</span>
+<span class="nb">p</span> <span class="p">(</span><span class="mi">1</span><span class="o">/</span>3r<span class="p">)</span><span class="p">.</span><span class="nf">to_d</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># =&gt; 0.333e0
+</span><span class="nb">p</span> <span class="p">(</span><span class="mi">1</span><span class="o">/</span>3r<span class="p">)</span><span class="p">.</span><span class="nf">to_d</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span> <span class="c1"># =&gt; 0.3333333333e0
+</span><span class="nb">p</span> <span class="p">(</span><span class="mi">1</span><span class="o">/</span>3r<span class="p">)</span><span class="p">.</span><span class="nf">to_d</span>     <span class="c1"># =&gt; 0.33333333333333333333333333333333e0
+</span><span class="nb">p</span> <span class="p">(</span><span class="mi">22</span><span class="o">/</span>7r<span class="p">)</span><span class="p">.</span><span class="nf">to_d</span>    <span class="c1"># =&gt; 0.31428571428571428571428571428571e1
+</span><span class="nb">p</span> <span class="p">(</span><span class="mi">1</span><span class="o">/</span>4r<span class="p">)</span><span class="p">.</span><span class="nf">to_d</span>     <span class="c1"># =&gt; 0.25e0
+</span></code></pre>
+</dd>
+
+
+</dl>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Rational.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

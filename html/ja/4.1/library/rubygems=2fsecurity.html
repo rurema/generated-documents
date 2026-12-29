@@ -31,6 +31,10 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
+<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.11.1-1/ruby-4.1.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
 </head>
 <body>
 
@@ -107,6 +111,16 @@
 それが完了すると、カレントディレクトリに &quot;gem-private_key.pem&quot;, &quot;gem-public_cert.pem&quot;
 の二つのファイルができます。
 </p>
+<p>
+作成する鍵の種類は、既定では ML-DSA-65 です。OpenSSL が ML-DSA に対応していないなどの理由で ML-DSA の鍵や証明書を作れない場合は、警告を表示して RSA の鍵を作成します。
+<code>-A</code> (<code>--key-algorithm</code>) オプションで鍵の種類を指定することもできます。
+</p>
+<p>
+ML-DSA の鍵で署名した Gem を <code>-P</code> オプションを付けてインストールするには、RubyGems 4.1 以降と OpenSSL 3.5 以降が必要です。
+</p>
+<pre class="highlight console"><code><span class="gp">#</span><span class="w"> </span>RSA の鍵を作成します
+<span class="gp">$</span><span class="w"> </span>gem cert <span class="nt">--build</span> gemmaster@example.com <span class="nt">-A</span> RSA
+</code></pre>
 <p>
 まずは、なるべくあなただけがアクセスできる場所に &quot;gem-private_key.pem&quot; を移動させてください。 FD, CD-ROM など同じくらい安全なものでかまいません。そして秘密鍵を秘密のままにしておいてください。もし、それが第三者に漏洩した場合は、誰かがあなたのフリをしてパッケージに署名できます。(NOTE: 後述しますが
 PKI には盗まれた鍵によるリスクを軽減する方法があります。)
@@ -208,6 +222,10 @@ Options:
                                     作成します。
    -C, --certificate CERT           --sign で使用する証明書を指定します。
    -K, --private-key KEY            --sign で使用する秘密鍵を指定します。
+   -A, --key-algorithm ALGORITHM    --build で作成する鍵の種類を指定します。
+                                    RSA, DSA, EC, ML-DSA-44, ML-DSA-65,
+                                    ML-DSA-87 のいずれかです。省略した場合は
+                                    ML-DSA-65 (使えない場合は RSA) です。
    -s, --sign NEWCERT               自分の鍵を用いて証明書に署名します。
 </code></pre>
 <p>
@@ -294,6 +312,10 @@ gem cert
                                    作成します。
   -C, --certificate CERT           --sign で使用する証明書を指定します。
   -K, --private-key KEY            --sign で使用する秘密鍵を指定します。
+  -A, --key-algorithm ALGORITHM    --build で作成する鍵の種類を指定します。
+                                   RSA, DSA, EC, ML-DSA-44, ML-DSA-65,
+                                   ML-DSA-87 のいずれかです。省略した場合は
+                                   ML-DSA-65 (使えない場合は RSA) です。
   -s, --sign NEWCERT               自分の鍵を用いて証明書に署名します。
 </code></pre>
 <p>
@@ -313,11 +335,11 @@ gem cert --build, gem cert --sign を使用して作成できる *.pem ファイ
 <p>
 秘密鍵に対しても同じことができます。
 </p>
-<pre class="highlight console"><code><span class="go">PEM フォーマットの RSA 鍵を DER フォーマットに変換します :
-</span><span class="gp">$</span><span class="w"> </span>openssl rsa <span class="nt">-in</span> input_key.pem <span class="nt">-outform</span> der <span class="nt">-out</span> output_key.der
+<pre class="highlight console"><code><span class="go">PEM フォーマットの鍵を DER フォーマットに変換します :
+</span><span class="gp">$</span><span class="w"> </span>openssl pkey <span class="nt">-in</span> input_key.pem <span class="nt">-outform</span> der <span class="nt">-out</span> output_key.der
 <span class="go">  
 鍵を人間に読みやすいフォーマットで出力します :
-</span><span class="gp">$</span><span class="w"> </span>openssl rsa <span class="nt">-in</span> input_key.pem <span class="nt">-noout</span> <span class="nt">-text</span>
+</span><span class="gp">$</span><span class="w"> </span>openssl pkey <span class="nt">-in</span> input_key.pem <span class="nt">-noout</span> <span class="nt">-text</span>
 </code></pre>
 
 

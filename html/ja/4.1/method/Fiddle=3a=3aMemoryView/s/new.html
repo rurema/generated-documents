@@ -31,6 +31,10 @@
 <script src="../../../js/search_init.js"></script>
 <script defer src="../../../js/version_switcher.js"></script>
 
+<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.11.1-1/ruby-4.1.wasm">
+<meta name="rurema-run-help" content="../../../doc/help.html#run">
+<script type="module" src="../../../js/run.js"></script>
+
 </head>
 <body>
 
@@ -77,7 +81,7 @@
 <main>
 <dl class="methodlist">
 
-<dt class="method-heading" id="S_NEW"><code>new(target) -&gt; Fiddle::MemoryView</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../../../method/Fiddle=3a=3aMemoryView/s/new.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiddle/MemoryView.html#method-c-new">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/2.0/Fiddle__MemoryView.md">edit</a>]</span></dt>
+<dt class="method-heading" id="S_NEW"><code>new(target, flags = Fiddle::MemoryView::SIMPLE) -&gt; Fiddle::MemoryView</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../../../method/Fiddle=3a=3aMemoryView/s/new.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiddle/MemoryView.html#method-c-new">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/2.0/Fiddle__MemoryView.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 <code>target</code> がエクスポートしたメモリビューを保持し、 Ruby レイヤから各メンバにアクセスできるようにします。
@@ -87,11 +91,28 @@
 <dd>
 メモリビューをエクスポートするオブジェクトを指定します。
 </dd>
+<dt class='method-param'>[PARAM] <code>flags</code>:</dt>
+<dd>
+要求するメモリビューの種類を、<a href="../../../method/Fiddle=3a=3aMemoryView/c/WRITABLE.html">Fiddle::MemoryView::WRITABLE</a> などの定数で指定します。省略した場合は <a href="../../../method/Fiddle=3a=3aMemoryView/c/SIMPLE.html">Fiddle::MemoryView::SIMPLE</a> です。
+<a href="../../../class/Fiddle=3a=3aPointer.html">Fiddle::Pointer</a> がエクスポートできるのは、<code>SIMPLE</code> と <code>WRITABLE</code> を指定した場合だけです。
+</dd>
 <dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
 <dd>
 メモリビューを取得できない場合に発生します。
 </dd>
 </dl>
+<span class="caption">例: 書き込み可能なメモリビュー</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s2">"</span><span class="s2">fiddle</span><span class="s2">"</span>
+
+ptr <span class="o">=</span> <span class="no">Fiddle</span><span class="o">::</span><span class="no">Pointer</span><span class="p">[</span><span class="s2">"</span><span class="s2">Hello</span><span class="s2">"</span><span class="p">]</span>
+view <span class="o">=</span> <span class="no">Fiddle</span><span class="o">::</span><span class="no">MemoryView</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>ptr<span class="p">)</span>
+<span class="nb">p</span> view<span class="p">.</span><span class="nf">readonly?</span> <span class="c1"># =&gt; true
+</span>view<span class="p">.</span><span class="nf">release</span>
+
+view <span class="o">=</span> <span class="no">Fiddle</span><span class="o">::</span><span class="no">MemoryView</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>ptr, <span class="no">Fiddle</span><span class="o">::</span><span class="no">MemoryView</span><span class="o">::</span><span class="no">WRITABLE</span><span class="p">)</span>
+<span class="nb">p</span> view<span class="p">.</span><span class="nf">readonly?</span> <span class="c1"># =&gt; false
+</span>view<span class="p">.</span><span class="nf">release</span>
+</code></pre>
 </dd>
 
 

@@ -1,0 +1,42 @@
+names=!=
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/BasicObject.md
+since_by_name==21=3d=1.9.3
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","(untyped other) -> bool"]],"params":["other"],"arity":[1,1]}]}
+
+### def !=(other) -> bool
+
+オブジェクトが other と等しくないことを判定します。
+
+デフォルトでは self == other を評価した後に結果を論理否定して返します。
+このため、サブクラスで [m:BasicObject#==] を再定義しても != とは自動的に整合性がとれるようになっています。
+
+ただし、 [m:BasicObject#!=] 自身や [m:BasicObject#!] を再定義した際には、ユーザーの責任で整合性を保たなくてはなりません。
+
+このメソッドは主に論理式の評価に伴って副作用を引き起こすことを目的に再定義するものと想定されています。
+
+- **param** `other` -- 比較対象となるオブジェクト
+- **SEE** [m:BasicObject#==], [m:BasicObject#!]
+
+```ruby title="例"
+class NonequalityRecorder < BasicObject
+  def initialize
+    @count = 0
+  end
+  attr_reader :count
+
+  def !=(other)
+    @count += 1
+    super
+  end
+end
+recorder = NonequalityRecorder.new
+
+recorder != 1
+puts 'hoge' if recorder != "str"
+
+p recorder.count # => 2
+```
+

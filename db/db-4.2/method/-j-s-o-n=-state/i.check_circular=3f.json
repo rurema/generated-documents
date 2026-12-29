@@ -1,0 +1,34 @@
+names=check_circular?
+visibility=public
+kind=defined
+source_location=manual/api/json/JSON__State.md
+since_by_name=check_circular=3f=1.9.3
+until_by_name=
+rbs_sig=(uninitialized)
+
+### def check_circular? -> bool
+
+循環参照のチェックを行う場合は、真を返します。
+そうでない場合は偽を返します。
+
+```ruby title="例 ネストをチェックするケース"
+require "json"
+
+a = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
+s = JSON.state.new
+begin
+  JSON.generate(a, s)
+rescue JSON::NestingError => e
+  [e, s.max_nesting, s.check_circular?] # => [#<JSON::NestingError: nesting of 101 is too deep. Did you try to serialize objects with circular references?>, 100, true]
+end
+```
+
+```ruby title="例 ネストをチェックしないケース"
+require "json"
+
+a = [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
+s2 = JSON.state.new(max_nesting: 0)
+json = JSON.generate(a, s2)
+[json, s2.max_nesting, s2.check_circular?] # => ["[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]", 0, false]
+```
+

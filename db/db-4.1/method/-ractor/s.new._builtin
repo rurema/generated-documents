@@ -18,11 +18,18 @@ Ractor を生成して、ブロックの評価を開始します。
 外側のローカル変数への代入、shareable でないオブジェクトを参照している外側のローカル変数の参照、`yield` があると [c:Ractor::IsolationError] が発生します。
 隔離はブロックの複製に対して行われるので、`&` で渡した [c:Proc] 自体は変更されません。
 
+`&` で [m:Method#to_proc] が作った [c:Proc] を渡した場合（`&1.method(:to_s)` など）は、そのメソッドのレシーバが shareable でなければなりません。
+レシーバが shareable でないと [c:Ractor::IsolationError] が発生します。
+トップレベルで定義したメソッドを `&method(:foo)` のように渡すと、レシーバの `main` オブジェクトは shareable でないためこの例外になります。[bug:22507]
+
+また、Ruby 4.1 から、生成した Ractor は、生成元のスレッドの fiber storage（[m:Fiber.\[\]]）と [m:Thread.handle_interrupt] の設定を引き継ぎません。
+
 - **param** `args` -- ブロックの引数として渡されます。
             値が shareable である場合はそのインスタンスが、そうでない場合はコピーが試みられた値が渡されます。
             コピーできない値であった場合は例外が発生します。
 - **param** `name` -- Ractor の名前を指定します。
 - **raise** `Ractor::IsolationError` -- ブロックが外側のローカル変数に代入している場合、再代入される外側のローカル変数や shareable でないオブジェクトを参照している外側のローカル変数を参照している場合、`yield` を使っている場合に発生します。
+- **raise** `Ractor::IsolationError` -- `&` で [m:Method#to_proc] が作った [c:Proc] を渡し、そのメソッドのレシーバが shareable でない場合に発生します。
 
 ```ruby title="例: 外側のローカル変数の参照"
 a = 1
@@ -40,5 +47,18 @@ c = 2
 a = [1, 2]
 r = Ractor.new(a) {|x| x.sum }
 p r.value # => 3
+```
+
+
+```ruby title="例: Method#to_proc が作った Proc を渡す"
+p Ractor.new(&1.method(:to_s)).value # => "1"
+
+def foo = 1
+Ractor.new(&method(:foo)) # ~> Ractor::IsolationError
+```
+
+```ruby title="例: fiber storage は引き継がない"
+Fiber[:key] = 1
+p Ractor.new { Fiber[:key] }.value # => nil
 ```
 

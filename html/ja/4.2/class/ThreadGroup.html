@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/class/ThreadGroup.html">
+
+<title>class ThreadGroup (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="スレッドグループを表すクラスです。グループに属する Thread をまとめて操作できます。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/_builtin.html","name":"組み込みライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/ThreadGroup.html","name":"ThreadGroupクラス","position":4}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../library/_builtin.html">組み込みライブラリ</a>
+      </li>
+      <li>
+        ThreadGroupクラス
+      </li>
+    </ol>
+  </nav>
+
+<h1>class ThreadGroup</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ThreadGroup.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+  <nav>
+    クラス・モジュールの継承リスト:
+    <ol class="inline-ancestors-list">
+      
+        <li>
+          <a href="../class/BasicObject.html">BasicObject</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Kernel.html">Kernel</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Object.html">Object</a>
+        </li>
+        
+      
+      <li>
+        ThreadGroup
+      </li>
+    </ol>
+  </nav>
+
+
+
+
+
+
+
+
+
+
+
+<h2>要約</h2>
+<p>
+スレッドグループを表すクラスです。グループに属する <a href="../class/Thread.html">Thread</a> をまとめて操作できます。
+</p>
+<p>
+<a href="../class/Thread.html">Thread</a> は必ずいずれかひとつのスレッドグループに属します。生成されたばかりの Thread は、生成した Thread のグループを引き継ぎます。メインスレッドはデフォルトでは <a href="../method/ThreadGroup/c/Default.html">ThreadGroup::Default</a> に属します。
+</p>
+<span class="caption">例: 生成したすべてのThreadが終了するのを待つ</span>
+<pre class="highlight ruby"><code><span class="mi">5</span><span class="p">.</span><span class="nf">times</span> <span class="p">{</span>
+  <span class="no">Thread</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> <span class="nb">sleep</span> <span class="mi">1</span>; <span class="nb">puts</span> <span class="s2">"</span><span class="si">#{</span><span class="no">Thread</span><span class="p">.</span><span class="nf">current</span><span class="si">}</span><span class="s2"> finished</span><span class="s2">"</span> <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="p">(</span><span class="no">ThreadGroup</span><span class="o">::</span><span class="no">Default</span><span class="p">.</span><span class="nf">list</span> <span class="o">-</span> <span class="p">[</span><span class="no">Thread</span><span class="p">.</span><span class="nf">current</span><span class="p">]</span><span class="p">)</span><span class="p">.</span><span class="nf">each</span> <span class="p">{</span><span class="o">|</span>th<span class="o">|</span> th<span class="p">.</span><span class="nf">join</span><span class="p">}</span>
+
+<span class="nb">puts</span> <span class="s2">"</span><span class="s2">all threads finished</span><span class="s2">"</span>
+</code></pre>
+<p>
+対象の Thread が Thread を起こす可能性がある場合
+(<a href="../class/Thread=3a=3aMutex.html">Thread::Mutex</a> 参照)
+</p>
+<pre class="highlight ruby"><code>mutex <span class="o">=</span> <span class="no">Thread</span><span class="o">::</span><span class="no">Mutex</span><span class="p">.</span><span class="nf">new</span>
+mutex<span class="p">.</span><span class="nf">synchronize</span> <span class="k">do</span>
+  <span class="p">(</span><span class="no">ThreadGroup</span><span class="o">::</span><span class="no">Default</span><span class="p">.</span><span class="nf">list</span> <span class="o">-</span> <span class="p">[</span><span class="no">Thread</span><span class="p">.</span><span class="nf">current</span><span class="p">]</span><span class="p">)</span><span class="p">.</span><span class="nf">each</span> <span class="p">{</span><span class="o">|</span>th<span class="o">|</span> th<span class="p">.</span><span class="nf">join</span><span class="p">}</span>
+<span class="k">end</span>
+</code></pre>
+<h2 >ThreadGroup#freeze と ThreadGroup#enclose の違い</h2>
+<p>
+どちらのメソッドでも <a href="../method/ThreadGroup/i/add.html">ThreadGroup#add</a> によるスレッドの追加ができなくなる点は同じですが、
+<a href="../method/Thread/s/new.html">Thread.new</a> に関して違いがあります。現在のスレッドが属する ThreadGroup が freeze
+されている場合、Thread.new{ ... } はエラーになります。ThreadGroup が enclose されているだけでは、
+Thread.new{ ... } はエラーになりません。生成されたスレッドは従来通り 親スレッドの ThreadGroup に属します。
+</p>
+
+
+
+<h2>目次</h2>
+<dl>
+
+<dt>特異メソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#S_NEW">new</a></li>
+
+</ul>
+</dd>
+
+<dt>インスタンスメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#I_ADD">add</a></li>
+
+<li><a href="#I_ENCLOSE">enclose</a></li>
+
+<li><a href="#I_ENCLOSED--3F">enclosed?</a></li>
+
+<li><a href="#I_LIST">list</a></li>
+
+</ul>
+</dd>
+
+<dt>定数</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#C_-DEFAULT">Default</a></li>
+
+</ul>
+</dd>
+
+</dl>
+
+
+
+
+  <h2>継承しているメソッド</h2>
+
+
+
+<p class="ancestor-hint">このほか <a href="../class/Object.html">Object</a> / <a href="../class/Kernel.html">Kernel</a> / <a href="../class/BasicObject.html">BasicObject</a> で定義されたメソッドも使えます。</p>
+
+
+
+
+
+
+<h2>特異メソッド</h2>
+<dl>
+
+<dt class="method-heading" id="S_NEW"><code>new -&gt; ThreadGroup</code><span class="permalink">[<a href="../method/ThreadGroup/s/new.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/ThreadGroup.html#method-c-new">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ThreadGroup.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+新たな ThreadGroup を生成して返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>thread_group <span class="o">=</span> <span class="no">ThreadGroup</span><span class="p">.</span><span class="nf">new</span>
+thread_group<span class="p">.</span><span class="nf">add</span> <span class="no">Thread</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> <span class="nb">sleep</span> <span class="mf">0.1</span>; <span class="no">Thread</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> <span class="nb">sleep</span> <span class="mi">1</span> <span class="p">}</span>; <span class="nb">sleep</span> <span class="mi">1</span> <span class="p">}</span>
+thread_group<span class="p">.</span><span class="nf">add</span> <span class="no">Thread</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> <span class="nb">sleep</span> <span class="mi">2</span> <span class="p">}</span>
+<span class="nb">sleep</span> <span class="mf">0.5</span>
+<span class="nb">p</span> thread_group<span class="p">.</span><span class="nf">list</span> <span class="c1"># =&gt; [#&lt;Thread:0x007fc6f1842d70 sleep&gt;, #&lt;Thread:0x007fc6f1842c80 sleep&gt;, #&lt;Thread:0x007fc6f080dba8 sleep&gt;]
+</span></code></pre>
+</dd>
+
+
+</dl>
+
+<h2>インスタンスメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="I_ADD"><code>add(thread) -&gt; self</code><span class="permalink">[<a href="../method/ThreadGroup/i/add.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/ThreadGroup.html#method-i-add">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ThreadGroup.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Thread.html">Thread</a> thread) &rarr; self</code></dt>
+<dd class="method-description">
+<p>
+スレッド thread が属するグループを自身に変更します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>thread</code>:</dt>
+<dd>
+自身に加えたいスレッドを指定します。
+</dd>
+<dt>[EXCEPTION] <code>ThreadError</code>:</dt>
+<dd>
+自身が freeze されているか enclose されている場合に、発生します。また引数 thread が属する ThreadGroup が freeze されているか enclose されている場合にも発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">puts</span> <span class="s2">"</span><span class="s2">Initial group is </span><span class="si">#{</span><span class="no">ThreadGroup</span><span class="o">::</span><span class="no">Default</span><span class="p">.</span><span class="nf">list</span><span class="si">}</span><span class="s2">"</span>
+<span class="c1"># =&gt; Initial group is [#&lt;Thread:0x4a49168 run&gt;]
+</span>
+tg <span class="o">=</span> <span class="no">ThreadGroup</span><span class="p">.</span><span class="nf">new</span>
+t1 <span class="o">=</span> <span class="no">Thread</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> <span class="nb">sleep</span> <span class="p">}</span>
+t2 <span class="o">=</span> <span class="no">Thread</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> <span class="nb">sleep</span> <span class="p">}</span>
+<span class="nb">puts</span> <span class="s2">"</span><span class="s2">t1 is </span><span class="si">#{</span><span class="n">t1</span><span class="si">}</span><span class="s2">"</span> <span class="c1"># =&gt; t1 is #&lt;Thread:0x50bef60&gt;
+</span><span class="nb">puts</span> <span class="s2">"</span><span class="s2">t2 is </span><span class="si">#{</span><span class="n">t2</span><span class="si">}</span><span class="s2">"</span> <span class="c1"># =&gt; t2 is #&lt;Thread:0x50beed0&gt;
+</span>tg<span class="p">.</span><span class="nf">add</span><span class="p">(</span>t1<span class="p">)</span>
+<span class="nb">puts</span> <span class="s2">"</span><span class="s2">Initial group now </span><span class="si">#{</span><span class="no">ThreadGroup</span><span class="o">::</span><span class="no">Default</span><span class="p">.</span><span class="nf">list</span><span class="si">}</span><span class="s2">"</span>
+<span class="c1"># =&gt; Initial group now [#&lt;Thread:0x3039168 run&gt;, #&lt;Thread:0x50beed0 run&gt;]
+</span><span class="nb">puts</span> <span class="s2">"</span><span class="s2">tg group now </span><span class="si">#{</span><span class="n">tg</span><span class="p">.</span><span class="nf">list</span><span class="si">}</span><span class="s2">"</span>
+<span class="c1"># =&gt; tg group now [#&lt;Thread:0x50bef60 run&gt;]
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_ENCLOSE"><code>enclose -&gt; self</code><span class="permalink">[<a href="../method/ThreadGroup/i/enclose.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/ThreadGroup.html#method-i-enclose">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ThreadGroup.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; self</code></dt>
+<dd class="method-description">
+<p>
+自身への <a href="../method/ThreadGroup/i/add.html">ThreadGroup#add</a> によるスレッドの追加・削除を禁止します。
+enclose された ThreadGroup に追加や削除を行うと例外 <a href="../class/ThreadError.html">ThreadError</a> が発生します。
+</p>
+<p>
+ただし、<a href="../method/Thread/s/new.html">Thread.new</a> によるスレッドの追加は禁止されません。enclose されたスレッドグループ A に属するスレッドが新たにスレッドを生成した場合、生成されたスレッドはスレッドグループ A に属します。
+</p>
+<span class="caption">追加の例</span>
+<pre class="highlight ruby"><code>thg <span class="o">=</span> <span class="no">ThreadGroup</span><span class="p">.</span><span class="nf">new</span><span class="p">.</span><span class="nf">enclose</span>
+thg<span class="p">.</span><span class="nf">add</span> <span class="no">Thread</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span><span class="p">}</span>
+
+<span class="c1"># =&gt; -:2:in 'ThreadGroup#add': can't move to the enclosed thread group (ThreadError)
+</span></code></pre>
+<span class="caption">削除の例</span>
+<pre class="highlight ruby"><code>thg1 <span class="o">=</span> <span class="no">ThreadGroup</span><span class="p">.</span><span class="nf">new</span>
+thg2 <span class="o">=</span> <span class="no">ThreadGroup</span><span class="p">.</span><span class="nf">new</span>
+
+th <span class="o">=</span> <span class="no">Thread</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span><span class="nb">sleep</span> <span class="mi">1</span><span class="p">}</span>
+
+thg1<span class="p">.</span><span class="nf">add</span> th
+thg1<span class="p">.</span><span class="nf">enclose</span>
+thg2<span class="p">.</span><span class="nf">add</span> th
+
+<span class="c1"># =&gt; -:8:in 'ThreadGroup#add': can't move from the enclosed thread group (ThreadError)
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_ENCLOSED--3F"><code>enclosed? -&gt; bool</code><span class="permalink">[<a href="../method/ThreadGroup/i/enclosed=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/ThreadGroup.html#method-i-enclosed-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ThreadGroup.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+自身が enclose されているなら true を返します。そうでないなら false を返します。デフォルトは false です。
+</p>
+<p>
+freeze された ThreadGroup には Thread の追加/削除ができませんが、enclosed? は false を返します。
+</p>
+<pre class="highlight ruby"><code>thg <span class="o">=</span> <span class="no">ThreadGroup</span><span class="p">.</span><span class="nf">new</span>
+<span class="nb">p</span> thg<span class="p">.</span><span class="nf">enclosed?</span>         <span class="c1"># =&gt; false
+</span>thg<span class="p">.</span><span class="nf">enclose</span>
+<span class="nb">p</span> thg<span class="p">.</span><span class="nf">enclosed?</span>         <span class="c1"># =&gt; true
+</span>
+thg <span class="o">=</span> <span class="no">ThreadGroup</span><span class="p">.</span><span class="nf">new</span>
+<span class="nb">p</span> thg<span class="p">.</span><span class="nf">enclosed?</span>         <span class="c1"># =&gt; false
+</span>thg<span class="p">.</span><span class="nf">freeze</span>
+<span class="nb">p</span> thg<span class="p">.</span><span class="nf">enclosed?</span>         <span class="c1"># =&gt; false
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/ThreadGroup/i/enclose.html">ThreadGroup#enclose</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_LIST"><code>list -&gt; [Thread]</code><span class="permalink">[<a href="../method/ThreadGroup/i/list.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/ThreadGroup.html#method-i-list">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ThreadGroup.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Array.html">Array</a>[<a href="../class/Thread.html">Thread</a>]</code></dt>
+<dd class="method-description">
+<p>
+self に属するスレッドの配列を返します。
+Ruby 1.8 では、aborting 状態であるスレッドも要素に含まれます。つまり「生きている」スレッドの配列を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">ThreadGroup</span><span class="o">::</span><span class="no">Default</span><span class="p">.</span><span class="nf">list</span> <span class="c1"># =&gt; [#&lt;Thread:0x00007f8f13867078 run&gt;]
+</span></code></pre>
+</dd>
+
+
+</dl>
+
+<h2>定数</h2>
+<dl>
+
+<dt class="method-heading" id="C_-DEFAULT"><code>Default -&gt; ThreadGroup</code><span class="permalink">[<a href="../method/ThreadGroup/c/Default.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/ThreadGroup.html#method-c-Default">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ThreadGroup.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+デフォルトで定義されている <a href="../class/ThreadGroup.html">ThreadGroup</a> です。メインスレッドは最初このグループに属します。
+</p>
+</dd>
+
+
+</dl>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ThreadGroup.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

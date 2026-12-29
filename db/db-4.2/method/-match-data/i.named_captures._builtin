@@ -1,0 +1,35 @@
+names=named_captures
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/MatchData.md
+since_by_name=named_captures=2.4.0
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","() -> "],["c","Hash"],["t","["],["c","String"],["t",", "],["c","String"],["t","?]"]],"params":[],"arity":[0,0]},{"segments":[["t","(symbolize_names: true) -> "],["c","Hash"],["t","["],["c","Symbol"],["t",", "],["c","String"],["t","?]"]],"params":["symbolize_names"],"arity":[0,0]},{"segments":[["t","(symbolize_names: boolish) -> "],["c","Hash"],["t","["],["c","String"],["t"," | "],["c","Symbol"],["t",", "],["c","String"],["t","?]"]],"params":["symbolize_names"],"arity":[0,0]}]}
+
+### def named_captures(symbolize_names: false) -> Hash
+
+名前付きキャプチャをHashで返します。
+
+Hashのキーは名前付きキャプチャの名前です。Hashの値はキーの名前に対応した名前付きグループのうち最後にマッチした文字列です。
+
+- **param** `symbolize_names` -- 真を指定するとハッシュのキーを文字列ではなくシンボルにします。デフォルトは偽です。
+
+```ruby title="例"
+m = /(?<a>.)(?<b>.)/.match("01")
+p m.named_captures # => {"a" => "0", "b" => "1"}
+
+m = /(?<a>.)(?<b>.)?/.match("0")
+p m.named_captures # => {"a" => "0", "b" => nil}
+
+m = /(?<a>.)(?<a>.)/.match("01")
+p m.named_captures # => {"a" => "1"}
+
+m = /(?<a>x)|(?<a>y)/.match("x")
+p m.named_captures # => {"a" => "x"}
+
+m = /(?<a>.)(?<a>.)/.match("01")
+p m.named_captures(symbolize_names: true) #=> {a: "1"}
+```
+
+- **SEE** [m:MatchData#captures], [m:MatchData#deconstruct_keys]
+

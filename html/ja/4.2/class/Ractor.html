@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/class/Ractor.html">
+
+<title>class Ractor (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="並列プログラミングの仕組みを提供するクラスです。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/_builtin.html","name":"組み込みライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/Ractor.html","name":"Ractorクラス","position":4}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../library/_builtin.html">組み込みライブラリ</a>
+      </li>
+      <li>
+        Ractorクラス
+      </li>
+    </ol>
+  </nav>
+
+<h1>class Ractor</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+  <nav>
+    クラス・モジュールの継承リスト:
+    <ol class="inline-ancestors-list">
+      
+        <li>
+          <a href="../class/BasicObject.html">BasicObject</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Kernel.html">Kernel</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Object.html">Object</a>
+        </li>
+        
+      
+      <li>
+        Ractor
+      </li>
+    </ol>
+  </nav>
+
+
+
+
+
+
+
+
+
+
+
+<h2>要約</h2>
+<p>
+並列プログラミングの仕組みを提供するクラスです。
+</p>
+<p>
+Ruby 4.1 から、クラスやモジュールを変更できるのは、それを作成した Ractor（owner）だけになりました。メソッドの定義・削除、<code>alias</code>、可視性の変更、<code>include</code> / <code>prepend</code>、定数の定義・削除、クラス自身のインスタンス変数・クラス変数への書き込みなどを他の Ractor から行うと、<a href="../class/Ractor=3a=3aIsolationError.html">Ractor::IsolationError</a> が発生します。読み取りは従来どおりできます。また、他の Ractor が作成したクラスやモジュールを <a href="../method/Object/i/dup.html">Object#dup</a> や <a href="../method/Object/i/clone.html">Object#clone</a> で複製しようとしても <a href="../class/Ractor=3a=3aIsolationError.html">Ractor::IsolationError</a> が発生します。起動時や main Ractor で定義されたクラス（require したライブラリのものを含む）の owner は main Ractor なので、main 以外の Ractor からは変更できません。一方、Ractor が自分で作成したクラスは、shareable でない定数・インスタンス変数・クラス変数も含めて自由に使えます。<a class="external" href="https://bugs.ruby-lang.org/issues/22226">[feature#22226]</a>
+</p>
+<p>
+クラス変数は、Ruby 4.1 から、値が shareable であれば main 以外の Ractor からも読めます。他の Ractor が作成したクラスの、shareable でないクラス変数を読むと <a href="../class/Ractor=3a=3aIsolationError.html">Ractor::IsolationError</a> が発生します。<a class="external" href="https://bugs.ruby-lang.org/issues/21942">[feature#21942]</a>
+</p>
+<span class="caption">例: クラス変数の読み取り</span>
+<pre class="highlight ruby"><code><span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">Config</span>
+  <span class="vc">@@port</span> <span class="o">=</span> <span class="mi">80</span>
+  <span class="vc">@@host</span> <span class="o">=</span> <span class="o">+</span><span class="s2">"</span><span class="s2">localhost</span><span class="s2">"</span>
+  <span class="k">def</span> <span class="nc">self</span><span class="p">.</span><span class="nf">port</span> <span class="o">=</span> <span class="vc">@@port</span>
+  <span class="k">def</span> <span class="nc">self</span><span class="p">.</span><span class="nf">host</span> <span class="o">=</span> <span class="vc">@@host</span>
+<span class="k">end</span>
+
+<span class="nf">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> <span class="no">Config</span><span class="p">.</span><span class="nf">port</span> <span class="p">}</span><span class="p">.</span><span class="nf">value</span> <span class="c1"># =&gt; 80
+</span><span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> <span class="no">Config</span><span class="p">.</span><span class="nf">host</span> <span class="p">}</span><span class="p">.</span><span class="nf">value</span>   <span class="c1"># ~&gt; Ractor::RemoteError
+</span></code></pre>
+<p>
+<code>Config.host</code> を呼んだ Ractor では <code>can not read non-shareable class variable @@host of Config, which was created by another Ractor</code> というメッセージの <a href="../class/Ractor=3a=3aIsolationError.html">Ractor::IsolationError</a> が発生し、<a href="../method/Ractor/i/value.html">Ractor#value</a> はそれを原因とする <a href="../class/Ractor=3a=3aRemoteError.html">Ractor::RemoteError</a> を発生させます。
+</p>
+<p>
+また、Ruby 4.1 から、デフォルトの GC は Ractor ごとに動作します。各 Ractor は自分のヒープを自分のスレッドで、他の Ractor を止めずに回収します。全 Ractor を止めるグローバル GC は、明示的な <a href="../method/GC/s/start.html">GC.start</a>、共有可能オブジェクトの増加、終了した Ractor のヒープの回収のときだけ行われます。詳しくは <a href="../class/GC.html">GC</a> を参照してください。
+</p>
+<p>
+また、Ruby 4.1 から、<a href="../method/Ractor/s/new.html">Ractor.new</a> のブロックは <a href="../method/Ractor/s/shareable_proc.html">Ractor.shareable_proc</a> と同じ規則で隔離されます。再代入されない外側のローカル変数を通して shareable なオブジェクトを参照できます。<a class="external" href="https://bugs.ruby-lang.org/issues/22444">[feature#22444]</a>
+</p>
+
+
+
+<h2>目次</h2>
+<dl>
+
+<dt>特異メソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#S_--5B--5D">[]</a></li>
+
+<li><a href="#S_--5B--5D--3D">[]=</a></li>
+
+<li><a href="#S_COUNT">count</a></li>
+
+<li><a href="#S_CURRENT">current</a></li>
+
+<li><a href="#S_MAIN">main</a></li>
+
+<li><a href="#S_MAIN--3F">main?</a></li>
+
+<li><a href="#S_MAKE_SHAREABLE">make_shareable</a></li>
+
+<li><a href="#S_NEW">new</a></li>
+
+<li><a href="#S_RECEIVE">receive</a></li>
+
+<li><a href="#S_RECEIVE">recv</a></li>
+
+<li><a href="#S_SELECT">select</a></li>
+
+<li><a href="#S_SHAREABLE--3F">shareable?</a></li>
+
+<li><a href="#S_SHAREABLE_LAMBDA">shareable_lambda</a></li>
+
+<li><a href="#S_SHAREABLE_PROC">shareable_proc</a></li>
+
+<li><a href="#S_STORE_IF_ABSENT">store_if_absent</a></li>
+
+</ul>
+</dd>
+
+<dt>インスタンスメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#I_--3C--3C">&lt;&lt;</a></li>
+
+<li><a href="#I_--5B--5D">[]</a></li>
+
+<li><a href="#I_--5B--5D--3D">[]=</a></li>
+
+<li><a href="#I_ALIVE--3F">alive?</a></li>
+
+<li><a href="#I_CLOSE">close</a></li>
+
+<li><a href="#I_DEFAULT_PORT">default_port</a></li>
+
+<li><a href="#I_JOIN">join</a></li>
+
+<li><a href="#I_MONITOR">monitor</a></li>
+
+<li><a href="#I_NAME">name</a></li>
+
+<li><a href="#I_--3C--3C">send</a></li>
+
+<li><a href="#I_UNMONITOR">unmonitor</a></li>
+
+<li><a href="#I_VALUE">value</a></li>
+
+</ul>
+</dd>
+
+</dl>
+
+
+
+
+  <h2>継承しているメソッド</h2>
+
+
+
+<p class="ancestor-hint">このほか <a href="../class/Object.html">Object</a> / <a href="../class/Kernel.html">Kernel</a> / <a href="../class/BasicObject.html">BasicObject</a> で定義されたメソッドも使えます。</p>
+
+
+
+
+
+
+<h2>特異メソッド</h2>
+<dl>
+
+<dt class="method-heading" id="S_--5B--5D"><code>self[sym] -&gt; object | nil</code><span class="method-since-badge">Ruby 3.4 から</span><span class="permalink">[<a href="../method/Ractor/s/=5b=5d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-c-5B-5D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Symbol.html">Symbol</a>) &rarr; untyped</code></dt>
+<dd class="method-description">
+<p>
+このメソッドを呼び出した Ractor の Ractor-local storage の sym に対応するデータを取り出します。
+sym に対応するデータがなければ nil を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>sym</code>:</dt>
+<dd>
+Ractor-local storage のキーを指定します。
+</dd>
+<dt>[RETURN]</dt>
+<dd>
+Ractor-local storage に格納されている値を返します。
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="S_--5B--5D--3D"><code>self[sym] = val</code><span class="method-since-badge">Ruby 3.4 から</span><span class="permalink">[<a href="../method/Ractor/s/=5b=5d=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-c-5B-5D-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Symbol.html">Symbol</a>, untyped) &rarr; untyped</code></dt>
+<dd class="method-description">
+<dl>
+<dt class='method-param'>[PARAM] <code>sym</code>:</dt>
+<dd>
+Ractor-local storage のキーを指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>val</code>:</dt>
+<dd>
+格納するデータを指定します。
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="S_COUNT"><code>count -&gt; Integer</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Ractor/s/count.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-c-count">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+実行中の Ractor の数を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_CURRENT"><code>current -&gt; Ractor</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Ractor/s/current.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-c-current">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; untyped</code></dt>
+<dd class="method-description">
+<p>
+このメソッドを呼び出された Ractor を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_MAIN"><code>main -&gt; Ractor</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Ractor/s/main.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-c-main">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Ractor.html">Ractor</a></code></dt>
+<dd class="method-description">
+<p>
+main Ractor（プログラムの実行が開始された Ractor）を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_MAIN--3F"><code>main? -&gt; bool</code><span class="method-since-badge">Ruby 3.4 から</span><span class="permalink">[<a href="../method/Ractor/s/main=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-c-main-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; boolish</code></dt>
+<dd class="method-description">
+<p>
+このメソッドを呼び出した Ractor が main Ractor であるとき、true を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_MAKE_SHAREABLE"><code>make_shareable(obj, copy: false) -&gt; object</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Ractor/s/make_shareable.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-c-make_shareable">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>[T] (T obj, ?copy: boolish) &rarr; T</code></dt>
+<dd class="method-description">
+<p>
+obj が shareable になるよう変換します。
+</p>
+<p>
+obj が shareable でない場合、obj と obj が参照する shareable でないオブジェクトをすべて freeze します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>obj</code>:</dt>
+<dd>
+Shareable にしたいオブジェクトを指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>copy</code>:</dt>
+<dd>
+true の場合、obj を変更する代わりに obj のコピーを作成し shareable にします。
+</dd>
+<dt>[EXCEPTION] <code>Ractor::Error</code>:</dt>
+<dd>
+obj が <a href="../class/IO.html">IO</a> のインスタンスである場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>Ractor::IsolationError</code>:</dt>
+<dd>
+obj が <a href="../method/Method/i/to_proc.html">Method#to_proc</a> の作った <a href="../class/Proc.html">Proc</a> で、そのメソッドのレシーバが shareable でない場合に発生します。
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="S_NEW"><code>new(*args, name: nil) {|*args| ... } -&gt; Ractor</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Ractor/s/new.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-c-new">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(*untyped args, ?name: string) { (?) &rarr; untyped } &rarr; <a href="../class/Ractor.html">Ractor</a></code></dt>
+<dd class="method-description">
+<p>
+Ractor を生成して、ブロックの評価を開始します。生成した Ractor を返します。
+</p>
+<p>
+ブロックは外側のスコープから隔離されます。ブロックの中の <code>self</code> は生成した Ractor です。隔離の規則は <a href="../method/Ractor/s/shareable_proc.html">Ractor.shareable_proc</a> と同じです。ブロックは、外側のローカル変数のうち、再代入されず、かつ shareable なオブジェクトを参照しているものだけを読めます。再代入されるローカル変数は、再代入がブロックより後にあっても参照できません。外側のローカル変数への代入、shareable でないオブジェクトを参照している外側のローカル変数の参照、<code>yield</code> があると <a href="../class/Ractor=3a=3aIsolationError.html">Ractor::IsolationError</a> が発生します。隔離はブロックの複製に対して行われるので、<code>&amp;</code> で渡した <a href="../class/Proc.html">Proc</a> 自体は変更されません。
+</p>
+<p>
+<code>&amp;</code> で <a href="../method/Method/i/to_proc.html">Method#to_proc</a> が作った <a href="../class/Proc.html">Proc</a> を渡した場合（<code>&amp;1.method(:to_s)</code> など）は、そのメソッドのレシーバが shareable でなければなりません。レシーバが shareable でないと <a href="../class/Ractor=3a=3aIsolationError.html">Ractor::IsolationError</a> が発生します。トップレベルで定義したメソッドを <code>&amp;method(:foo)</code> のように渡すと、レシーバの <code>main</code> オブジェクトは shareable でないためこの例外になります。<a class="external" href="https://bugs.ruby-lang.org/issues/22507">[bug#22507]</a>
+</p>
+<p>
+また、Ruby 4.1 から、生成した Ractor は、生成元のスレッドの fiber storage（<a href="../method/Fiber/s/=5b=5d.html">Fiber.[]</a>）と <a href="../method/Thread/s/handle_interrupt.html">Thread.handle_interrupt</a> の設定を引き継ぎません。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>args</code>:</dt>
+<dd>
+ブロックの引数として渡されます。値が shareable である場合はそのインスタンスが、そうでない場合はコピーが試みられた値が渡されます。コピーできない値であった場合は例外が発生します。
+</dd>
+<dt class='method-param'>[PARAM] <code>name</code>:</dt>
+<dd>
+Ractor の名前を指定します。
+</dd>
+<dt>[EXCEPTION] <code>Ractor::IsolationError</code>:</dt>
+<dd>
+ブロックが外側のローカル変数に代入している場合、再代入される外側のローカル変数や shareable でないオブジェクトを参照している外側のローカル変数を参照している場合、<code>yield</code> を使っている場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>Ractor::IsolationError</code>:</dt>
+<dd>
+<code>&amp;</code> で <a href="../method/Method/i/to_proc.html">Method#to_proc</a> が作った <a href="../class/Proc.html">Proc</a> を渡し、そのメソッドのレシーバが shareable でない場合に発生します。
+</dd>
+</dl>
+<span class="caption">例: 外側のローカル変数の参照</span>
+<pre class="highlight ruby"><code>a <span class="o">=</span> <span class="mi">1</span>
+<span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> a <span class="p">}</span><span class="p">.</span><span class="nf">value</span> <span class="c1"># =&gt; 1
+</span>
+b <span class="o">=</span> <span class="p">[</span><span class="p">]</span>
+<span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> b <span class="p">}</span> <span class="c1"># ~&gt; Ractor::IsolationError
+</span>
+c <span class="o">=</span> <span class="mi">1</span>
+<span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> c <span class="p">}</span> <span class="c1"># ~&gt; Ractor::IsolationError
+</span>c <span class="o">=</span> <span class="mi">2</span>
+</code></pre>
+<span class="caption">例: 外側のオブジェクトを引数で渡す</span>
+<pre class="highlight ruby"><code>a <span class="o">=</span> <span class="p">[</span><span class="mi">1</span>, <span class="mi">2</span><span class="p">]</span>
+r <span class="o">=</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>a<span class="p">)</span> <span class="p">{</span><span class="o">|</span>x<span class="o">|</span> x<span class="p">.</span><span class="nf">sum</span> <span class="p">}</span>
+<span class="nb">p</span> r<span class="p">.</span><span class="nf">value</span> <span class="c1"># =&gt; 3
+</span></code></pre>
+<span class="caption">例: Method#to_proc が作った Proc を渡す</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="o">&amp;</span><span class="mi">1</span><span class="p">.</span><span class="nf">method</span><span class="p">(</span><span class="ss">:to_s</span><span class="p">)</span><span class="p">)</span><span class="p">.</span><span class="nf">value</span> <span class="c1"># =&gt; &quot;1&quot;
+</span>
+<span class="k">def</span> <span class="nf">foo</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="o">&amp;</span><span class="nb">method</span><span class="p">(</span><span class="ss">:foo</span><span class="p">)</span><span class="p">)</span> <span class="c1"># ~&gt; Ractor::IsolationError
+</span></code></pre>
+<span class="caption">例: fiber storage は引き継がない</span>
+<pre class="highlight ruby"><code><span class="no">Fiber</span><span class="p">[</span><span class="ss">:key</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> <span class="no">Fiber</span><span class="p">[</span><span class="ss">:key</span><span class="p">]</span> <span class="p">}</span><span class="p">.</span><span class="nf">value</span> <span class="c1"># =&gt; nil
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="S_RECEIVE"><code>receive(timeout: nil) -&gt; object | nil</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Ractor/s/receive.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-c-receive">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>recv(timeout: nil) -&gt; object | nil</code></dt>
+<dt class="rbs-signature"><code>(?timeout: Time::_Timeout?) &rarr; untyped</code></dt>
+<dd class="method-description">
+<p>
+このメソッドを呼び出した Ractor の default port からメッセージを受信します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>timeout</code>:</dt>
+<dd>
+メッセージを待つ秒数を数値で指定します。nil の場合は、メッセージが届くまで待ち続けます。指定した秒数が経過しても届かなかった場合は nil を返します。0 を指定した場合はブロックしません。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>timeout</code> が負の場合に発生します。
+</dd>
+</dl>
+<span class="caption">例: timeout を指定</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">receive</span><span class="p">(</span><span class="ss">timeout:</span> <span class="mf">0.2</span><span class="p">)</span> <span class="c1"># =&gt; nil
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Ractor=3a=3aPort/i/receive.html">Ractor::Port#receive</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_SELECT"><code>select(*ports, timeout: nil) -&gt; [object, object] | nil</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Ractor/s/select.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-c-select">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(*<a href="../class/Ractor.html">Ractor</a> | Port[untyped] ports) &rarr; [ <a href="../class/Ractor.html">Ractor</a> | Port[untyped], untyped ]</code></dt>
+<dt class="rbs-signature"><code>(*<a href="../class/Ractor.html">Ractor</a> | Port[untyped] ports, timeout: Time::_Timeout?) &rarr; [ <a href="../class/Ractor.html">Ractor</a> | Port[untyped], untyped ]?</code></dt>
+<dd class="method-description">
+<p>
+引数で指定した Ractor または <a href="../class/Ractor=3a=3aPort.html">Ractor::Port</a> のいずれかが受信可能になるまで待ち、受信可能になったものと受信した値の配列を返します。
+</p>
+<p>
+<code>timeout</code> を指定した場合、その秒数が経過しても受信可能になったものが無ければ nil を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>ports</code>:</dt>
+<dd>
+待つ対象の <a href="../class/Ractor.html">Ractor</a> または <a href="../class/Ractor=3a=3aPort.html">Ractor::Port</a> を指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>timeout</code>:</dt>
+<dd>
+待つ秒数を数値で指定します。nil の場合は、受信可能になるまで待ち続けます。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>timeout</code> が負の場合や、待つ対象を 1 つも指定しなかった場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>Ractor::ClosedError</code>:</dt>
+<dd>
+指定したポートのどれかが閉じられていて、受信できるメッセージが残っていない場合に発生します。他のポートにメッセージが届いていても発生します。待っている間に閉じられた場合も同様です。届いているメッセージは失われず、後で受信できます。
+</dd>
+</dl>
+<span class="caption">例: timeout を指定</span>
+<pre class="highlight ruby"><code>port <span class="o">=</span> <span class="no">Ractor</span><span class="o">::</span><span class="no">Port</span><span class="p">.</span><span class="nf">new</span>
+<span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">select</span><span class="p">(</span>port, <span class="ss">timeout:</span> <span class="mf">0.1</span><span class="p">)</span> <span class="c1"># =&gt; nil
+</span></code></pre>
+<span class="caption">例: 閉じたポートを含む</span>
+<pre class="highlight ruby"><code>a <span class="o">=</span> <span class="no">Ractor</span><span class="o">::</span><span class="no">Port</span><span class="p">.</span><span class="nf">new</span>
+b <span class="o">=</span> <span class="no">Ractor</span><span class="o">::</span><span class="no">Port</span><span class="p">.</span><span class="nf">new</span>
+a <span class="o">&lt;&lt;</span> <span class="mi">1</span>
+b<span class="p">.</span><span class="nf">close</span>
+<span class="no">Ractor</span><span class="p">.</span><span class="nf">select</span><span class="p">(</span>a, b<span class="p">)</span> <span class="c1"># ~&gt; Ractor::ClosedError
+</span><span class="nb">p</span> a<span class="p">.</span><span class="nf">receive</span>         <span class="c1"># =&gt; 1
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="S_SHAREABLE--3F"><code>shareable?(obj) -&gt; bool</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Ractor/s/shareable=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-c-shareable-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(untyped obj) &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+obj が shareable である場合、true を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>obj</code>:</dt>
+<dd>
+Shareable であるか判定したいオブジェクトを指定します。
+</dd>
+</dl>
+<p>
+Ruby 4.1 から、<a href="../class/IO.html">IO</a> のインスタンスは freeze されていても shareable ではなく、false を返します。Ruby 4.0 までは、freeze された <a href="../class/IO.html">IO</a> は shareable でした。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_SHAREABLE_LAMBDA"><code>shareable_lambda(self: nil) { ... } -&gt; Proc</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/Ractor/s/shareable_lambda.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-c-shareable_lambda">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>[T] () { (?) [self: nil] &rarr; T } &rarr; ^(?) [self: nil] &rarr; T</code></dt>
+<dt class="rbs-signature"><code>[T, S] (self: S) { (?) [self: S] &rarr; T } &rarr; ^(?) [self: S] &rarr; T</code></dt>
+<dd class="method-description">
+<p>
+<a href="../method/Ractor/s/shareable_proc.html">Ractor.shareable_proc</a> と同じですが、lambda である <a href="../class/Proc.html">Proc</a> を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>self</code>:</dt>
+<dd>
+作成する <a href="../class/Proc.html">Proc</a> の <code>self</code> にするオブジェクトを指定します。shareable でなければなりません。デフォルトは nil です。
+</dd>
+<dt>[EXCEPTION] <code>Ractor::IsolationError</code>:</dt>
+<dd>
+<code>self</code> が shareable でない場合や、ブロックが shareable でないオブジェクトを参照している場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>Ractor::IsolationError</code>:</dt>
+<dd>
+<a href="../method/Method/i/to_proc.html">Method#to_proc</a> が作った <a href="../class/Proc.html">Proc</a> を渡し、そのメソッドのレシーバが shareable でない場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<a href="../method/Method/i/to_proc.html">Method#to_proc</a> が作った <a href="../class/Proc.html">Proc</a> を渡して <code>self</code> を指定した場合（nil を指定した場合も含みます）に発生します。
+</dd>
+</dl>
+<pre class="highlight ruby"><code>l <span class="o">=</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_lambda</span> <span class="p">{</span> <span class="mi">42</span> <span class="p">}</span>
+<span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable?</span><span class="p">(</span>l<span class="p">)</span> <span class="c1"># =&gt; true
+</span><span class="nb">p</span> l<span class="p">.</span><span class="nf">lambda?</span>            <span class="c1"># =&gt; true
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Ractor/s/shareable_proc.html">Ractor.shareable_proc</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_SHAREABLE_PROC"><code>shareable_proc(self: nil) { ... } -&gt; Proc</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/Ractor/s/shareable_proc.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-c-shareable_proc">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>[T] () { (?) [self: nil] &rarr; T } &rarr; ^(?) [self: nil] &rarr; T</code></dt>
+<dt class="rbs-signature"><code>[T, S] (self: S) { (?) [self: S] &rarr; T } &rarr; ^(?) [self: S] &rarr; T</code></dt>
+<dd class="method-description">
+<p>
+与えられたブロックから shareable な <a href="../class/Proc.html">Proc</a> を作成して返します。
+</p>
+<p>
+通常の <a href="../class/Proc.html">Proc</a> は shareable ではないため、他の Ractor に渡せません。このメソッドで作成した <a href="../class/Proc.html">Proc</a> は shareable になるため、複数の Ractor から利用できます。
+</p>
+<p>
+作成される <a href="../class/Proc.html">Proc</a> の <code>self</code> は、キーワード引数 <code>self</code> で指定したオブジェクトになります。ブロックが外側のローカル変数を参照している場合、その値も shareable でなければなりません。
+</p>
+<p>
+<code>&amp;</code> で <a href="../method/Method/i/to_proc.html">Method#to_proc</a> が作った <a href="../class/Proc.html">Proc</a>（<code>&amp;2.method(:to_s)</code> など）を渡すこともできます。この場合は、そのメソッドのレシーバが shareable でなければなりません。レシーバは変えられないため、<code>self</code> は指定できません。<a class="external" href="https://bugs.ruby-lang.org/issues/22507">[bug#22507]</a>
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>self</code>:</dt>
+<dd>
+作成する <a href="../class/Proc.html">Proc</a> の <code>self</code> にするオブジェクトを指定します。shareable でなければなりません。デフォルトは nil です。
+</dd>
+<dt>[EXCEPTION] <code>Ractor::IsolationError</code>:</dt>
+<dd>
+<code>self</code> が shareable でない場合や、ブロックが shareable でないオブジェクトを参照している場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>Ractor::IsolationError</code>:</dt>
+<dd>
+<a href="../method/Method/i/to_proc.html">Method#to_proc</a> が作った <a href="../class/Proc.html">Proc</a> を渡し、そのメソッドのレシーバが shareable でない場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<a href="../method/Method/i/to_proc.html">Method#to_proc</a> が作った <a href="../class/Proc.html">Proc</a> を渡して <code>self</code> を指定した場合（nil を指定した場合も含みます）に発生します。
+</dd>
+</dl>
+<pre class="highlight ruby"><code>pr <span class="o">=</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span> <span class="p">{</span> <span class="mi">42</span> <span class="p">}</span>
+<span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable?</span><span class="p">(</span>pr<span class="p">)</span> <span class="c1"># =&gt; true
+</span><span class="nb">p</span> pr<span class="p">.</span><span class="nf">lambda?</span>            <span class="c1"># =&gt; false
+</span>
+<span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable?</span><span class="p">(</span><span class="nb">proc</span> <span class="p">{</span> <span class="mi">42</span> <span class="p">}</span><span class="p">)</span> <span class="c1"># =&gt; false （通常の Proc は shareable ではない）
+</span>
+<span class="c1"># 他の Ractor に渡して呼び出せる
+</span><span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>pr<span class="p">)</span> <span class="p">{</span><span class="o">|</span><span class="nb">p</span><span class="o">|</span> <span class="nb">p</span><span class="p">.</span><span class="nf">call</span> <span class="p">}</span><span class="p">.</span><span class="nf">value</span> <span class="c1"># =&gt; 42
+</span></code></pre>
+<span class="caption">例: self を指定</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span> <span class="p">{</span> <span class="nc">self</span> <span class="p">}</span><span class="p">.</span><span class="nf">call</span>               <span class="c1"># =&gt; nil
+</span><span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span><span class="p">(</span><span class="ss">self:</span> <span class="mi">42</span><span class="p">)</span> <span class="p">{</span> <span class="nc">self</span> <span class="o">+</span> <span class="mi">1</span> <span class="p">}</span><span class="p">.</span><span class="nf">call</span> <span class="c1"># =&gt; 43
+</span>
+x <span class="o">=</span> <span class="mi">1</span>
+<span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span> <span class="p">{</span> x <span class="p">}</span><span class="p">.</span><span class="nf">call</span> <span class="c1"># =&gt; 1
+</span>
+<span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span><span class="p">(</span><span class="ss">self:</span> <span class="no">Object</span><span class="p">.</span><span class="nf">new</span><span class="p">)</span> <span class="p">{</span> <span class="nc">self</span> <span class="p">}</span> <span class="c1"># ~&gt; Ractor::IsolationError
+</span></code></pre>
+<span class="caption">例: Method#to_proc が作った Proc を渡す</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span><span class="p">(</span><span class="o">&amp;</span><span class="mi">2</span><span class="p">.</span><span class="nf">method</span><span class="p">(</span><span class="ss">:to_s</span><span class="p">)</span><span class="p">)</span><span class="p">.</span><span class="nf">call</span>      <span class="c1"># =&gt; &quot;2&quot;
+</span><span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span><span class="p">(</span><span class="ss">self:</span> <span class="mi">1</span>, <span class="o">&amp;</span><span class="mi">2</span><span class="p">.</span><span class="nf">method</span><span class="p">(</span><span class="ss">:to_s</span><span class="p">)</span><span class="p">)</span>    <span class="c1"># ~&gt; ArgumentError
+</span><span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span><span class="p">(</span><span class="o">&amp;</span><span class="no">Object</span><span class="p">.</span><span class="nf">new</span><span class="p">.</span><span class="nf">method</span><span class="p">(</span><span class="ss">:to_s</span><span class="p">)</span><span class="p">)</span>    <span class="c1"># ~&gt; Ractor::IsolationError
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Ractor/s/shareable_lambda.html">Ractor.shareable_lambda</a>, <a href="../method/Ractor/s/make_shareable.html">Ractor.make_shareable</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_STORE_IF_ABSENT"><code>store_if_absent(key) { ... } -&gt; object</code><span class="method-since-badge">Ruby 3.4 から</span><span class="permalink">[<a href="../method/Ractor/s/store_if_absent.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-c-store_if_absent">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>[A] (<a href="../class/Symbol.html">Symbol</a>) { (nil) &rarr; A } &rarr; A</code></dt>
+<dd class="method-description">
+<p>
+このメソッドを呼び出した Ractor の Ractor-local storage の key データがない場合、ブロックを評価した結果を格納します。格納した値を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>key</code>:</dt>
+<dd>
+Ractor-local storage のキーを指定します。
+</dd>
+</dl>
+</dd>
+
+
+</dl>
+
+<h2>インスタンスメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="I_--3C--3C"><code>self &lt;&lt; msg, move: false -&gt; self</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Ractor/i/=3c=3c.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-i-3C-3C">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>send(msg, move: false) -&gt; self</code></dt>
+<dt class="rbs-signature"><code>(untyped obj, ?move: boolish) &rarr; <a href="../class/Ractor.html">Ractor</a></code></dt>
+<dd class="method-description">
+<p>
+Ractor の default port に対してメッセージを送信します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>msg</code>:</dt>
+<dd>
+送信するメッセージを指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>move</code>:</dt>
+<dd>
+msg を「移動」する場合は true を指定します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Ractor=3a=3aPort/i/send.html">Ractor::Port#send</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_--5B--5D"><code>self[sym] -&gt; object | nil</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Ractor/i/=5b=5d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-i-5B-5D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(interned sym) &rarr; untyped</code></dt>
+<dd class="method-description">
+<p>
+カレント Ractor(このメソッドを呼び出した Ractor)の Ractor-local storage の sym に対応するデータを取り出します。
+sym に対応するデータがなければ nil を返します。
+</p>
+<p>
+self がカレント Ractor でない場合は例外が発生します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>sym</code>:</dt>
+<dd>
+Ractor-local storage のキーを指定します。
+</dd>
+<dt>[EXCEPTION] <code>RuntimeError</code>:</dt>
+<dd>
+self がカレント Ractor でない場合に発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="no">Ractor</span><span class="p">.</span><span class="nf">current</span><span class="p">[</span><span class="ss">:user</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">me</span><span class="s2">"</span>
+<span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">current</span><span class="p">[</span><span class="ss">:user</span><span class="p">]</span> <span class="c1"># =&gt; &quot;me&quot;
+</span><span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">current</span><span class="p">[</span><span class="ss">:none</span><span class="p">]</span> <span class="c1"># =&gt; nil
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Ractor/s/=5b=5d.html">Ractor.[]</a>, <a href="../method/Ractor/s/store_if_absent.html">Ractor.store_if_absent</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_--5B--5D--3D"><code>self[sym] = val</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Ractor/i/=5b=5d=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-i-5B-5D-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>[T] (interned sym, T val) &rarr; T</code></dt>
+<dd class="method-description">
+<p>
+カレント Ractor(このメソッドを呼び出した Ractor)の Ractor-local storage の sym に val を格納します。
+</p>
+<p>
+self がカレント Ractor でない場合は例外が発生します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>sym</code>:</dt>
+<dd>
+Ractor-local storage のキーを指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>val</code>:</dt>
+<dd>
+格納するデータを指定します。
+</dd>
+<dt>[EXCEPTION] <code>RuntimeError</code>:</dt>
+<dd>
+self がカレント Ractor でない場合に発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Ractor/s/=5b=5d=3d.html">Ractor.[]=</a>, <a href="../method/Ractor/s/store_if_absent.html">Ractor.store_if_absent</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_ALIVE--3F"><code>alive? -&gt; bool</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Ractor/i/alive=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-i-alive-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+self がまだ終了していなければ true を返します。
+</p>
+<p>
+正常に終了した場合も、捕捉されなかった例外で終了した場合も、実行を終えた後は false を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>r <span class="o">=</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">receive</span> <span class="p">}</span>
+<span class="nb">p</span> r<span class="p">.</span><span class="nf">alive?</span> <span class="c1"># =&gt; true
+</span>r <span class="o">&lt;&lt;</span> <span class="ss">:done</span>
+r<span class="p">.</span><span class="nf">join</span>
+<span class="nb">p</span> r<span class="p">.</span><span class="nf">alive?</span> <span class="c1"># =&gt; false
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Ractor/i/join.html">Ractor#join</a>, <a href="../method/Ractor/i/value.html">Ractor#value</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_CLOSE"><code>close -&gt; bool</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/Ractor/i/close.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-i-close">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+Default port を閉じます。
+</p>
+<p>
+self がこのメソッドを呼び出した Ractor ではない場合、Ractor::Error が発生します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_DEFAULT_PORT"><code>default_port -&gt; Ractor::Port</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/Ractor/i/default_port.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-i-default_port">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; Port[untyped]</code></dt>
+<dd class="method-description">
+<p>
+self の default port を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_JOIN"><code>join -&gt; Ractor</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/Ractor/i/join.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-i-join">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; self</code></dt>
+<dd class="method-description">
+<p>
+self が終了するまで待ちます。
+Ractor の実行が例外で終了した場合には、 <a href="../method/Ractor/i/value.html">Ractor#value</a>を呼び出し、その例外を再発生させます。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_MONITOR"><code>monitor(port) -&gt; bool</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/Ractor/i/monitor.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-i-monitor">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>[T &lt; Symbol] (Port[T]) &rarr; untyped</code></dt>
+<dd class="method-description">
+<p>
+port を self の監視ポートとして登録します。
+self が終了すると、port は <code>[self, :exited]</code>（例外なく終了した場合）または
+<code>[self, :aborted]</code>（未処理の例外で終了した場合）という配列を受信します。複数の Ractor を 1 つの port で監視しても、どの Ractor が終了したかを判別できます。
+</p>
+<p>
+監視を登録できた（self がまだ終了していない）場合は true を返します。
+self が既に終了していた場合は false を返し、port は直ちに終了を表す配列を受信します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_NAME"><code>name -&gt; String</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Ractor/i/name.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-i-name">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/String.html">String</a>?</code></dt>
+<dd class="method-description">
+<p>
+self の名前を返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Ractor/s/new.html">Ractor.new</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_UNMONITOR"><code>unmonitor(port) -&gt; self</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/Ractor/i/unmonitor.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-i-unmonitor">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(Port[untyped]) &rarr; self</code></dt>
+<dd class="method-description">
+<p>
+<a href="../method/Ractor/i/monitor.html">Ractor#monitor</a> で登録した port の監視を解除します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_VALUE"><code>value -&gt; object</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/Ractor/i/value.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ractor.html#method-i-value">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; untyped</code></dt>
+<dd class="method-description">
+<p>
+self が終了するまで待ち、その Ractor のブロックが返した値を返します。
+Ractor の実行が例外で終了した場合には、その例外を再発生させます。
+</p>
+<p>
+値を取り出せるのは 1 回だけです。2 回目以降の呼び出しでは <a href="../class/Ractor=3a=3aError.html">Ractor::Error</a> が発生します。
+</p>
+<dl>
+<dt>[EXCEPTION] <code>Ractor::Error</code>:</dt>
+<dd>
+既に値を取り出している場合に発生します。
+</dd>
+</dl>
+</dd>
+
+
+</dl>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

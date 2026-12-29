@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="../../../syntax-highlight.css">
+<link rel="stylesheet" href="../../../search.css">
+<link rel="icon" type="image/png" href="../../../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/method/Timeout/m/timeout.html">
+
+<title>Timeout?.timeout (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="ブロックを sec 秒の期限付きで実行します。ブロックの実行時間が制限を過ぎたときは例外 Timeout::Error が発生します。">
+<script src="../../../script.js"></script>
+<script>var index_rel_prefix = "../../../";</script>
+<script src="../../../js/search_data.js"></script>
+<script src="../../../js/search_navigation.js"></script>
+<script src="../../../js/search_ranker.js"></script>
+<script src="../../../js/search_controller.js"></script>
+<script src="../../../js/search_init.js"></script>
+<script defer src="../../../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../../../doc/help.html#run">
+<script type="module" src="../../../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../../../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/timeout.html","name":"timeoutライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/Timeout.html","name":"Timeoutモジュール","position":4},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/method/Timeout/m/timeout.html","name":"timeout","position":5}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../../../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../../../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../../../library/timeout.html">timeoutライブラリ</a>
+      </li>
+      <li>
+        <a href="../../../class/Timeout.html">Timeoutモジュール</a>
+      </li>
+      <li>
+        timeout 
+      </li>
+    </ol>
+  </nav>
+
+<h1>module function Timeout?.timeout</h1>
+</header>
+
+<main>
+<dl class="methodlist">
+
+<dt class="method-heading" id="M_TIMEOUT"><code>timeout(sec, exception_class = nil) {|i| ... } -&gt; object</code><span class="permalink">[<a href="../../../method/Timeout/m/timeout.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Timeout.html#method-c-timeout">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/timeout/Timeout.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>timeout(sec, exception_class, message) {|i| ... } -&gt; object</code></dt>
+<dd class="method-description">
+<p>
+ブロックを sec 秒の期限付きで実行します。ブロックの実行時間が制限を過ぎたときは例外
+<a href="../../../class/Timeout=3a=3aError.html">Timeout::Error</a> が発生します。
+</p>
+<p>
+exception_class を指定した場合には <a href="../../../class/Timeout=3a=3aError.html">Timeout::Error</a> の代わりにその例外が発生します。ブロックパラメータ i は sec がはいります。
+</p>
+<p>
+また sec が 0 もしくは nil のときは制限時間なしでブロックを実行します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>sec</code>:</dt>
+<dd>
+タイムアウトする時間を秒数で指定します.
+</dd>
+<dt class='method-param'>[PARAM] <code>exception_class</code>:</dt>
+<dd>
+タイムアウトした時、発生させる例外を指定します.
+</dd>
+<dt class='method-param'>[PARAM] <code>message</code>:</dt>
+<dd>
+エラーメッセージを指定します.省略した場合は
+&quot;execution expired&quot; になります.
+</dd>
+</dl>
+<span class="caption">例 長い計算のタイムアウト</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'timeout'</span>
+
+<span class="k">def</span> <span class="nf">calc_pi</span><span class="p">(</span>min<span class="p">)</span>
+  <span class="nb">loop</span> <span class="k">do</span>
+    x <span class="o">=</span> <span class="nb">rand</span>
+    y <span class="o">=</span> <span class="nb">rand</span>
+    x<span class="o">**</span><span class="mi">2</span> <span class="o">+</span> y<span class="o">**</span><span class="mi">2</span> <span class="o">&lt;</span> <span class="mf">1.0</span> <span class="o">?</span>  min<span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span> <span class="o">:</span> min<span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+ 
+t <span class="o">=</span> <span class="mi">5</span>
+min <span class="o">=</span> <span class="p">[</span> <span class="mi">0</span>, <span class="mi">0</span><span class="p">]</span>
+<span class="k">begin</span>
+  <span class="no">Timeout</span><span class="p">.</span><span class="nf">timeout</span><span class="p">(</span>t<span class="p">)</span><span class="p">{</span>
+    calc_pi<span class="p">(</span>min<span class="p">)</span>
+  <span class="p">}</span>
+<span class="k">rescue</span> <span class="no">Timeout</span><span class="o">::</span><span class="no">Error</span>
+  <span class="nb">puts</span> <span class="s2">"</span><span class="s2">timeout</span><span class="s2">"</span>
+<span class="k">end</span>
+
+<span class="nb">printf</span> <span class="s2">"</span><span class="s2">%d: pi = %f\n</span><span class="s2">"</span>, min<span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> min<span class="p">[</span><span class="mi">1</span><span class="p">]</span>, min<span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">*</span><span class="mf">4.0</span><span class="o">/</span><span class="p">(</span>min<span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">+</span>min<span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="p">)</span>
+<span class="c1">#例
+</span><span class="c1"># =&gt; 417519: pi = 3.141443
+</span></code></pre>
+<span class="caption">例 独自の例外を発生させるタイムアウト</span>
+<pre class="highlight ruby"><code><span class="c1">#!/usr/bin/env ruby
+</span>
+<span class="nb">require</span> <span class="s1">'timeout'</span>
+
+<span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">MYError</span> <span class="o">&lt;</span> <span class="no">Exception</span>;<span class="k">end</span>
+<span class="k">begin</span>
+  <span class="no">Timeout</span><span class="p">.</span><span class="nf">timeout</span><span class="p">(</span><span class="mi">5</span>, <span class="no">MYError</span><span class="p">)</span> <span class="p">{</span>
+    <span class="nb">sleep</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span>
+  <span class="p">}</span>
+<span class="k">rescue</span> <span class="no">MYError</span> <span class="o">=&gt;</span> err
+  <span class="nb">puts</span> <span class="s2">"</span><span class="s2">MYError</span><span class="s2">"</span>
+  <span class="nb">puts</span> err
+<span class="k">end</span>
+</code></pre>
+<h2 >注意</h2>
+<p>
+timeout による割り込みは Thread によって実現されています。
+C 言語レベルで実装され、
+Ruby のスレッドが割り込めない処理に対して timeout は無力です。そのようなものは実用レベルでは少ないのですが、
+Socket などは DNSの名前解決に時間がかかった場合割り込めません
+(<a href="../../../library/resolv=2dreplace.html">resolv-replace</a> を使用する必要があります)。その処理を Ruby で実装しなおすか C 側で Ruby
+のスレッドを意識してあげる必要があります。
+</p>
+<p>
+以下の例では、Fiddle 経由で libc の sleep(3) を直接呼び出しています。
+Ruby の sleep と異なり GVL を解放しないため Timeout からの割り込みを受け付けず、この呼び出し(1秒かかっている)が終了した直後((A)の箇所)で Timeout::Error 例外があがっています。
+</p>
+<span class="caption">例 timeout が割り込めない</span>
+<pre class="highlight text"><code>require 'timeout'
+require 'fiddle'
+
+libc = Fiddle.dlopen(nil)
+c_sleep = Fiddle::Function.new(libc['sleep'], [Fiddle::TYPE_INT], Fiddle::TYPE_INT)
+
+t = 0.1
+start = Time.now
+begin
+  Timeout.timeout(t) {
+    p c_sleep.call(1)
+    # (A)
+  }
+ensure
+  p Time.now - start
+end
+# 実行例
+=&gt; 1.000757509
+   /path/to/gems/timeout-0.6.0/lib/timeout.rb:40:in 'Timeout::Error.handle_timeout': execution expired (Timeout::Error)
+        from /path/to/gems/timeout-0.6.0/lib/timeout.rb:304:in 'Timeout.timeout'
+        from -:10:in '&lt;main&gt;'
+   -:11:in 'Fiddle::Function#call': execution expired (Timeout::ExitException)
+        from -:11:in 'block in &lt;main&gt;'
+        from /path/to/gems/timeout-0.6.0/lib/timeout.rb:295:in 'block in Timeout.timeout'
+        from /path/to/gems/timeout-0.6.0/lib/timeout.rb:38:in 'Timeout::Error.handle_timeout'
+        from /path/to/gems/timeout-0.6.0/lib/timeout.rb:304:in 'Timeout.timeout'
+        from -:10:in '&lt;main&gt;'
+# c_sleep.call の秒数が t より短い場合は例外が発生しないので
+# その場合は、t に小さい数値(0.000001のような)に変える。
+</code></pre>
+<p>
+timeout による割り込みは <a href="../../../method/Kernel/m/system.html">Kernel?.system</a> によって呼び出された外部プログラムをタイムアウトさせる事はできないので、<a href="../../../method/IO/s/popen.html">IO.popen</a>、<a href="../../../method/Kernel/m/open.html">Kernel?.open</a>を使用するなどの工夫が必要です。
+</p>
+<span class="caption">例 外部コマンドのタイムアウト</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'timeout'</span>
+
+<span class="c1"># テスト用のシェルをつくる。
+</span><span class="no">File</span><span class="p">.</span><span class="nf">open</span><span class="p">(</span><span class="s2">"</span><span class="s2">loop.sh</span><span class="s2">"</span>, <span class="s2">"</span><span class="s2">w</span><span class="s2">"</span><span class="p">)</span><span class="p">{</span><span class="o">|</span>fp<span class="o">|</span>
+  fp<span class="p">.</span><span class="nf">print</span> <span class="no">&lt;&lt;SHELL_EOT</span>
+<span class="sh">#!/bin/bash
+
+S=&quot;scale=10&quot;
+M=32767
+
+trap 'echo &quot;$S; $m1/($m1+$m2)*4&quot; | bc ; echo &quot;count = $((m1+m2))&quot; ; exit 0' INT
+m1=0
+m2=0
+
+while true
+do
+  x=&quot;($RANDOM/$M)&quot;
+  y=&quot;($RANDOM/$M)&quot;
+  c=$(echo &quot;$S;$x^2+$y^2 &lt; 1.0&quot; | bc)
+  echo $x $y $c
+  if [ $c -eq 1 ]
+  then
+    let m1++
+  else
+    let m2++
+  fi
+done
+</span><span class="no">SHELL_EOT
+</span><span class="p">}</span>
+
+<span class="no">File</span><span class="p">.</span><span class="nf">chmod</span><span class="p">(</span><span class="mi">0755</span>, <span class="s2">"</span><span class="s2">loop.sh</span><span class="s2">"</span><span class="p">)</span>
+t <span class="o">=</span> <span class="mi">10</span> <span class="c1"># 10 秒でタイムアウト
+</span><span class="k">begin</span>
+  pid <span class="o">=</span> <span class="k">nil</span>
+  com <span class="o">=</span> <span class="k">nil</span>
+  <span class="no">Timeout</span><span class="p">.</span><span class="nf">timeout</span><span class="p">(</span>t<span class="p">)</span> <span class="p">{</span>
+    <span class="c1"># system だととまらない
+</span>    <span class="c1"># system(&quot;./loop.sh&quot;)
+</span>    com <span class="o">=</span> <span class="no">IO</span><span class="p">.</span><span class="nf">popen</span><span class="p">(</span><span class="s2">"</span><span class="s2">./loop.sh</span><span class="s2">"</span><span class="p">)</span>
+    pid <span class="o">=</span> com<span class="p">.</span><span class="nf">pid</span>
+    <span class="k">while</span> line <span class="o">=</span> com<span class="p">.</span><span class="nf">gets</span>
+      <span class="nb">print</span> line
+    <span class="k">end</span>
+  <span class="p">}</span>
+<span class="k">rescue</span> <span class="no">Timeout</span><span class="o">::</span><span class="no">Error</span> <span class="o">=&gt;</span> err
+  <span class="nb">puts</span> <span class="s2">"</span><span class="s2">timeout: shell execution.</span><span class="s2">"</span>
+  <span class="no">Process</span><span class="p">.</span><span class="nf">kill</span><span class="p">(</span><span class="s1">'SIGINT'</span>, pid<span class="p">)</span>
+  <span class="nb">printf</span> <span class="s2">"</span><span class="s2">[result]\t%s</span><span class="s2">"</span>, com<span class="p">.</span><span class="nf">read</span>
+  com<span class="p">.</span><span class="nf">close</span> <span class="k">unless</span> com<span class="p">.</span><span class="nf">nil?</span>
+<span class="k">end</span>
+
+<span class="c1">#止まっているか確認する。
+</span><span class="c1">#system(&quot;ps au&quot;)
+</span></code></pre>
+</dd>
+
+
+</dl>
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/timeout/Timeout.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

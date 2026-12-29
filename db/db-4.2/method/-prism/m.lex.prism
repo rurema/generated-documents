@@ -1,0 +1,31 @@
+names=lex
+visibility=public
+kind=defined
+source_location=manual/api/prism.md
+since_by_name=lex=3.3
+until_by_name=
+rbs_sig=(uninitialized)
+
+### module_function def lex(source, **options) -> Prism::LexResult
+
+`source` を字句解析し、[c:Prism::LexResult] のインスタンスを返します。
+`value` は [c:Prism::Token] の配列です。以前の `[トークン, 状態]` という形式との互換性のため、[`Token#[]`](m:Prism::Token#[]) と [m:Prism::Token#first] が用意されています。オプションは [m:Prism?.parse] と同じです。
+
+- **param** `source` -- 解析する Ruby プログラムの文字列を指定します。
+
+- **param** `options` -- [m:Prism?.parse] を参照してください。
+
+```ruby title="例"
+require "prism"
+
+result = Prism.lex("1 + 2")
+p result.class   # => Prism::LexResult
+result.value.each { |token| p [token.type, token.value] }
+# => [:INTEGER, "1"]
+# => [:PLUS, "+"]
+# => [:INTEGER, "2"]
+# => [:EOF, ""]
+```
+
+- **SEE** [m:Prism?.parse], [c:Ripper]
+

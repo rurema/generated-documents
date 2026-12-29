@@ -1,0 +1,34 @@
+names=thread_variable_get
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/Thread.md
+since_by_name=thread_variable_get=2.0.0
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","(untyped key) -> untyped"]],"params":["key"],"arity":[1,1]}]}
+
+### def thread_variable_get(key) -> object | nil
+
+引数 key で指定した名前のスレッドローカル変数を返します。
+
+[注意]: [m:Thread#\[\]] でセットしたローカル変数(Fiber ローカル変数)と異なり、Fiber を切り替えても同じ変数を返す事に注意してください。
+
+```ruby title="例"
+Thread.new {
+  Thread.current.thread_variable_set("foo", "bar") # スレッドローカル
+  Thread.current["foo"] = "bar"                    # Fiber ローカル
+
+  Fiber.new {
+    Fiber.yield [
+      Thread.current.thread_variable_get("foo"), # スレッドローカル
+      Thread.current["foo"],                     # Fiber ローカル
+    ]
+  }.resume
+}.join.value # => ['bar', nil]
+```
+
+この例の "bar" は [m:Thread#thread_variable_get] により得られた値で、nil は[m:Thread#\[\]] により得られた値です。
+
+- **SEE** [m:Thread#thread_variable_set], [m:Thread#\[\]]
+
+- **SEE** <https://magazine.rubyist.net/articles/0041/0041-200Special-note.html>
+

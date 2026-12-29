@@ -31,6 +31,10 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
+<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.11.1-1/ruby-4.1.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
 </head>
 <body>
 
@@ -141,6 +145,8 @@ write_nonblock が読み込み不可能で例外を発生させたりします�
 
 <li><a href="#I_EACH_BYTE">each_byte</a></li>
 
+<li><a href="#I_EACH_CHAR">each_char</a></li>
+
 <li><a href="#I_EACH">each_line</a></li>
 
 <li><a href="#I_EOF">eof</a></li>
@@ -158,6 +164,8 @@ write_nonblock が読み込み不可能で例外を発生させたりします�
 <li><a href="#I_PRINT">print</a></li>
 
 <li><a href="#I_PRINTF">printf</a></li>
+
+<li><a href="#I_PUTC">putc</a></li>
 
 <li><a href="#I_PUTS">puts</a></li>
 
@@ -178,6 +186,8 @@ write_nonblock が読み込み不可能で例外を発生させたりします�
 <li><a href="#I_SYNC">sync</a></li>
 
 <li><a href="#I_SYNC--3D">sync=</a></li>
+
+<li><a href="#I_UNGETBYTE">ungetbyte</a></li>
 
 <li><a href="#I_UNGETC">ungetc</a></li>
 
@@ -270,12 +280,31 @@ write_nonblock が読み込み不可能で例外を発生させたりします�
 
 
 <dt class="method-heading" id="I_EACH_BYTE"><code>each_byte {|ch| ... } -&gt; ()</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aBuffering/i/each_byte.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/OpenSSL/Buffering.html#method-i-each_byte">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__Buffering.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>each_byte -&gt; Enumerator</code></dt>
 <dd class="method-description">
 <p>
 現在の読み込み位置から 1 バイトずつ読み込み、それを文字列としてブロックの引数として呼び出します。
 </p>
 <p>
+ブロックを省略した場合は <a href="../class/Enumerator.html">Enumerator</a> を返します。
+</p>
+<p>
 <a href="../method/IO/i/each_byte.html">IO#each_byte</a> と同様です。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_EACH_CHAR"><code>each_char {|c| ... } -&gt; self</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aBuffering/i/each_char.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/OpenSSL/Buffering.html#method-i-each_char">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__Buffering.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>each_char -&gt; Enumerator</code></dt>
+<dd class="method-description">
+<p>
+現在の読み込み位置から <a href="../method/OpenSSL=3a=3aBuffering/i/getc.html">OpenSSL::Buffering#getc</a> で 1 文字ずつ読み込み、それを引数としてブロックを呼び出します。
+</p>
+<p>
+ブロックを省略した場合は <a href="../class/Enumerator.html">Enumerator</a> を返します。
+</p>
+<p>
+<a href="../method/IO/i/each_char.html">IO#each_char</a> と同様です。
 </p>
 </dd>
 
@@ -413,6 +442,26 @@ format に従い引数 args を文字列に変換して出力します。
 <p>
 [SEE_ALSO] <a href="../method/Kernel/m/printf.html">Kernel?.printf</a>
 </p>
+</dd>
+
+
+<dt class="method-heading" id="I_PUTC"><code>putc(ch) -&gt; object</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aBuffering/i/putc.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/OpenSSL/Buffering.html#method-i-putc">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__Buffering.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+文字 <code>ch</code> を出力し、<code>ch</code> を返します。
+</p>
+<p>
+<code>ch</code> が文字列の場合はその先頭の 1 文字を、整数の場合はその下位 8 ビットに対応する 1 バイトを出力します。
+</p>
+<p>
+<a href="../method/IO/i/putc.html">IO#putc</a> と同様です。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>ch</code>:</dt>
+<dd>
+出力する文字(文字列か整数)
+</dd>
+</dl>
 </dd>
 
 
@@ -669,6 +718,23 @@ false に設定すると書き込みはバッファリングされます。
 <p>
 [SEE_ALSO] <a href="../method/OpenSSL=3a=3aBuffering/i/sync.html">OpenSSL::Buffering#sync</a>
 </p>
+</dd>
+
+
+<dt class="method-heading" id="I_UNGETBYTE"><code>ungetbyte(c) -&gt; nil</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aBuffering/i/ungetbyte.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/OpenSSL/Buffering.html#method-i-ungetbyte">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__Buffering.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+指定したバイト列 <code>c</code> をバッファに読み戻します。
+</p>
+<p>
+<a href="../method/IO/i/ungetbyte.html">IO#ungetbyte</a> と同様です。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>c</code>:</dt>
+<dd>
+読み戻すバイト列(文字列)か整数。整数の場合は下位 8 ビットを 1 バイトとして読み戻します
+</dd>
+</dl>
 </dd>
 
 

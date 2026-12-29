@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/class/GC.html">
+
+<title>module GC (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="GC は Ruby インタプリタの「ゴミ集め(Garbage Collection)」を制御するモジュールです。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/_builtin.html","name":"組み込みライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/GC.html","name":"GCモジュール","position":4}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../library/_builtin.html">組み込みライブラリ</a>
+      </li>
+      <li>
+        GCモジュール
+      </li>
+    </ol>
+  </nav>
+
+<h1>module GC</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+  <nav>
+    クラス・モジュールの継承リスト:
+    <ol class="inline-ancestors-list">
+      
+      <li>
+        GC
+      </li>
+    </ol>
+  </nav>
+
+
+
+
+
+
+
+
+
+
+
+<h2>要約</h2>
+<p>
+GC は Ruby インタプリタの「ゴミ集め(Garbage Collection)」を制御するモジュールです。
+</p>
+<p>
+Ruby 4.1 から、デフォルトの GC は <a href="../class/Ractor.html">Ractor</a> ごとに動作します。各 Ractor は自分のヒープを自分のスレッドで、他の Ractor を止めずに回収します。全 Ractor を止める(stop-the-world の)グローバル GC は、明示的な <a href="../method/GC/s/start.html">GC.start</a>、共有可能オブジェクトの増加、終了した Ractor のヒープの回収といった、本当に必要なときだけ行われます。
+<a href="../method/GC/s/start.html">GC.start</a> の <code>global</code> キーワード引数、<a href="../method/GC/s/stat.html">GC.stat</a> の <code>process</code> キーワード引数と <code>:global_gc_count</code>・<code>:global_gc_invocation_count</code>、<a href="../method/GC/s/disable.html">GC.disable</a> と <a href="../method/GC/s/enable.html">GC.enable</a> の Ractor ごとの扱いも参照してください。
+</p>
+<h2 >GCのチューニングについて</h2>
+<p>
+Ruby 2.1ではRGenGCと呼ばれる新たなGCメカニズムが導入されました。それにともない、以下の環境変数が導入され、これらを設定することでGCの動作をチューニングできます。これらの環境変数の効果はRubyの起動時のみ有効です(つまりrubyを動かしている途中で変更することはできません)。
+</p>
+<h3 id='tuning_gc'>チューニングのための環境変数</h3>
+<ul>
+<li>RUBY_GC_HEAP_INIT_BYTES (default: 2621440 = 2560KB) - main <a href="../class/Ractor.html">Ractor</a> の各サイズプールに最初に確保する大きさ(バイト数)。
+末尾に <code>k</code>、<code>m</code>、<code>g</code>(大文字の <code>K</code>、<code>M</code>、<code>G</code> でもよい)を付けると、それぞれ 1024 倍、1024 * 1024 倍、1024 * 1024 * 1024 倍の値になる。たとえば <code>4M</code> や <code>4m</code> は <code>4194304</code> と同じ。
+Ruby 4.1 で <code>RUBY_GC_HEAP_INIT_SLOTS</code> と <code>RUBY_GC_HEAP_n_INIT_SLOTS</code>(<code>RUBY_GC_HEAP_0_INIT_SLOTS</code> から <code>RUBY_GC_HEAP_4_INIT_SLOTS</code> まで)はこの変数に置き換えられ、指定しても無視される。</li>
+<li>RUBY_GC_RACTOR_HEAP_INIT_BYTES (default: 262144 = 256KB) - main 以外の <a href="../class/Ractor.html">Ractor</a> の各サイズプールの初期の大きさ(バイト数)。
+末尾に <code>k</code>、<code>m</code>、<code>g</code>(大文字の <code>K</code>、<code>M</code>、<code>G</code> でもよい)を付けると、それぞれ 1024 倍、1024 * 1024 倍、1024 * 1024 * 1024 倍の値になる。たとえば <code>4M</code> や <code>4m</code> は <code>4194304</code> と同じ。
+この値は Ractor が存続する間の下限でもある。下回っているサイズプールは GC を実行せずに拡張され、GC もこの大きさに相当する空きは解放せずに再利用のために残す。
+少数の長寿命な Ractor を使うプログラムでは、大きくする(たとえば <code>RUBY_GC_RACTOR_HEAP_INIT_BYTES=4M</code> で 4MB にする)とよい。
+ただし main 以外のすべての Ractor のすべてのサイズプールに適用されるため、メモリ使用量は増える。</li>
+<li>RUBY_GC_HEAP_FREE_SLOTS (default: 4096) - GC後、必ずこの数の空きスロット数が確保される。
+つまりGC後に空きスロットが足りなければ新たなページを確保し、空きスロット数を増やす。</li>
+<li>RUBY_GC_HEAP_GROWTH_FACTOR (default: 1.8) - Rubyではスロットを増やすための
+メモリ確保をするたびに確保するサイズをこの係数で大きくする。
+つまり全スロット数は指数的に増大する。これは動かしているRubyプログラムが
+必要とするスロット数に速やかに到達するための仕組みである。</li>
+<li>RUBY_GC_HEAP_GROWTH_MAX_BYTES (default: 0) -
+RUBY_GC_HEAP_GROWTH_FACTORで説明したようにRubyではスロットのためのメモリ確保のサイズを
+指数的に大きくしていくが、サイズプールごとに一度に増やす大きさの上限をバイト数で決める値。0は上限なしを意味する。
+この値を指定すると、増やす大きさが上限に達したあとは指数的ではなく線形的に
+スロット数が増大する。
+Ruby 4.1 で <code>RUBY_GC_HEAP_GROWTH_MAX_SLOTS</code> はこの変数に置き換えられ、指定しても無視される。</li>
+<li>RUBY_GC_HEAP_FREE_SLOTS_MIN_RATIO (Ruby 2.4 以降、default: 0.20) -
+GC後の空きスロット割合の下限。
+つまり空きスロット数の全スロット数に対する割合がこの値より小さいときは新たな
+ページを確保する。</li>
+<li>RUBY_GC_HEAP_FREE_SLOTS_GOAL_RATIO (Ruby 2.4 以降、
+default: 0.40) - GC後の空きスロットの割合の目標。
+RUBY_GC_HEAP_FREE_SLOTS_MIN_RATIOの閾値にひっかかって新たなスロットを確保するときは
+この割合が目標となる。
+この値が 0.0 の場合は、RUBY_GC_HEAP_GROWTH_FACTORを直接使う。</li>
+<li>RUBY_GC_HEAP_FREE_SLOTS_MAX_RATIO (Ruby 2.4 以降、default: 0.65) -
+GC後の空きスロットの割合の上限。
+空きスロット数の全スロット数に対する割合がこの値より大きい場合は
+積極的にページを解放する。</li>
+<li>RUBY_GC_HEAP_OLDOBJECT_LIMIT_FACTOR (2.0) - RubyのフルGCを呼びだすための oldobject
+数の上限を決めるための係数。
+RubyのフルGCは oldobject の個数が閾値 old_objects_limit
+を越えるごとに実行される。old_objects_limit はフルGCの直後に変更される。
+その値はフルGC直後の oldobject の個数 (
+old_objects) の RUBY_GC_HEAP_OLDOBJECT_LIMIT_FACTOR 倍となる。
+つまり、フルGC直後から oldobject の個数が RUBY_GC_HEAP_OLDOBJECT_LIMIT_FACTOR 倍に
+なったタイミングでフルGCが実行される。
+この値を調整することでフルGCの頻度を調整できる。</li>
+<li>RUBY_GC_MALLOC_LIMIT (default: 16*1024*1024 = 16MB) - malloc によるマイナーGC発動の
+閾値の初期値</li>
+<li>RUBY_GC_MALLOC_LIMIT_MAX (default: 32*1024*1024 = 32MB) - malloc によるマイナーGC発動の
+閾値の最大値</li>
+<li>RUBY_GC_MALLOC_LIMIT_GROWTH_FACTOR (default: 1.4) - malloc によるマイナーGC発動の
+閾値の増加率</li>
+<li>RUBY_GC_OLDMALLOC_LIMIT (default: 16*1024*1024 = 16MB) - oldobject による malloc
+によるフルGC発動の閾値の初期値</li>
+<li>RUBY_GC_OLDMALLOC_LIMIT_MAX (default: 128*1024*1024 = 128MB) oldobject による malloc
+によるフルGC発動の閾値の最大値</li>
+<li>RUBY_GC_OLDMALLOC_LIMIT_GROWTH_FACTOR (default: 1.2) - oldobject による malloc
+によるフルGC発動の閾値の増加率</li>
+</ul>
+<p>
+以下の2つの環境変数はobsoleteであり、新しいものを使うことが望ましい
+</p>
+<ul>
+<li>RUBY_FREE_MIN       -&gt; RUBY_GC_HEAP_FREE_SLOTS</li>
+<li>RUBY_HEAP_MIN_SLOTS -&gt; RUBY_GC_HEAP_INIT_BYTES</li>
+</ul>
+<h3 >RUBY_GC_HEAP_GROWTH_FACTOR と RUBY_GC_HEAP_FREE_SLOTS_GOAL_RATIO に関する補足説明</h3>
+<p>
+RUBY_GC_HEAP_GROWTH_FACTOR と RUBY_GC_HEAP_FREE_SLOTS_GOAL_RATIO はともに
+GC後に空きスロットが少ないときにどれだけの量のメモリを新たに確保するかを決めるパラメータである。この2つのパラメータの優先順位は以下の通りである。
+</p>
+<ul>
+<li>RUBY_GC_HEAP_FREE_SLOTS_GOAL_RATIO が 0.0 のときはこの値は無視され、
+RUBY_GC_HEAP_GROWTH_FACTOR のみが利用される。つまり
+スロットが不足状態の場合にはスロット数は単純に指数的に増加する。</li>
+<li>RUBY_GC_HEAP_FREE_SLOTS_GOAL_RATIO が 0.0 でない場合には、
+RUBY_GC_HEAP_GROWTH_FACTOR で決まるスロット数と
+RUBY_GC_HEAP_FREE_SLOTS_GOAL_RATIO で決まるスロット数の大きいほうが採用される。</li>
+</ul>
+<p>
+当然、RUBY_GC_HEAP_GROWTH_MAX_BYTES はこれらより優先度が高いことに注意。
+</p>
+<h3 >malloc閾値についての説明</h3>
+<p>
+Rubyが利用するメモリはスロット以外にもある。例えば長い文字列は malloc によってCのヒープ上に確保される。GCはこのようなヒープ上のメモリを解放するためにも実行される。そこで、rubyでは malloc によるメモリ消費量を保持し、この消費量がある閾値を越えるとGCが起動される。また、GCが起動されるごとにこの消費量カウンタが0にリセットされる。
+</p>
+<p>
+このカウンタは2種類あり、一方は malloc_increase_bytes、もう一方は
+oldmalloc_increase_bytes と呼ばれる。この2つの性質は以下のようになっている。
+</p>
+<ul>
+<li>malloc_increase_bytes について<ul>
+<li>malloc_increase_bytes はRuby内でのmalloc, realloc, freeの呼びだし
+(ruby_xmalloc, ruby_xrealloc, ruby_xfreeなど)によるメモリ利用量の増減を
+計測する</li>
+<li>malloc_increase_bytes はマイナーGCで0にリセットされる</li>
+<li>malloc_increase_bytes が malloc_increase_bytes_limits を越えるとマイナーGCが起動される</li>
+<li>malloc_increase_bytes_limits は処理系の起動時に RUBY_GC_MALLOC_LIMIT で初期化される</li>
+<li>malloc_increase_bytes_limits を越えたことが原因でGCが起動された場合は
+malloc_increase_bytes_limits が RUBY_GC_MALLOC_LIMIT_GROWTH_FACTOR 倍される
+(ただし、 RUBY_GC_MALLOC_LIMIT_MAX を越えることはできない)</li>
+</ul>
+</li>
+<li>oldmalloc_increase_bytes について<ul>
+<li>oldmalloc_increase_bytes はRuby内でのmalloc, realloc, freeの呼びだし
+(ruby_xmalloc, ruby_xrealloc, ruby_xfreeなど)によるメモリ利用量の増減を
+計測する(これは malloc_increase_bytes と同じ)</li>
+<li>oldmalloc_increase_bytes はフルGCで0にリセットされる</li>
+<li>oldmalloc_increase_bytes が
+oldmalloc_increase_bytes_limits を越えるとフルGCが起動される</li>
+<li>oldmalloc_increase_bytes_limits は処理系の起動時に
+RUBY_GC_OLDMALLOC_LIMIT で初期化される</li>
+<li>oldmalloc_increase_bytes_limits を越えたことが原因でGCが起動された場合は
+oldmalloc_increase_bytes_limits が RUBY_GC_OLDMALLOC_LIMIT_GROWTH_FACTOR 倍される
+(ただし、 RUBY_GC_OLDMALLOC_LIMIT_MAX を越えることはできない)</li>
+</ul>
+</li>
+</ul>
+<h3 >実行中のパラメータ</h3>
+<p>
+プログラム実行中には、GCに関する統計情報/閾値情報を <a href="../method/GC/s/stat.html">GC.stat</a> で見ることができるが、この文章で説明した以下の情報はこれで調べることができる。
+</p>
+<ul>
+<li>malloc_increase_bytes</li>
+<li>malloc_increase_bytes_limits</li>
+<li>oldmalloc_increase_bytes</li>
+<li>oldmalloc_increase_bytes_limits</li>
+<li>old_objects_limit</li>
+</ul>
+<h3 >チューニングについて</h3>
+<ul>
+<li>原理的にはメモリ使用量と実行速度のトレードオフがある。
+実行速度を上げるためにはGCの回数を減らせばよいが、そうすると
+メモリ使用量は増える傾向になる。</li>
+<li>チューニングのためにはまず計測することが重要。<a href="../method/GC/s/stat.html">GC.stat</a>、<a href="../class/GC=3a=3aProfiler.html">GC::Profiler</a>などを
+利用してGCを計測する<ul>
+<li>GCが性能上のボトルネックではないことも多い。そういう部分も含め計測する。</li>
+<li>newrelicのような高度なツールを使うことも考慮する</li>
+</ul>
+</li>
+<li><a class="external" href="https://web.archive.org/web/20250908211051/http://tmm1.net/ruby21-rgengc/">https://web.archive.org/web/20250908211051/http://tmm1.net/ruby21-rgengc/</a> には
+RUBY_GC_HEAP_INIT_SLOTS や RUBY_GC_HEAP_FREE_SLOTS
+のチューニングに関する簡単な指針が書いてあって参考になる
+(ただし <code>RUBY_GC_HEAP_INIT_SLOTS</code> は現在の Ruby では使えない)</li>
+<li>結局の所トライ&amp;エラーで調整する必要がある。</li>
+</ul>
+<h3 >この設定を理解するための用語集</h3>
+<ul>
+<li>スロット - Ruby のオブジェクトを1つ保持するためのメモリ領域。
+実際にはこの領域からのポインタがCのヒープ領域に確保したメモリを所持していることが多く、
+メモリ上の実占有領域はスロット外にもあることがしばしばある。
+RubyのGCのチューニングには重要な概念。</li>
+<li>RGenGC - Ruby 2.1 で採用された世代別GC。マイナーGCとフルGCの2段階のGCをすることで
+効率的なGCを実現する。</li>
+<li>マイナーGC - 新しいオブジェクト(前回のGCの後に生成されたオブジェクト)
+のみを対象としたGC。GCすべきオブジェクトの数が少ないので高速。
+また、多くのオブジェクトは経験的に生成されてすぐ不要になるので
+マイナーGCは効率的に動作する可能性が高い。
+マイナーGCでGCされなかったオブジェクトはoldobjectと呼ぶ。</li>
+<li>フルGC (メジャーGC) - すべてのオブジェクトを対象としたGC。マイナーGCより遅いため、
+フルGCの回数を減らすことはGC性能に重要な問題である。</li>
+<li>ページ - スロットのメモリ確保は効率性のため、
+「すべて別々に確保する」「大きなメモリの塊で一気に確保する」
+のどちらでもなく、ページと呼ばれる単位で数百個という単位で確保される。
+x86_64上でのlinuxでは16kバイトがページのサイズと決められている。
+スロット用のメモリの確保および解放はこの単位で行われる。
+この「ページ」はOSのメモリ管理用語であるページとは異なる概念であることに注意。</li>
+</ul>
+<h3 >参考資料</h3>
+<ul>
+<li><a class="external" href="http://www.atdot.net/~ko1/activities/2014_rubyconf_ph_pub.pdf">http://www.atdot.net/~ko1/activities/2014_rubyconf_ph_pub.pdf</a></li>
+<li><a class="external" href="https://web.archive.org/web/20250908211051/http://tmm1.net/ruby21-rgengc/">https://web.archive.org/web/20250908211051/http://tmm1.net/ruby21-rgengc/</a></li>
+</ul>
+<p>
+[SEE_ALSO] <a href="../class/ObjectSpace.html">ObjectSpace</a>
+</p>
+
+
+
+<h2>目次</h2>
+<dl>
+
+<dt>特異メソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#S_AUTO_COMPACT">auto_compact</a></li>
+
+<li><a href="#S_AUTO_COMPACT--3D">auto_compact=</a></li>
+
+<li><a href="#S_COMPACT">compact</a></li>
+
+<li><a href="#S_CONFIG">config</a></li>
+
+<li><a href="#S_COUNT">count</a></li>
+
+<li><a href="#S_DISABLE">disable</a></li>
+
+<li><a href="#S_ENABLE">enable</a></li>
+
+<li><a href="#S_LATEST_COMPACT_INFO">latest_compact_info</a></li>
+
+<li><a href="#S_LATEST_GC_INFO">latest_gc_info</a></li>
+
+<li><a href="#S_MEASURE_TOTAL_TIME">measure_total_time</a></li>
+
+<li><a href="#S_MEASURE_TOTAL_TIME--3D">measure_total_time=</a></li>
+
+<li><a href="#S_START">start</a></li>
+
+<li><a href="#S_STAT">stat</a></li>
+
+<li><a href="#S_STAT_HEAP">stat_heap</a></li>
+
+<li><a href="#S_STRESS">stress</a></li>
+
+<li><a href="#S_STRESS--3D">stress=</a></li>
+
+<li><a href="#S_TOTAL_TIME">total_time</a></li>
+
+<li><a href="#S_VERIFY_COMPACTION_REFERENCES">verify_compaction_references</a></li>
+
+<li><a href="#S_VERIFY_INTERNAL_CONSISTENCY">verify_internal_consistency</a></li>
+
+</ul>
+</dd>
+
+<dt>インスタンスメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#I_GARBAGE_COLLECT">garbage_collect</a></li>
+
+</ul>
+</dd>
+
+<dt>定数</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#C_-I-N-T-E-R-N-A-L_-C-O-N-S-T-A-N-T-S">INTERNAL_CONSTANTS</a></li>
+
+<li><a href="#C_-O-P-T-S">OPTS</a></li>
+
+</ul>
+</dd>
+
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+<h2>特異メソッド</h2>
+<dl>
+
+<dt class="method-heading" id="S_AUTO_COMPACT"><code>auto_compact -&gt; bool</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/GC/s/auto_compact.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-auto_compact">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+auto compaction が有効化どうかを返します。
+</p>
+<dl>
+<dt>[RETURN]</dt>
+<dd>
+auto compaction が有効な場合 true を返します。そうでなければ false を返します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/GC/s/auto_compact=3d.html">GC.auto_compact=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_AUTO_COMPACT--3D"><code>auto_compact=(bool)</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/GC/s/auto_compact=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-auto_compact-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>[T] (T enable) &rarr; T</code></dt>
+<dd class="method-description">
+<p>
+<a href="../method/GC/s/compact.html">GC.compact</a> をフルGCで行うかどうかを制御します。
+</p>
+<p>
+true を設定するとフルGCのタイミングでヒープをコンパクションします。
+</p>
+<p>
+この機能を有効にするとフルGCのパフォーマンスが低下します。
+</p>
+<p>
+デフォルトは false です。
+</p>
+<p>
+詳細は<a class="external" href="https://bugs.ruby-lang.org/issues/17176">[feature#17176]</a>を参照してください。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>bool</code>:</dt>
+<dd>
+フルGCでコンパクションするかどうかを true か false で設定します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/GC/s/compact.html">GC.compact</a> <a href="../method/GC/s/auto_compact.html">GC.auto_compact</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_COMPACT"><code>compact -&gt; Hash</code><span class="method-since-badge">Ruby 2.7.0 から</span><span class="permalink">[<a href="../method/GC/s/compact.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-compact">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; compact_info</code></dt>
+<dd class="method-description">
+<p>
+ヒープをコンパクションします。
+</p>
+<p>
+詳細は<a class="external" href="https://bugs.ruby-lang.org/issues/15626">[feature#15626]</a>を参照してください。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/GC/s/verify_compaction_references.html">GC.verify_compaction_references</a>, <a href="../method/GC/s/latest_compact_info.html">GC.latest_compact_info</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_CONFIG"><code>config -&gt; {Symbol =&gt; object}</code><span class="method-since-badge">Ruby 3.4 から</span><span class="permalink">[<a href="../method/GC/s/config.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-config">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>config(hash) -&gt; {Symbol =&gt; object}</code></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]</code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]?) &rarr; <a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]</code></dt>
+<dd class="method-description">
+<p>
+GC の設定を取得、変更します。
+</p>
+<p>
+引数を省略すると現在の設定を返します。
+hash を指定すると、その内容を現在の設定にマージしてから設定を返します。設定に無いキーは無視されます。
+</p>
+<p>
+hash を指定したときの返り値は、Ruby 3.4 では指定したキーだけを含む <a href="../class/Hash.html">Hash</a> で、
+Ruby 4.0 以降では設定全体を含む <a href="../class/Hash.html">Hash</a> です。
+</p>
+<p>
+このメソッドは処理系依存 (CRuby 特有) です。設定できる項目は GC の実装ごとに異なり、予告なく変更される可能性があります。
+</p>
+<p>
+すべての実装に共通する項目は <code>:implementation</code> だけです。これは実装の名前を表す読み取り専用の項目で、Ruby の既定の実装では <code>&quot;default&quot;</code> です。
+</p>
+<p>
+既定の実装では <code>:rgengc_allow_full_mark</code> を設定できます。
+false を指定すると、フルマークを行う GC (major GC) が実行されなくなります。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>hash</code>:</dt>
+<dd>
+変更する設定を <a href="../class/Hash.html">Hash</a> で指定します。キーは <a href="../class/Symbol.html">Symbol</a> で指定します。
+</dd>
+<dt>[RETURN]</dt>
+<dd>
+設定を <a href="../class/Hash.html">Hash</a> で返します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+hash が <a href="../class/Hash.html">Hash</a> でない場合に発生します。
+</dd>
+</dl>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">config</span> <span class="c1"># =&gt; {rgengc_allow_full_mark: true, implementation: &quot;default&quot;}
+</span>
+<span class="no">GC</span><span class="p">.</span><span class="nf">config</span><span class="p">(</span><span class="ss">rgengc_allow_full_mark:</span> <span class="k">false</span><span class="p">)</span>
+<span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">config</span> <span class="c1"># =&gt; {rgengc_allow_full_mark: false, implementation: &quot;default&quot;}
+</span>
+<span class="c1"># 設定に無いキーは無視される
+</span><span class="no">GC</span><span class="p">.</span><span class="nf">config</span><span class="p">(</span><span class="ss">unknown_key:</span> <span class="mi">1</span><span class="p">)</span>
+<span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">config</span> <span class="c1"># =&gt; {rgengc_allow_full_mark: false, implementation: &quot;default&quot;}
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="S_COUNT"><code>count -&gt; Integer</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/GC/s/count.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-count">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+プロセス開始からガーベージコレクトを実行した回数を <a href="../class/Integer.html">Integer</a> で返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">count</span> <span class="c1"># =&gt; 3
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="S_DISABLE"><code>disable -&gt; bool</code><span class="permalink">[<a href="../method/GC/s/disable.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-disable">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+ガーベージコレクトを禁止します。
+</p>
+<p>
+前回の禁止状態を返します(禁止されていたなら true, GC が有効であったなら、
+false)。
+</p>
+<p>
+Ruby 4.1 から、デフォルトの GC は <a href="../class/Ractor.html">Ractor</a> ごとに動作し、このメソッドによる禁止状態も Ractor ごとに保持されます。返り値も呼び出した Ractor の禁止状態です。どれかの Ractor が禁止している間は、全 Ractor の自動 GC が止まります。禁止したすべての Ractor が <a href="../method/GC/s/enable.html">GC.enable</a> を呼び出すまで、自動 GC は再開しません。ただし、禁止したまま終了した Ractor の分は解除されます。ある Ractor で <a href="../method/GC/s/enable.html">GC.enable</a> を呼び出しても、別の Ractor が行った禁止は上書きされません。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">disable</span> <span class="c1"># =&gt; false
+</span><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">disable</span> <span class="c1"># =&gt; true
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/GC/s/enable.html">GC.enable</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_ENABLE"><code>enable -&gt; bool</code><span class="permalink">[<a href="../method/GC/s/enable.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-enable">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+ガーベージコレクトを許可します。
+</p>
+<p>
+前回の禁止状態を返します(禁止されていたなら true, GC が有効であったなら、
+false)。
+</p>
+<p>
+Ruby 4.1 から、デフォルトの GC は <a href="../class/Ractor.html">Ractor</a> ごとに動作し、禁止状態も Ractor ごとに保持されます。このメソッドは呼び出した Ractor の禁止だけを解除し、別の Ractor が <a href="../method/GC/s/disable.html">GC.disable</a> で行った禁止は上書きしません。そのため、別の Ractor が禁止している間は、このメソッドを呼び出しても自動 GC は再開しません。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/GC/s/disable.html">GC.disable</a>
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">disable</span> <span class="c1"># =&gt; false
+</span><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">enable</span>  <span class="c1"># =&gt; true
+</span><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">enable</span>  <span class="c1"># =&gt; false
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="S_LATEST_COMPACT_INFO"><code>latest_compact_info -&gt; Hash</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/GC/s/latest_compact_info.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-latest_compact_info">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; compact_info</code></dt>
+<dd class="method-description">
+<p>
+最後に実行されたヒープコンパクション(<a href="../method/GC/s/compact.html">GC.compact</a> など)の統計情報を返します。
+</p>
+<p>
+返り値の <a href="../class/Hash.html">Hash</a> のキーは以下のとおりで、値はいずれもオブジェクトの型ごとの件数を表す <a href="../class/Hash.html">Hash</a> です(コンパクションがまだ実行されていない場合は空の <a href="../class/Hash.html">Hash</a>)。
+</p>
+<ul>
+<li><code>:considered</code> -- 移動の対象として検討されたオブジェクト数</li>
+<li><code>:moved</code> -- 実際に移動されたオブジェクト数</li>
+<li><code>:moved_up</code> -- 移動先のアドレスが元より高かったオブジェクト数</li>
+<li><code>:moved_down</code> -- 移動先のアドレスが元より低かったオブジェクト数</li>
+</ul>
+<p>
+[SEE_ALSO] <a href="../method/GC/s/compact.html">GC.compact</a>, <a href="../method/GC/s/auto_compact.html">GC.auto_compact</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_LATEST_GC_INFO"><code>latest_gc_info(result_hash = {}) -&gt; Hash</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/GC/s/latest_gc_info.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-latest_gc_info">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>latest_gc_info(key) -&gt; object</code></dt>
+<dt class="rbs-signature"><code>(?<a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]? hash) &rarr; <a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]</code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Symbol.html">Symbol</a> key) &rarr; untyped</code></dt>
+<dd class="method-description">
+<p>
+最新のGCの情報を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>result_hash</code>:</dt>
+<dd>
+戻り値のためのハッシュを指定します。省略した場合は新しくハッシュを作成します。result_hash の内容は上書きされます。
+</dd>
+<dt class='method-param'>[PARAM] <code>key</code>:</dt>
+<dd>
+得られる情報から特定の情報を取得したい場合にキーを
+<a href="../class/Symbol.html">Symbol</a> で指定します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>latest <span class="o">=</span> <span class="no">GC</span><span class="p">.</span><span class="nf">latest_gc_info</span>
+<span class="nb">p</span> latest <span class="c1"># =&gt; {major_by: nil, gc_by: :newobj, have_finalizer: false, immediate_sweep: false, state: :sweeping}
+</span>
+stat <span class="o">=</span> <span class="no">GC</span><span class="p">.</span><span class="nf">stat</span>
+merged <span class="o">=</span> <span class="no">GC</span><span class="p">.</span><span class="nf">latest_gc_info</span><span class="p">(</span>stat<span class="p">)</span>
+<span class="nb">p</span> merged <span class="o">==</span> latest<span class="p">.</span><span class="nf">merge</span><span class="p">(</span>stat<span class="p">)</span> <span class="c1"># =&gt; true
+</span>
+<span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">latest_gc_info</span><span class="p">(</span><span class="ss">:gc_by</span><span class="p">)</span>  <span class="c1"># =&gt; :newobj
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="S_MEASURE_TOTAL_TIME"><code>measure_total_time -&gt; bool</code><span class="method-since-badge">Ruby 3.1 から</span><span class="permalink">[<a href="../method/GC/s/measure_total_time.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-measure_total_time">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+GC にかかった時間を計測するかどうかを返します。既定では計測が有効です。
+</p>
+<dl>
+<dt>[RETURN]</dt>
+<dd>
+計測が有効なら true を、無効なら false を返します。
+</dd>
+</dl>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">measure_total_time</span> <span class="c1"># =&gt; true
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/GC/s/total_time.html">GC.total_time</a>, <a href="../method/GC/s/measure_total_time=3d.html">GC.measure_total_time=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_MEASURE_TOTAL_TIME--3D"><code>measure_total_time=(flag)</code><span class="method-since-badge">Ruby 3.1 から</span><span class="permalink">[<a href="../method/GC/s/measure_total_time=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-measure_total_time-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>[T] (T enable) &rarr; T</code></dt>
+<dd class="method-description">
+<p>
+GC にかかった時間を計測するかどうかを設定します。既定では計測が有効です。
+</p>
+<p>
+計測を有効にすると GC のたびに時間を測るため、わずかに実行速度が落ちます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>flag</code>:</dt>
+<dd>
+nil または false を指定すると計測を無効にします。それ以外の値を指定すると有効にします。
+</dd>
+</dl>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">measure_total_time</span> <span class="c1"># =&gt; true
+</span>
+<span class="no">GC</span><span class="p">.</span><span class="nf">measure_total_time</span> <span class="o">=</span> <span class="k">false</span>
+<span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">measure_total_time</span> <span class="c1"># =&gt; false
+</span>
+<span class="no">GC</span><span class="p">.</span><span class="nf">measure_total_time</span> <span class="o">=</span> <span class="k">nil</span>
+<span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">measure_total_time</span> <span class="c1"># =&gt; false
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/GC/s/total_time.html">GC.total_time</a>, <a href="../method/GC/s/measure_total_time.html">GC.measure_total_time</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_START"><code>start(full_mark: true, immediate_mark: true, immediate_sweep: true, global: true) -&gt; nil</code><span class="permalink">[<a href="../method/GC/s/start.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-start">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(?immediate_sweep: boolish, ?immediate_mark: boolish, ?full_mark: boolish, ?global: boolish) &rarr; nil</code></dt>
+<dd class="method-description">
+<p>
+ガーベージコレクトを開始します。
+</p>
+<p>
+<a href="../method/GC/i/garbage_collect.html">GC#garbage_collect</a> や <a href="../method/ObjectSpace/m/garbage_collect.html">ObjectSpace?.garbage_collect</a> と同じ働きをします。
+<a href="../method/GC/s/disable.html">GC.disable</a> により GC が禁止されている場合でもガベージコレクトを開始します。
+</p>
+<p>
+nil を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>full_mark</code>:</dt>
+<dd>
+マイナー GC を動作させる場合は false を、そうでない場合は true を指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>immediate_mark</code>:</dt>
+<dd>
+mark を遅らせる(Lazy Mark を行う)場合は false
+を、そうでない場合は true を指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>immediate_sweep</code>:</dt>
+<dd>
+sweep を遅らせる(Lazy Sweep を行う)場合は false
+を、そうでない場合は true を指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>global</code>:</dt>
+<dd>
+他の <a href="../class/Ractor.html">Ractor</a> のオブジェクト空間が存在するときに、全 Ractor を対象とするグローバル GC を行う場合は true(デフォルト)を、呼び出した Ractor だけのメジャー GC を行う場合は false を指定します。Ractor が 1 つしか無いときは効果がありません。
+</dd>
+</dl>
+<p>
+終了した Ractor のオブジェクト空間はすぐには消えず、あとで別の Ractor(通常はメイン Ractor)のオブジェクト空間に統合されます。他の Ractor のオブジェクト空間が存在するとき(終了した Ractor の、まだ統合されていないオブジェクト空間も含みます)や、前回のグローバル GC のあとにこの統合が行われたときは、<code>global</code> が true なら全 Ractor を対象とするグローバル GC になり、<a href="../method/GC/s/stat.html">GC.stat</a> の <code>:global_gc_count</code> と <code>:global_gc_invocation_count</code> が増えて <code>:major_gc_count</code> は増えません。
+</p>
+<p>
+注意: これらのキーワード引数は Ruby の実装やバージョンによって異なります。将来のバージョンとの互換性も保証されません。また、Ruby の実装がサポートしていない場合はキーワード引数を指定しても無視される可能性があります。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">count</span>  <span class="c1"># =&gt; 3
+</span><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">start</span>  <span class="c1"># =&gt; nil
+</span><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">count</span>  <span class="c1"># =&gt; 4
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="S_STAT"><code>stat(result_hash = {}, process: false) -&gt; {Symbol =&gt; Integer}</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/GC/s/stat.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-stat">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>stat(key, process: false) -&gt; Numeric</code></dt>
+<dt class="rbs-signature"><code>(?<a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]? hash) &rarr; <a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]</code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Symbol.html">Symbol</a> key) &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dt class="rbs-signature"><code>(?<a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]? hash, process: boolish) &rarr; <a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]</code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Symbol.html">Symbol</a> key, process: boolish) &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+GC 内部の統計情報を <a href="../class/Hash.html">Hash</a> で返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>result_hash</code>:</dt>
+<dd>
+戻り値のためのハッシュを指定します。省略した場合は新しくハッシュを作成します。<code>result_hash</code> の内容は上書きされます。
+</dd>
+<dt class='method-param'>[PARAM] <code>key</code>:</dt>
+<dd>
+得られる統計情報から特定の情報を取得したい場合にキーを
+<a href="../class/Symbol.html">Symbol</a> で指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>process</code>:</dt>
+<dd>
+統計情報の対象を指定します。偽(デフォルト)のときは現在の <a href="../class/Ractor.html">Ractor</a> のオブジェクト空間の統計情報を、真のときはプロセス全体の統計情報を返します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>key</code> に未知のキーや、<code>process</code> で選んだ統計情報に含まれないキーを指定した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+デフォルト以外の GC 実装(MMTk など)で <code>process</code> に真を指定した場合に発生します。
+</dd>
+</dl>
+<p>
+<code>process</code> が偽のときの統計情報には、グローバル GC(全 <a href="../class/Ractor.html">Ractor</a> を止める stop-the-world の GC)の回数を表すキーが 2 つ含まれます。
+<code>:global_gc_count</code> は、その Ractor のヒープを回収したグローバル GC の回数です。どの Ractor が開始したかは問いません。
+<code>:global_gc_invocation_count</code> は、その Ractor が開始したグローバル GC の回数です。各グローバル GC を開始した Ractor はちょうど 1 つです。
+<code>:minor_gc_count</code> と <code>:major_gc_count</code> はその Ractor のヒープに対するローカルな GC の回数で、グローバル GC は含みません。
+<code>:count</code> は <code>:minor_gc_count</code>、<code>:major_gc_count</code>、<code>:global_gc_count</code> の合計です。
+</p>
+<p>
+<code>process</code> が真のとき、デフォルトの GC では、全 Ractor にわたる累積の GC 回数と計測した CPU 時間、全オブジェクト空間が共有するページプールの状態を返します。
+GC 回数と CPU 時間には、終了した Ractor のオブジェクト空間の分も含みます。返るキーは <code>:count</code>、<code>:time</code>、<code>:marking_time</code>、<code>:sweeping_time</code>、<code>:minor_gc_count</code>、<code>:major_gc_count</code>、<code>:global_gc_count</code>、<code>:page_pool_arenas</code>、<code>:page_pool_arenas_freed</code>、<code>:page_pool_total_pages</code>、<code>:page_pool_discarded_pages</code> の 11 個だけです。
+</p>
+<p>
+<code>process</code> が真のときの <code>:global_gc_count</code> はプロセス内のグローバル GC の回数で、止めた Ractor の数によらず 1 回ずつ数えます。
+<code>:count</code> は各ローカル GC と各グローバル GC を 1 回ずつ数えるので、<code>:minor_gc_count</code>、<code>:major_gc_count</code>、<code>:global_gc_count</code> の合計になります。
+1 回のグローバル GC は全ヒープを回収するので、この <code>:count</code> は Ractor ごとの <code>:count</code> の合計とは一致しません。
+</p>
+<p>
+<code>:page_pool_arenas</code> は現在マップされているページプールのアリーナの数、<code>:page_pool_arenas_freed</code> はページプールがアンマップしたアリーナの数です。
+<code>:page_pool_total_pages</code> はマップされているアリーナ内のページ本体の数、<code>:page_pool_discarded_pages</code> はメモリを OS に返した空きページ本体の数です。
+</p>
+<p>
+このときの <code>:time</code> はナノ秒単位の値を合計してからミリ秒に変換するので、<code>:marking_time</code> と <code>:sweeping_time</code> の和より 1 ミリ秒大きくなることがあります。これらの時間は GC が使った CPU 時間で、プログラムの停止時間ではありません。時間が累積されるかどうかは <a href="../method/GC/s/measure_total_time.html">GC.measure_total_time</a> の設定に従います。読み出しは各オブジェクト空間が公開している値を合算するだけで、stop-the-world を要求しません。
+<a href="../method/Process/s/fork.html">Process.fork</a> で作った子プロセスは、親プロセスの累積値を引き継ぎます。
+</p>
+<p>
+<a href="../method/GC/s/count.html">GC.count</a> と <a href="../method/GC/s/total_time.html">GC.total_time</a> は、常に現在の Ractor の値を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="c1"># 他の Ractor のオブジェクト空間があるので、子 Ractor の GC.start はグローバル GC になる
+</span>r <span class="o">=</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> <span class="no">GC</span><span class="p">.</span><span class="nf">start</span>; <span class="no">GC</span><span class="p">.</span><span class="nf">stat</span><span class="p">(</span><span class="ss">:global_gc_invocation_count</span><span class="p">)</span> <span class="p">}</span>
+<span class="nb">p</span> r<span class="p">.</span><span class="nf">value</span>                                  <span class="c1"># =&gt; 1
+</span><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">stat</span><span class="p">(</span><span class="ss">:global_gc_count</span><span class="p">)</span>                <span class="c1"># =&gt; 1 (main Ractor のヒープも回収された)
+</span><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">stat</span><span class="p">(</span><span class="ss">:global_gc_invocation_count</span><span class="p">)</span>     <span class="c1"># =&gt; 0 (main Ractor は開始していない)
+</span><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">stat</span><span class="p">(</span><span class="ss">:global_gc_count</span>, <span class="ss">process:</span> <span class="k">true</span><span class="p">)</span> <span class="c1"># =&gt; 1
+</span><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">stat</span><span class="p">(</span><span class="ss">process:</span> <span class="k">true</span><span class="p">)</span><span class="p">.</span><span class="nf">key?</span><span class="p">(</span><span class="ss">:page_pool_arenas</span><span class="p">)</span> <span class="c1"># =&gt; true
+</span><span class="no">GC</span><span class="p">.</span><span class="nf">stat</span><span class="p">(</span><span class="ss">:page_pool_arenas</span><span class="p">)</span> <span class="c1"># ~&gt; unknown key: page_pool_arenas (ArgumentError)
+</span></code></pre>
+<dl>
+<dt>[RETURN]</dt>
+<dd>
+GC 内部の統計情報を <a href="../class/Hash.html">Hash</a> で返します。引数 <code>key</code> を指定した場合は数値を返します。
+</dd>
+</dl>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">stat</span>
+<span class="c1"># =&gt;
+</span><span class="c1"># {
+</span><span class="c1">#   count: 0,
+</span><span class="c1">#   heap_allocated_pages: 24,
+</span><span class="c1">#   heap_sorted_length: 24,
+</span><span class="c1">#   heap_allocatable_pages: 0,
+</span><span class="c1">#   heap_available_slots: 9783,
+</span><span class="c1">#   heap_live_slots: 7713,
+</span><span class="c1">#   heap_free_slots: 2070,
+</span><span class="c1">#   heap_final_slots: 0,
+</span><span class="c1">#   heap_marked_slots: 0,
+</span><span class="c1">#   heap_swept_slots: 0,
+</span><span class="c1">#   heap_eden_pages: 24,
+</span><span class="c1">#   heap_tomb_pages: 0,
+</span><span class="c1">#   total_allocated_pages: 24,
+</span><span class="c1">#   total_freed_pages: 0,
+</span><span class="c1">#   total_allocated_objects: 7796,
+</span><span class="c1">#   total_freed_objects: 83,
+</span><span class="c1">#   malloc_increase_bytes: 2389312,
+</span><span class="c1">#   malloc_increase_bytes_limit: 16777216,
+</span><span class="c1">#   minor_gc_count: 0,
+</span><span class="c1">#   major_gc_count: 0,
+</span><span class="c1">#   remembered_wb_unprotected_objects: 0,
+</span><span class="c1">#   remembered_wb_unprotected_objects_limit: 0,
+</span><span class="c1">#   old_objects: 0,
+</span><span class="c1">#   old_objects_limit: 0,
+</span><span class="c1">#   oldmalloc_increase_bytes: 2389760,
+</span><span class="c1">#   oldmalloc_increase_bytes_limit: 16777216
+</span><span class="c1"># }
+</span></code></pre>
+<p>
+戻り値のハッシュは処理系に依存します。これは将来変更になるかもしれません。
+</p>
+<p>
+本メソッドは CRuby 以外では動作しません。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_STAT_HEAP"><code>stat_heap -&gt; {Integer =&gt; Hash}</code><span class="method-since-badge">Ruby 3.2 から</span><span class="permalink">[<a href="../method/GC/s/stat_heap.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-stat_heap">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>stat_heap(heap_id) -&gt; {Symbol =&gt; Integer}</code></dt>
+<dt class="method-heading"><code>stat_heap(heap_id, key) -&gt; Integer</code></dt>
+<dt class="method-heading"><code>stat_heap(heap_id, result_hash) -&gt; {Symbol =&gt; Integer}</code></dt>
+<dt class="method-heading"><code>stat_heap(nil, result_hash) -&gt; {Integer =&gt; Hash}</code></dt>
+<dt class="rbs-signature"><code>(?<a href="../class/Integer.html">Integer</a>? heap_name, ?<a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]? hash) &rarr; <a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]</code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Integer.html">Integer</a> heap_name, <a href="../class/Symbol.html">Symbol</a> key) &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+サイズプールごとの GC の統計情報を <a href="../class/Hash.html">Hash</a> で返します。
+</p>
+<p>
+引数を省略すると、すべてのサイズプールの統計情報を、サイズプールの番号をキーとしたハッシュで返します。
+heap_id を指定すると、そのサイズプールの統計情報だけを返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>heap_id</code>:</dt>
+<dd>
+サイズプールの番号を <a href="../class/Integer.html">Integer</a> で指定します。
+nil を指定すると、すべてのサイズプールが対象になります。
+</dd>
+<dt class='method-param'>[PARAM] <code>key</code>:</dt>
+<dd>
+特定の情報だけを取得したい場合にキーを <a href="../class/Symbol.html">Symbol</a> で指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>result_hash</code>:</dt>
+<dd>
+戻り値のためのハッシュを指定します。省略した場合は新しくハッシュを作成します。result_hash の内容は上書きされます。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+存在しないサイズプールの番号を指定した場合に発生します。
+</dd>
+</dl>
+<pre class="highlight ruby"><code><span class="c1"># サイズプールごとの統計情報を返す
+</span><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">stat_heap</span><span class="p">.</span><span class="nf">keys</span> <span class="c1"># =&gt; [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+</span>
+<span class="c1"># サイズプール 0 が扱うオブジェクトの大きさ (バイト)
+</span><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">stat_heap</span><span class="p">(</span><span class="mi">0</span>, <span class="ss">:slot_size</span><span class="p">)</span> <span class="c1"># =&gt; 32
+</span></code></pre>
+<p>
+戻り値のハッシュは処理系に依存します。これは将来変更になるかもしれません。
+</p>
+<p>
+本メソッドは CRuby 以外では動作しません。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/GC/s/stat.html">GC.stat</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_STRESS"><code>stress -&gt; bool</code><span class="permalink">[<a href="../method/GC/s/stress.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-stress">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; (<a href="../class/Integer.html">Integer</a> | bool)</code></dt>
+<dd class="method-description">
+<p>
+GCがストレスモードかどうかを返します。
+</p>
+<p>
+真が設定されている場合は GC を行えるすべての機会に GC を行います。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/GC/s/stress=3d.html">GC.stress=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_STRESS--3D"><code>stress=(value)</code><span class="permalink">[<a href="../method/GC/s/stress=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-stress-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Integer.html">Integer</a> flag) &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dt class="rbs-signature"><code>(bool flag) &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+GCのストレスモードを引数 value に設定します。引数 value が真に設定されている間は、GC を行えるすべての機会に GC を行います。
+</p>
+<p>
+この機能はデバッグ用途に提供されています。ストレスモードを有効にするとプログラムのパフォーマンスが低下します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>value</code>:</dt>
+<dd>
+任意のオブジェクト。整数以外の値を指定した場合は真偽値として解釈されます。整数を指定する場合は以下のフラグをOR演算した値を指定します。
+</dd>
+</dl>
+<dl>
+<dt><code>0x01</code></dt>
+<dd>
+<p>
+マイナー GC を動作させる場合に指定します。
+</p>
+</dd>
+<dt><code>0x02</code></dt>
+<dd>
+<p>
+sweep を遅らせる(Lazy Sweep を行う)に指定します。
+</p>
+</dd>
+<dt><code>0x04</code></dt>
+<dd>
+<p>
+malloc/calloc/realloc の後でメジャーGCを動作させる場合に指定します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">stress</span> <span class="c1"># =&gt; false
+</span><span class="no">GC</span><span class="p">.</span><span class="nf">stress</span> <span class="o">=</span> <span class="k">true</span>
+<span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">stress</span> <span class="c1"># =&gt; true
+</span></code></pre>
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/GC/s/stress.html">GC.stress</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_TOTAL_TIME"><code>total_time -&gt; Integer</code><span class="method-since-badge">Ruby 3.1 から</span><span class="permalink">[<a href="../method/GC/s/total_time.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-total_time">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+プロセス開始から GC にかかった時間の合計をナノ秒で返します。
+</p>
+<p>
+時間が積算されるのは <a href="../method/GC/s/measure_total_time.html">GC.measure_total_time</a> が true の間だけです。計測を無効にしている間に GC が実行されても、返り値は変化しません。
+</p>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">measure_total_time</span> <span class="c1"># =&gt; true
+</span><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">total_time</span>         <span class="c1"># =&gt; 625000
+</span>
+<span class="no">GC</span><span class="p">.</span><span class="nf">start</span>
+<span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">total_time</span>         <span class="c1"># =&gt; 937500
+</span>
+<span class="no">GC</span><span class="p">.</span><span class="nf">measure_total_time</span> <span class="o">=</span> <span class="k">false</span>
+<span class="no">GC</span><span class="p">.</span><span class="nf">start</span>
+<span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">total_time</span>         <span class="c1"># =&gt; 937500  計測が無効なので増えない
+</span></code></pre>
+<p>
+返り値は実行環境や実行状況によって異なります。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/GC/s/measure_total_time.html">GC.measure_total_time</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_VERIFY_COMPACTION_REFERENCES"><code>verify_compaction_references(toward: nil, double_heap: false, expand_heap: false) -&gt; Hash</code><span class="method-since-badge">Ruby 2.7.0 から</span><span class="permalink">[<a href="../method/GC/s/verify_compaction_references.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-verify_compaction_references">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(?toward: :empty | untyped, ?double_heap: boolish, ?expand_heap: boolish) &rarr; compact_info</code></dt>
+<dd class="method-description">
+<p>
+コンパクションの参照の一貫性を検証します。
+</p>
+<p>
+このメソッドは処理系依存 (CRuby 特有) です。コンパクション中に移動されたオブジェクトは T_MOVED オブジェクトに置き換えられます。コンパクション後には T_MOVED を参照するオブジェクトは存在するべきではありません。
+</p>
+<p>
+<code>expand_heap</code> または <code>double_heap</code> に真を指定した場合は、全てのオブジェクトを確実に移動できる余地を確保するためにヒープを拡張します(Ruby 3.4 以降はどちらを指定しても同じです)。その後、全ての移動を確実にするためにヒープをコンパクションして、全ての参照を更新して、それからフル GC を実行します。もし T_MOVED への参照をもつオブジェクトがあれば、マークスタックにプッシュされて、
+SEGV が起きるでしょう。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>toward</code>:</dt>
+<dd>
+nil か :empty を指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>double_heap</code>:</dt>
+<dd>
+ヒープサイズを2倍にするかどうかを真偽値で指定します。Ruby 3.2 から非推奨です。<code>expand_heap</code> を使ってください。
+</dd>
+<dt class='method-param'>[PARAM] <code>expand_heap</code>:</dt>
+<dd>
+全てのオブジェクトが移動できる余地を確保するためにヒープを拡張するかどうかを真偽値で指定します。
+</dd>
+<dt>[RETURN]</dt>
+<dd>
+<a href="../method/GC/s/compact.html">GC.compact</a> の返り値と同じです。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/GC/s/compact.html">GC.compact</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_VERIFY_INTERNAL_CONSISTENCY"><code>verify_internal_consistency -&gt; nil</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/GC/s/verify_internal_consistency.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-verify_internal_consistency">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; nil</code></dt>
+<dd class="method-description">
+<p>
+GC 内部の一貫性を検証します。
+</p>
+<p>
+デバッグ用のメソッドです。世代別 GC (RGenGC) をサポートしている場合は世代間の一貫性もあわせて検証します。内部に矛盾が見つかった場合はプロセスが異常終了します。
+</p>
+<p>
+本メソッドは CRuby 以外では動作しません。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">verify_internal_consistency</span> <span class="c1"># =&gt; nil
+</span></code></pre>
+</dd>
+
+
+</dl>
+
+<h2>インスタンスメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="I_GARBAGE_COLLECT"><code>garbage_collect(full_mark: true, immediate_mark: true, immediate_sweep: true, global: true) -&gt; nil</code><span class="permalink">[<a href="../method/GC/i/garbage_collect.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-i-garbage_collect">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(?immediate_sweep: boolish immediate_sweep, ?immediate_mark: boolish immediate_mark, ?full_mark: boolish full_mark, ?global: boolish global) &rarr; nil</code></dt>
+<dd class="method-description">
+<p>
+ガーベージコレクトを開始します。
+</p>
+<p>
+<a href="../method/GC/s/start.html">GC.start</a> や <a href="../method/ObjectSpace/m/garbage_collect.html">ObjectSpace?.garbage_collect</a> と同じ働きをします。
+<a href="../method/GC/s/disable.html">GC.disable</a> により GC が禁止されている場合でもガベージコレクトを開始します。
+</p>
+<p>
+nil を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>full_mark</code>:</dt>
+<dd>
+マイナー GC を動作させる場合は false を、そうでない場合は true を指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>immediate_mark</code>:</dt>
+<dd>
+mark を遅らせる(Lazy Mark を行う)場合は false
+を、そうでない場合は true を指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>immediate_sweep</code>:</dt>
+<dd>
+sweep を遅らせる(Lazy Sweep を行う)場合は false
+を、そうでない場合は true を指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>global</code>:</dt>
+<dd>
+他の <a href="../class/Ractor.html">Ractor</a> のオブジェクト空間が存在するときに、全 Ractor を対象とするグローバル GC を行う場合は true(デフォルト)を、呼び出した Ractor だけのメジャー GC を行う場合は false を指定します。Ractor が 1 つしか無いときは効果がありません。詳しくは <a href="../method/GC/s/start.html">GC.start</a> を参照してください。
+</dd>
+</dl>
+<p>
+注意: これらのキーワード引数は Ruby の実装やバージョンによって異なります。将来のバージョンとの互換性も保証されません。また、Ruby の実装がサポートしていない場合はキーワード引数を指定しても無視される可能性があります。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>include <span class="no">GC</span>
+<span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">count</span>  <span class="c1"># =&gt; 3
+</span>garbage_collect
+<span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">count</span>  <span class="c1"># =&gt; 4
+</span></code></pre>
+</dd>
+
+
+</dl>
+
+<h2>定数</h2>
+<dl>
+
+<dt class="method-heading" id="C_-I-N-T-E-R-N-A-L_-C-O-N-S-T-A-N-T-S"><code>INTERNAL_CONSTANTS -&gt; {Symbol =&gt; Integer}</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/GC/c/INTERNAL_CONSTANTS.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-INTERNAL_CONSTANTS">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+GC用内部定数の値を保持するハッシュテーブルです。
+</p>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">GC</span><span class="o">::</span><span class="no">INTERNAL_CONSTANTS</span>
+<span class="c1"># =&gt; {RVALUE_SIZE: 40, HEAP_PAGE_OBJ_LIMIT: 408, HEAP_PAGE_BITMAP_SIZE: 56, HEAP_PAGE_BITMAP_PLANES: 4}
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="C_-O-P-T-S"><code>OPTS -&gt; [String]</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/GC/c/OPTS.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC.html#method-c-OPTS">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+コンパイル時に指定したGCのオプションです。
+</p>
+<p>
+可能性があるオプション文字列は以下の通りです。
+</p>
+<ul>
+<li>&quot;GC_DEBUG&quot;</li>
+<li>&quot;USE_RGENGC&quot;</li>
+<li>&quot;RGENGC_DEBUG&quot;</li>
+<li>&quot;RGENGC_CHECK_MODE&quot;</li>
+<li>&quot;RGENGC_PROFILE&quot;</li>
+<li>&quot;RGENGC_ESTIMATE_OLDMALLOC&quot;</li>
+<li>&quot;GC_PROFILE_MORE_DETAIL&quot;</li>
+<li>&quot;GC_ENABLE_LAZY_SWEEP&quot;</li>
+<li>&quot;CALC_EXACT_MALLOC_SIZE&quot;</li>
+<li>&quot;MALLOC_ALLOCATED_SIZE&quot;</li>
+<li>&quot;MALLOC_ALLOCATED_SIZE_CHECK&quot;</li>
+<li>&quot;GC_PROFILE_DETAIL_MEMORY&quot;</li>
+</ul>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">GC</span><span class="o">::</span><span class="no">OPTS</span> <span class="c1"># =&gt; [&quot;USE_RGENGC&quot;, &quot;RGENGC_ESTIMATE_OLDMALLOC&quot;, &quot;GC_ENABLE_LAZY_SWEEP&quot;]
+</span><span class="c1"># この場合、GCデバッグ機能やプロファイル機能は無効化されている
+</span></code></pre>
+</dd>
+
+
+</dl>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

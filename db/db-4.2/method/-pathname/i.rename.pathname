@@ -1,0 +1,34 @@
+names=rename
+visibility=public
+kind=defined
+source_location=manual/api/pathname.md
+since_by_name=
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","("],["c","Pathname"],["t"," | string new_name) -> 0"]],"params":["new_name"],"arity":[1,1]}]}
+
+### def rename(to) -> 0
+
+File.rename(self.to_s, to) と同じです。
+
+- **param** `to` -- ファイル名を表す文字列を指定します。
+
+
+このメソッドはファイルシステム上のファイル名を変更しますが、レシーバの
+[c:Pathname] オブジェクトが保持しているパス文字列は変更されません。
+そのため、rename の呼び出し後も self は変更前のパスを指したままです。
+
+```ruby
+require 'pathname'
+path = Pathname.new("old")
+File.write("old", "")
+path.rename("new")
+path.to_s    # => "old"
+path.exist?  # => false
+p Pathname.new("new").exist? # => true
+```
+
+新しいパスを指す [c:Pathname] オブジェクトが必要な場合は、
+Pathname.new(to) などとして新しく作成する必要があります。
+
+- **SEE** [m:File.rename]
+

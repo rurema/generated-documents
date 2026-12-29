@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/class/OpenSSL=3a=3aConfig.html">
+
+<title>class OpenSSL::Config (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="OpenSSL の設定ファイルを表すクラスです。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/openssl.html","name":"opensslライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/OpenSSL=3a=3aConfig.html","name":"OpenSSL::Configクラス","position":4}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../library/openssl.html">opensslライブラリ</a>
+      </li>
+      <li>
+        OpenSSL::Configクラス
+      </li>
+    </ol>
+  </nav>
+
+<h1>class OpenSSL::Config</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__Config.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+  <nav>
+    クラス・モジュールの継承リスト:
+    <ol class="inline-ancestors-list">
+      
+        <li>
+          <a href="../class/BasicObject.html">BasicObject</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Kernel.html">Kernel</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Object.html">Object</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Enumerable.html">Enumerable</a>
+        </li>
+        
+      
+      <li>
+        OpenSSL::Config
+      </li>
+    </ol>
+  </nav>
+
+
+
+
+
+
+
+
+
+
+
+<h2>要約</h2>
+<p>
+OpenSSL の設定ファイルを表すクラスです。
+</p>
+<p>
+OpenSSL の設定ファイルは、キーと文字列を対応付けた単純な構造をしています。また、キーはセクションによってグループ分けされています。どのセクションにも属さないグローバルなキーを作ることもできます。
+</p>
+<span class="caption">デフォルトの設定ファイルを読み込む例</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'openssl'</span>
+conf <span class="o">=</span> <span class="no">OpenSSL</span><span class="o">::</span><span class="no">Config</span><span class="p">.</span><span class="nf">load</span><span class="p">(</span><span class="no">OpenSSL</span><span class="o">::</span><span class="no">Config</span><span class="o">::</span><span class="no">DEFAULT_CONFIG_FILE</span><span class="p">)</span>
+<span class="nb">p</span> conf<span class="p">.</span><span class="nf">sections</span> <span class="c1"># =&gt; [&quot;req_distinguished_name&quot;, &quot;req_attributes&quot;, &quot;proxy_cert_ext&quot;, &quot;policy_anything&quot;, &quot;CA_default&quot;, ...]
+</span><span class="nb">p</span> conf<span class="p">.</span><span class="nf">get_value</span><span class="p">(</span><span class="s2">"</span><span class="s2">"</span>, <span class="s2">"</span><span class="s2">HOME</span><span class="s2">"</span><span class="p">)</span> <span class="c1"># =&gt; &quot;.&quot; 
+</span><span class="nb">p</span> conf<span class="p">.</span><span class="nf">get_value</span><span class="p">(</span><span class="s2">"</span><span class="s2">CA_default</span><span class="s2">"</span>, <span class="s2">"</span><span class="s2">default_days</span><span class="s2">"</span><span class="p">)</span> <span class="c1"># =&gt; &quot;365&quot; 
+</span></code></pre>
+
+
+
+<h2>目次</h2>
+<dl>
+
+<dt>特異メソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#S_LOAD">load</a></li>
+
+<li><a href="#S_LOAD">new</a></li>
+
+<li><a href="#S_PARSE">parse</a></li>
+
+<li><a href="#S_PARSE_CONFIG">parse_config</a></li>
+
+</ul>
+</dd>
+
+<dt>インスタンスメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#I_--5B--5D">[]</a></li>
+
+<li><a href="#I_EACH">each</a></li>
+
+<li><a href="#I_GET_VALUE">get_value</a></li>
+
+<li><a href="#I_SECTIONS">sections</a></li>
+
+<li><a href="#I_TO_S">to_s</a></li>
+
+</ul>
+</dd>
+
+<dt>定数</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#C_-D-E-F-A-U-L-T_-C-O-N-F-I-G_-F-I-L-E">DEFAULT_CONFIG_FILE</a></li>
+
+</ul>
+</dd>
+
+</dl>
+
+
+
+
+  <h2>継承しているメソッド</h2>
+
+
+<dl>
+  
+  
+  
+<dt>Enumerableから継承しているメソッド</dt>
+<dd>
+  <ul class="class-toc">
+    
+      <li><a href="../method/Enumerable/i/all=3f.html">all?</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/any=3f.html">any?</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/chain.html">chain</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/chunk.html">chunk</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/chunk_while.html">chunk_while</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/collect.html">collect</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/collect_concat.html">collect_concat</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/compact.html">compact</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/count.html">count</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/cycle.html">cycle</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/detect.html">detect</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/drop.html">drop</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/drop_while.html">drop_while</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/each_cons.html">each_cons</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/each_entry.html">each_entry</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/each_slice.html">each_slice</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/each_with_index.html">each_with_index</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/each_with_object.html">each_with_object</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/entries.html">entries</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/filter.html">filter</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/filter_map.html">filter_map</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/detect.html">find</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/filter.html">find_all</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/find_index.html">find_index</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/first.html">first</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/collect_concat.html">flat_map</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/grep.html">grep</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/grep_v.html">grep_v</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/group_by.html">group_by</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/include=3f.html">include?</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/inject.html">inject</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/lazy.html">lazy</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/collect.html">map</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/max.html">max</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/max_by.html">max_by</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/include=3f.html">member?</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/min.html">min</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/min_by.html">min_by</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/minmax.html">minmax</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/minmax_by.html">minmax_by</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/none=3f.html">none?</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/one=3f.html">one?</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/partition.html">partition</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/inject.html">reduce</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/reject.html">reject</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/reverse_each.html">reverse_each</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/filter.html">select</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/slice_after.html">slice_after</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/slice_before.html">slice_before</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/slice_when.html">slice_when</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/sort.html">sort</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/sort_by.html">sort_by</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/sum.html">sum</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/take.html">take</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/take_while.html">take_while</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/tally.html">tally</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/entries.html">to_a</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/to_h.html">to_h</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/to_set.html">to_set</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/uniq.html">uniq</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/zip.html">zip</a></li>
+      
+    
+  </ul>
+</dd>
+
+</dl>
+
+
+<p class="ancestor-hint">このほか <a href="../class/Object.html">Object</a> / <a href="../class/Kernel.html">Kernel</a> / <a href="../class/BasicObject.html">BasicObject</a> で定義されたメソッドも使えます。</p>
+
+
+
+
+
+
+<h2>特異メソッド</h2>
+<dl>
+
+<dt class="method-heading" id="S_LOAD"><code>load(filename = nil) -&gt; OpenSSL::Config</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aConfig/s/load.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/Config.html#method-c-load">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__Config.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>new(filename = nil) -&gt; OpenSSL::Config</code></dt>
+<dd class="method-description">
+<p>
+OpenSSL::Config オブジェクトを生成します。
+</p>
+<p>
+filename で指定したファイルから設定データを読みこみます。
+</p>
+<p>
+filename を省略した場合は空のオブジェクトが生成されます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>filename</code>:</dt>
+<dd>
+ファイル名文字列
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::ConfigError</code>:</dt>
+<dd>
+設定ファイルの文法が正しくない場合に発生します
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="S_PARSE"><code>parse(str) -&gt; OpenSSL::Config</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aConfig/s/parse.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/Config.html#method-c-parse">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__Config.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+文字列から OpenSSL::Config オブジェクトを生成します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>str</code>:</dt>
+<dd>
+設定ファイルデータ
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="S_PARSE_CONFIG"><code>parse_config(io) -&gt; {String =&gt; {String =&gt; String}}</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aConfig/s/parse_config.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/Config.html#method-c-parse_config">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__Config.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+io から設定データを読み込んでパースし、その内容全体を Hash として返します。
+</p>
+<p>
+返り値はセクション名をキーとし、それぞれのセクション内のキーと値の組を表す Hash を値とする Hash です。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>io</code>:</dt>
+<dd>
+設定データ(文字列または File などの IO オブジェクト)
+</dd>
+</dl>
+</dd>
+
+
+</dl>
+
+<h2>インスタンスメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="I_--5B--5D"><code>self[sec] -&gt; {String =&gt; String}</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aConfig/i/=5b=5d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/Config.html#method-i-5B-5D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__Config.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+指定したセクションの設定情報をハッシュで返します。
+</p>
+<p>
+ハッシュのキーが設定情報のキー、ハッシュの値が対応する情報となります。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>sec</code>:</dt>
+<dd>
+セクションを表す文字列
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="I_EACH"><code>each {|section, key, value| ... } -&gt; self</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aConfig/i/each.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/Config.html#method-i-each">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__Config.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+オブジェクトに含まれる全ての設定情報を順にブロックに渡し呼び出します。
+</p>
+<p>
+渡される値は、セクションを表す文字列、キーを表す文字列、キーに割り当てられた値の文字列、の3つです。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'openssl'</span>
+conf <span class="o">=</span> <span class="no">OpenSSL</span><span class="o">::</span><span class="no">Config</span><span class="p">.</span><span class="nf">load</span><span class="p">(</span><span class="no">OpenSSL</span><span class="o">::</span><span class="no">Config</span><span class="o">::</span><span class="no">DEFAULT_CONFIG_FILE</span><span class="p">)</span>
+conf<span class="p">.</span><span class="nf">each</span><span class="p">{</span><span class="o">|</span>section, key, value<span class="o">|</span> <span class="nb">p</span> <span class="p">[</span>section, key, value<span class="p">]</span><span class="p">}</span>
+<span class="c1"># =&gt; [&quot;req_distinguished_name&quot;, &quot;countryName&quot;, &quot;Country Name (2 letter code)&quot;]
+</span><span class="c1"># =&gt; [&quot;req_distinguished_name&quot;, &quot;countryName_default&quot;, &quot;AU&quot;]
+</span><span class="c1"># =&gt; [&quot;req_distinguished_name&quot;, &quot;countryName_min&quot;, &quot;2&quot;]
+</span><span class="c1"># =&gt;       :
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_GET_VALUE"><code>get_value(section, name) -&gt; String | nil</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aConfig/i/get_value.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/Config.html#method-i-get_value">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__Config.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+オブジェクトが持っている設定情報を返します。
+</p>
+<p>
+キーに対応する設定情報がない場合は nil を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>section</code>:</dt>
+<dd>
+セクションを表す文字列。&quot;&quot; を渡すことでグローバルな設定情報を読むことができます。
+</dd>
+<dt class='method-param'>[PARAM] <code>name</code>:</dt>
+<dd>
+キーを表す文字列
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="I_SECTIONS"><code>sections -&gt; [String]</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aConfig/i/sections.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/Config.html#method-i-sections">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__Config.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+オブジェクトに含まれる全てのセクション名の配列を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_TO_S"><code>to_s -&gt; String</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aConfig/i/to_s.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/Config.html#method-i-to_s">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__Config.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+オブジェクトに含まれる設定情報を OpenSSL の設定ファイルの形式で出力します。
+</p>
+</dd>
+
+
+</dl>
+
+<h2>定数</h2>
+<dl>
+
+<dt class="method-heading" id="C_-D-E-F-A-U-L-T_-C-O-N-F-I-G_-F-I-L-E"><code>DEFAULT_CONFIG_FILE -&gt; String</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aConfig/c/DEFAULT_CONFIG_FILE.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/Config.html#method-c-DEFAULT_CONFIG_FILE">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__Config.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+デフォルトの設定ファイル名を返します。
+</p>
+</dd>
+
+
+</dl>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__Config.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

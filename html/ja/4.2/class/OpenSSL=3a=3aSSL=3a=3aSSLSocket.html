@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/class/OpenSSL=3a=3aSSL=3a=3aSSLSocket.html">
+
+<title>class OpenSSL::SSL::SSLSocket (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="ソケットをラップして SSL での認証と暗号通信を実現するためのクラスです。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/openssl.html","name":"opensslライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/OpenSSL=3a=3aSSL=3a=3aSSLSocket.html","name":"OpenSSL::SSL::SSLSocketクラス","position":4}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../library/openssl.html">opensslライブラリ</a>
+      </li>
+      <li>
+        OpenSSL::SSL::SSLSocketクラス
+      </li>
+    </ol>
+  </nav>
+
+<h1>class OpenSSL::SSL::SSLSocket</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+  <nav>
+    クラス・モジュールの継承リスト:
+    <ol class="inline-ancestors-list">
+      
+        <li>
+          <a href="../class/BasicObject.html">BasicObject</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Kernel.html">Kernel</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Object.html">Object</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/OpenSSL=3a=3aBuffering.html">OpenSSL::Buffering</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/OpenSSL=3a=3aSSL=3a=3aSocketForwarder.html">OpenSSL::SSL::SocketForwarder</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Enumerable.html">Enumerable</a>
+        </li>
+        
+      
+      <li>
+        OpenSSL::SSL::SSLSocket
+      </li>
+    </ol>
+  </nav>
+
+
+
+
+
+
+
+
+
+
+
+<h2>要約</h2>
+<p>
+ソケットをラップして SSL での認証と暗号通信を実現するためのクラスです。
+</p>
+<h2 >例</h2>
+<p>
+SSL/TLS サーバに接続して write します。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'socket'</span>
+<span class="nb">require</span> <span class="s1">'openssl'</span>
+include <span class="no">OpenSSL</span>
+  
+ctx <span class="o">=</span> <span class="no">SSL</span><span class="o">::</span><span class="no">SSLContext</span><span class="p">.</span><span class="nf">new</span>
+ctx<span class="p">.</span><span class="nf">set_params</span><span class="p">(</span><span class="ss">verify_mode:</span> <span class="no">OpenSSL</span><span class="o">::</span><span class="no">SSL</span><span class="o">::</span><span class="no">VERIFY_PEER</span>, <span class="ss">verify_hostname:</span> <span class="k">true</span><span class="p">)</span>
+  
+soc <span class="o">=</span> <span class="no">TCPSocket</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s1">'www.example.com'</span>, <span class="mi">443</span><span class="p">)</span>
+ssl <span class="o">=</span> <span class="no">SSL</span><span class="o">::</span><span class="no">SSLSocket</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>soc, ctx<span class="p">)</span>
+ssl<span class="p">.</span><span class="nf">hostname</span> <span class="o">=</span> <span class="s1">'www.example.com'</span> <span class="c1"># SNI
+</span>ssl<span class="p">.</span><span class="nf">connect</span>
+ssl<span class="p">.</span><span class="nf">post_connection_check</span><span class="p">(</span><span class="s1">'www.example.com'</span><span class="p">)</span>
+<span class="nb">raise</span> <span class="s2">"</span><span class="s2">verification error</span><span class="s2">"</span> <span class="k">if</span> ssl<span class="p">.</span><span class="nf">verify_result</span> <span class="o">!=</span> <span class="no">OpenSSL</span><span class="o">::</span><span class="no">X509</span><span class="o">::</span><span class="no">V_OK</span>
+<span class="nb">print</span> ssl<span class="p">.</span><span class="nf">peer_cert</span><span class="p">.</span><span class="nf">to_text</span>
+  
+<span class="c1"># HTTP リクエストを送信
+</span>ssl<span class="p">.</span><span class="nf">write</span><span class="p">(</span><span class="s2">"</span><span class="s2">GET / HTTP/1.1\r\n</span><span class="s2">"</span><span class="p">)</span>
+ssl<span class="p">.</span><span class="nf">write</span><span class="p">(</span><span class="s2">"</span><span class="s2">Host: www.example.com\r\n</span><span class="s2">"</span><span class="p">)</span>
+ssl<span class="p">.</span><span class="nf">write</span><span class="p">(</span><span class="s2">"</span><span class="s2">Connection: close\r\n</span><span class="s2">"</span><span class="p">)</span>
+ssl<span class="p">.</span><span class="nf">write</span><span class="p">(</span><span class="s2">"</span><span class="s2">\r\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span> ssl<span class="p">.</span><span class="nf">read</span>
+  
+ssl<span class="p">.</span><span class="nf">close</span>
+soc<span class="p">.</span><span class="nf">close</span>
+</code></pre>
+
+
+
+<h2>目次</h2>
+<dl>
+
+<dt>特異メソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#S_NEW">new</a></li>
+
+</ul>
+</dd>
+
+<dt>インスタンスメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#I_ACCEPT">accept</a></li>
+
+<li><a href="#I_ACCEPT_NONBLOCK">accept_nonblock</a></li>
+
+<li><a href="#I_ADD_CERTIFICATE">add_certificate</a></li>
+
+<li><a href="#I_ALPN_PROTOCOL">alpn_protocol</a></li>
+
+<li><a href="#I_CERT">cert</a></li>
+
+<li><a href="#I_CIPHER">cipher</a></li>
+
+<li><a href="#I_CLIENT_CA">client_ca</a></li>
+
+<li><a href="#I_CLOSE_READ">close_read</a></li>
+
+<li><a href="#I_CLOSE_WRITE">close_write</a></li>
+
+<li><a href="#I_CONNECT">connect</a></li>
+
+<li><a href="#I_CONNECT_NONBLOCK">connect_nonblock</a></li>
+
+<li><a href="#I_CONTEXT">context</a></li>
+
+<li><a href="#I_EXPORT_KEYING_MATERIAL">export_keying_material</a></li>
+
+<li><a href="#I_FINISHED_MESSAGE">finished_message</a></li>
+
+<li><a href="#I_GROUP">group</a></li>
+
+<li><a href="#I_HOSTNAME">hostname</a></li>
+
+<li><a href="#I_HOSTNAME--3D">hostname=</a></li>
+
+<li><a href="#I_IO">io</a></li>
+
+<li><a href="#I_MAX_VERSION--3D">max_version=</a></li>
+
+<li><a href="#I_MIN_VERSION--3D">min_version=</a></li>
+
+<li><a href="#I_NPN_PROTOCOL">npn_protocol</a></li>
+
+<li><a href="#I_PEER_CERT">peer_cert</a></li>
+
+<li><a href="#I_PEER_CERT_CHAIN">peer_cert_chain</a></li>
+
+<li><a href="#I_PEER_FINISHED_MESSAGE">peer_finished_message</a></li>
+
+<li><a href="#I_PEER_SIGALG">peer_sigalg</a></li>
+
+<li><a href="#I_PENDING">pending</a></li>
+
+<li><a href="#I_POST_CONNECTION_CHECK">post_connection_check</a></li>
+
+<li><a href="#I_SESSION">session</a></li>
+
+<li><a href="#I_SESSION--3D">session=</a></li>
+
+<li><a href="#I_SESSION_REUSED--3F">session_reused?</a></li>
+
+<li><a href="#I_SIGALG">sigalg</a></li>
+
+<li><a href="#I_SSL_SHUTDOWN">ssl_shutdown</a></li>
+
+<li><a href="#I_SSL_VERSION">ssl_version</a></li>
+
+<li><a href="#I_STATE">state</a></li>
+
+<li><a href="#I_SYNC_CLOSE">sync_close</a></li>
+
+<li><a href="#I_SYNC_CLOSE--3D">sync_close=</a></li>
+
+<li><a href="#I_SYSCLOSE">sysclose</a></li>
+
+<li><a href="#I_SYSREAD">sysread</a></li>
+
+<li><a href="#I_SYSWRITE">syswrite</a></li>
+
+<li><a href="#I_TIMEOUT">timeout</a></li>
+
+<li><a href="#I_TIMEOUT">timeout=</a></li>
+
+<li><a href="#I_TMP_KEY">tmp_key</a></li>
+
+<li><a href="#I_IO">to_io</a></li>
+
+<li><a href="#I_VERIFY_RESULT">verify_result</a></li>
+
+</ul>
+</dd>
+
+</dl>
+
+
+
+
+  <h2>継承しているメソッド</h2>
+
+
+<dl>
+  
+  
+  
+<dt>Enumerableから継承しているメソッド</dt>
+<dd>
+  <ul class="class-toc">
+    
+      <li><a href="../method/Enumerable/i/all=3f.html">all?</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/any=3f.html">any?</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/chain.html">chain</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/chunk.html">chunk</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/chunk_while.html">chunk_while</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/collect.html">collect</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/collect_concat.html">collect_concat</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/compact.html">compact</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/count.html">count</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/cycle.html">cycle</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/detect.html">detect</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/drop.html">drop</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/drop_while.html">drop_while</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/each_cons.html">each_cons</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/each_entry.html">each_entry</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/each_slice.html">each_slice</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/each_with_index.html">each_with_index</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/each_with_object.html">each_with_object</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/entries.html">entries</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/filter.html">filter</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/filter_map.html">filter_map</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/detect.html">find</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/filter.html">find_all</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/find_index.html">find_index</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/first.html">first</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/collect_concat.html">flat_map</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/grep.html">grep</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/grep_v.html">grep_v</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/group_by.html">group_by</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/include=3f.html">include?</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/inject.html">inject</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/lazy.html">lazy</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/collect.html">map</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/max.html">max</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/max_by.html">max_by</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/include=3f.html">member?</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/min.html">min</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/min_by.html">min_by</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/minmax.html">minmax</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/minmax_by.html">minmax_by</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/none=3f.html">none?</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/one=3f.html">one?</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/partition.html">partition</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/inject.html">reduce</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/reject.html">reject</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/reverse_each.html">reverse_each</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/filter.html">select</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/slice_after.html">slice_after</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/slice_before.html">slice_before</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/slice_when.html">slice_when</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/sort.html">sort</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/sort_by.html">sort_by</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/sum.html">sum</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/take.html">take</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/take_while.html">take_while</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/tally.html">tally</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/entries.html">to_a</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/to_h.html">to_h</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/to_set.html">to_set</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/uniq.html">uniq</a></li>
+      
+    
+      <li><a href="../method/Enumerable/i/zip.html">zip</a></li>
+      
+    
+  </ul>
+</dd>
+
+<dt>OpenSSL::SSL::SocketForwarderから継承しているメソッド</dt>
+<dd>
+  <ul class="class-toc">
+    
+      <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/addr.html">addr</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/close_on_exec=3d.html">close_on_exec=</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/close_on_exec=3f.html">close_on_exec?</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/closed=3f.html">closed?</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/do_not_reverse_lookup=3d.html">do_not_reverse_lookup=</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/fcntl.html">fcntl</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/fileno.html">fileno</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/getsockopt.html">getsockopt</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/local_address.html">local_address</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/peeraddr.html">peeraddr</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/remote_address.html">remote_address</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/setsockopt.html">setsockopt</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/wait.html">wait</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/wait.html">wait_readable</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/wait_writable.html">wait_writable</a></li>
+      
+    
+  </ul>
+</dd>
+
+<dt>OpenSSL::Bufferingから継承しているメソッド</dt>
+<dd>
+  <ul class="class-toc">
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/=3c=3c.html">&lt;&lt;</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/close.html">close</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/each.html">each</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/each_byte.html">each_byte</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/each_char.html">each_char</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/each.html">each_line</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/eof.html">eof</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/eof.html">eof?</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/flush.html">flush</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/getbyte.html">getbyte</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/getc.html">getc</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/gets.html">gets</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/print.html">print</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/printf.html">printf</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/putc.html">putc</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/puts.html">puts</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/read.html">read</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/read_nonblock.html">read_nonblock</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/readbyte.html">readbyte</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/readchar.html">readchar</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/readline.html">readline</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/readlines.html">readlines</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/readpartial.html">readpartial</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/sync.html">sync</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/sync=3d.html">sync=</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/ungetbyte.html">ungetbyte</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/ungetc.html">ungetc</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/write.html">write</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/write_nonblock.html">write_nonblock</a></li>
+      
+    
+  </ul>
+</dd>
+
+</dl>
+
+
+<p class="ancestor-hint">このほか <a href="../class/Object.html">Object</a> / <a href="../class/Kernel.html">Kernel</a> / <a href="../class/BasicObject.html">BasicObject</a> で定義されたメソッドも使えます。</p>
+
+
+
+
+
+
+<h2>特異メソッド</h2>
+<dl>
+
+<dt class="method-heading" id="S_NEW"><code>new(socket) -&gt; OpenSSL::SSL::SSLSocket</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/s/new.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-c-new">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>new(socket, context) -&gt; OpenSSL::SSL::SSLSocket</code></dt>
+<dd class="method-description">
+<p>
+socket をラップして SSLSocket オブジェクトを生成します。
+</p>
+<p>
+socket には ラップする <a href="../class/TCPSocket.html">TCPSocket</a> オブジェクトを与え、
+context には SSL の設定情報を所持している
+<a href="../class/OpenSSL=3a=3aSSL=3a=3aSSLContext.html">OpenSSL::SSL::SSLContext</a> オブジェクトを与えます。
+</p>
+<p>
+context を省略した場合は <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/s/new.html">OpenSSL::SSL::SSLContext.new</a> で新たにコンテキストを生成してそれを用います。
+</p>
+<p>
+socket には <a href="../class/TCPSocket.html">TCPSocket</a> などのソケット以外にも、<code>write_nonblock</code>・<code>read_nonblock</code>・<code>wait_readable</code>・<code>wait_writable</code>・<code>close</code>・<code>closed?</code> の各メソッドを持ち、<a href="../class/IO.html">IO</a> の同名のメソッドと同じように振る舞うオブジェクトを指定できます。今後のバージョンでは、<a href="../class/IO.html">IO</a> の他のメソッドも必要になる可能性があります。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>socket</code>:</dt>
+<dd>
+ラップするソケット
+</dd>
+<dt class='method-param'>[PARAM] <code>context</code>:</dt>
+<dd>
+SSL の設定情報を持つ SSL コンテキストオブジェクト
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+オブジェクトの生成に失敗した場合に発生します
+</dd>
+</dl>
+</dd>
+
+
+</dl>
+
+<h2>インスタンスメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="I_ACCEPT"><code>accept(timeout: self.timeout) -&gt; self</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/accept.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-accept">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+TLS/SSL 通信をサーバモードとして開始し、クライアントからのハンドシェイク開始を待ち、クライアントとのハンドシェイクを実行します。
+</p>
+<p>
+<code>timeout</code> 秒以内にハンドシェイクが完了しない場合は例外 <a href="../class/IO=3a=3aTimeoutError.html">IO::TimeoutError</a> が発生します。
+<code>timeout</code> を省略した場合はラップされているソケットのタイムアウト
+(<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/timeout.html">OpenSSL::SSL::SSLSocket#timeout</a>)を使います。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>timeout</code>:</dt>
+<dd>
+ハンドシェイクのタイムアウトの秒数。nil を指定するとタイムアウトしません
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+ハンドシェイクに失敗した(VERIFY_PEER で証明書の検証に失敗した場合や、プロトコル合意に失敗したなど)
+場合に発生します
+</dd>
+<dt>[EXCEPTION] <code>IO::TimeoutError</code>:</dt>
+<dd>
+<code>timeout</code> 秒以内にハンドシェイクが完了しなかった場合に発生します
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/connect.html">OpenSSL::SSL::SSLSocket#connect</a>,
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/accept_nonblock.html">OpenSSL::SSL::SSLSocket#accept_nonblock</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_ACCEPT_NONBLOCK"><code>accept_nonblock(exception: true) -&gt; self | :wait_readable | :wait_writable</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/accept_nonblock.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-accept_nonblock">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ノンブロッキング方式で
+TLS/SSL 通信をサーバモードとして開始し、クライアントとのハンドシェイクを実行します。
+</p>
+<p>
+IO が読み込み待ち、もしくは書き込み待ちになった場合は例外を発生させ、ハンドシェイクを中断します。IO が読み込み/書き込み可能状態になってからこのメソッドをもう一度呼ぶとハンドシェイクを再開します。
+</p>
+<p>
+<code>exception</code> に false を指定すると、読み込み待ち・書き込み待ちになった場合に例外を発生させる代わりに、それぞれシンボル <code>:wait_readable</code>・<code>:wait_writable</code> を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>exception</code>:</dt>
+<dd>
+false を指定すると、読み込み待ち・書き込み待ちの場合に例外ではなくシンボルを返します
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+ハンドシェイクに失敗した(VERIFY_PEER で証明書の検証に失敗した場合や、プロトコル合意に失敗したなど)
+場合に発生します
+(実際は <a href="../class/OpenSSL=3a=3aSSL=3a=3aSSLError.html">OpenSSL::SSL::SSLError</a> をこのモジュールで extend した例外オブジェクトが生成されます)
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+ソケットが読み込み/書き込み可能状態になるのを待つ必要がある場合に発生します。読み込み可能状態を待つ必要がある場合には <a href="../class/IO=3a=3aWaitReadable.html">IO::WaitReadable</a> を、書き込み可能状態を待つ必要がある場合には <a href="../class/IO=3a=3aWaitWritable.html">IO::WaitWritable</a> を、それぞれ extend した例外オブジェクトが生成されます。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/connect_nonblock.html">OpenSSL::SSL::SSLSocket#connect_nonblock</a>,
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/accept.html">OpenSSL::SSL::SSLSocket#accept</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_ADD_CERTIFICATE"><code>add_certificate(certificate, pkey, extra_certs = nil) -&gt; self</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/add_certificate.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-add_certificate">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+この接続で使う証明書とその秘密鍵を追加します。
+</p>
+<p>
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/add_certificate.html">OpenSSL::SSL::SSLContext#add_certificate</a> と違い、この接続にだけ適用されます。引数の意味は同じです。ハンドシェイクを行う前に呼び出してください。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>certificate</code>:</dt>
+<dd>
+追加する証明書(<a href="../class/OpenSSL=3a=3aX509=3a=3aCertificate.html">OpenSSL::X509::Certificate</a> のインスタンス)
+</dd>
+<dt class='method-param'>[PARAM] <code>pkey</code>:</dt>
+<dd>
+<code>certificate</code> に対応する秘密鍵(<a href="../class/OpenSSL=3a=3aPKey=3a=3aPKey.html">OpenSSL::PKey::PKey</a> のインスタンス)
+</dd>
+<dt class='method-param'>[PARAM] <code>extra_certs</code>:</dt>
+<dd>
+<code>certificate</code> に続けて送信する証明書チェイン(<a href="../class/OpenSSL=3a=3aX509=3a=3aCertificate.html">OpenSSL::X509::Certificate</a> の配列)
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>certificate</code> が公開鍵を含んでいない場合や、<code>pkey</code> が <code>certificate</code> の公開鍵と一致しない場合に発生します
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+証明書や秘密鍵の設定に失敗した場合に発生します
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="I_ALPN_PROTOCOL"><code>alpn_protocol -&gt; String | nil</code><span class="method-since-badge">Ruby 2.3.0 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/alpn_protocol.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-alpn_protocol">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ハンドシェイクの結果、Application-Layer Protocol Negotiation(ALPN)で最終的に選択されたプロトコルを表す文字列を返します。
+</p>
+<p>
+ALPN が使われなかった場合や、まだハンドシェイクが行われていない場合は nil を返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/alpn_protocols=3d.html">OpenSSL::SSL::SSLContext#alpn_protocols=</a>, <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/alpn_select_cb=3d.html">OpenSSL::SSL::SSLContext#alpn_select_cb=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_CERT"><code>cert -&gt; OpenSSL::X509::Certificate | nil</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/cert.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-cert">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+自分自身を証明する証明書を返します。
+</p>
+<p>
+自分自身を証明する証明書を使わなかった場合は nil を返します。
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/connect.html">OpenSSL::SSL::SSLSocket#connect</a> や <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/accept.html">OpenSSL::SSL::SSLSocket#accept</a>
+で SSL/TLS ハンドシェイクを行う前にこのメソッドを呼んだ場合も nil を返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/cert.html">OpenSSL::SSL::SSLContext#cert</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_CIPHER"><code>cipher -&gt; [String, String, Integer, Integer]</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/cipher.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-cipher">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+現在実際に使われている暗号の情報を配列で返します。
+</p>
+<p>
+返される配列の形式は以下の例のように [暗号名, TLS/SSLのバージョン, 鍵長, アルゴリズムで使われる bit 数] となります。
+</p>
+<pre class="highlight text"><code>["DES-CBC3-SHA", "TLSv1/SSLv3", 168, 168]
+</code></pre>
+<p>
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/connect.html">OpenSSL::SSL::SSLSocket#connect</a> や <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/accept.html">OpenSSL::SSL::SSLSocket#accept</a>
+で SSL/TLS ハンドシェイクを行う前にこのメソッドを呼ぶと nil を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_CLIENT_CA"><code>client_ca -&gt; [OpenSSL::X509::Name] | nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/client_ca.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-client_ca">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+クライアント証明書を要求する際に提示される CA のリストを、<a href="../class/OpenSSL=3a=3aX509=3a=3aName.html">OpenSSL::X509::Name</a> の配列で返します。
+</p>
+<p>
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/client_ca=3d.html">OpenSSL::SSL::SSLContext#client_ca=</a> とは異なり、<a href="../class/OpenSSL=3a=3aX509=3a=3aCertificate.html">OpenSSL::X509::Certificate</a> の配列ではなく、各 CA のサブジェクトの識別名(<a href="../class/OpenSSL=3a=3aX509=3a=3aName.html">OpenSSL::X509::Name</a>)の配列を返すことに注意してください。
+</p>
+<p>
+サーバモードでは <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/client_ca=3d.html">OpenSSL::SSL::SSLContext#client_ca=</a> で設定したリストを返します。クライアントモードでは、サーバから送られてきたクライアント CA のリストを返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/client_ca=3d.html">OpenSSL::SSL::SSLContext#client_ca=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_CLOSE_READ"><code>close_read -&gt; nil</code><span class="method-since-badge">Ruby 3.4 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/close_read.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-close_read">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+<code>self</code> の読み込み側を閉じます。
+</p>
+<p>
+OpenSSL には読み込み側だけを閉じる合理的な方法がないため、実際には何も行いません。ただし <a href="../class/IO.html">IO</a> との互換性のために用意されています。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/IO/i/close_read.html">IO#close_read</a>, <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/close_write.html">OpenSSL::SSL::SSLSocket#close_write</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_CLOSE_WRITE"><code>close_write -&gt; nil</code><span class="method-since-badge">Ruby 3.4 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/close_write.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-close_write">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+<code>self</code> の書き込み側を閉じます。
+</p>
+<p>
+相手に 'close_notify' アラートを送信しますが、相手からの 'close_notify' の応答は待ちません。
+</p>
+<p>
+動作は使われている OpenSSL のバージョンと TLS のプロトコルバージョンによって異なります。TLS 1.2 以前では、相手からの 'close_notify' を受信すると、<code>self</code> も 'close_notify' を返して即座に接続を閉じます。書き込みを待っているデータは破棄されます。そのため TLS 1.2 では、このメソッドの呼び出しによって接続全体が閉じられることになります。TLS 1.3 では、読み込み用に接続は開いたままになります。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/IO/i/close_write.html">IO#close_write</a>, <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/close_read.html">OpenSSL::SSL::SSLSocket#close_read</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_CONNECT"><code>connect(timeout: self.timeout) -&gt; self</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/connect.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-connect">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+TLS/SSl 通信をクライアントモードとして開始し、サーバとのハンドシェイクを実行します。
+</p>
+<p>
+<code>timeout</code> 秒以内にハンドシェイクが完了しない場合は例外 <a href="../class/IO=3a=3aTimeoutError.html">IO::TimeoutError</a> が発生します。
+<code>timeout</code> を省略した場合はラップされているソケットのタイムアウト
+(<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/timeout.html">OpenSSL::SSL::SSLSocket#timeout</a>)を使います。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>timeout</code>:</dt>
+<dd>
+ハンドシェイクのタイムアウトの秒数。nil を指定するとタイムアウトしません
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+ハンドシェイクに失敗した(VERIFY_PEER で証明書の検証に失敗した場合や、プロトコル合意に失敗したなど)
+場合に発生します
+</dd>
+<dt>[EXCEPTION] <code>IO::TimeoutError</code>:</dt>
+<dd>
+<code>timeout</code> 秒以内にハンドシェイクが完了しなかった場合に発生します
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/accept.html">OpenSSL::SSL::SSLSocket#accept</a>,
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/connect_nonblock.html">OpenSSL::SSL::SSLSocket#connect_nonblock</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_CONNECT_NONBLOCK"><code>connect_nonblock(exception: true) -&gt; self | :wait_readable | :wait_writable</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/connect_nonblock.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-connect_nonblock">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ノンブロッキング方式で
+TLS/SSL 通信をクライアントモードとして開始し、サーバとのハンドシェイクを実行します。
+</p>
+<p>
+IO が読み込み待ち、もしくは書き込み待ちになった場合は例外を発生させ、ハンドシェイクを中断します。IO が読み込み/書き込み可能状態になってからこのメソッドをもう一度呼ぶとハンドシェイクを再開します。
+</p>
+<p>
+<code>exception</code> に false を指定すると、読み込み待ち・書き込み待ちになった場合に例外を発生させる代わりに、それぞれシンボル <code>:wait_readable</code>・<code>:wait_writable</code> を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>exception</code>:</dt>
+<dd>
+false を指定すると、読み込み待ち・書き込み待ちの場合に例外ではなくシンボルを返します
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+ハンドシェイクに失敗した(VERIFY_PEER で証明書の検証に失敗した場合や、プロトコル合意に失敗したなど)
+場合に発生します
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+ソケットが読み込み/書き込み可能状態になるのを待つ必要がある場合に発生します。読み込み可能状態を待つ必要がある場合には <a href="../class/IO=3a=3aWaitReadable.html">IO::WaitReadable</a> を、書き込み可能状態を待つ必要がある場合には <a href="../class/IO=3a=3aWaitWritable.html">IO::WaitWritable</a> を、それぞれ extend した例外オブジェクトが生成されます。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/accept_nonblock.html">OpenSSL::SSL::SSLSocket#accept_nonblock</a>,
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/connect.html">OpenSSL::SSL::SSLSocket#connect</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_CONTEXT"><code>context -&gt; OpenSSL::SSL::SSLContext</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/context.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-context">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+SSLSocket オブジェクトを生成する時に渡されたコンテクストを返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/s/new.html">OpenSSL::SSL::SSLSocket.new</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_EXPORT_KEYING_MATERIAL"><code>export_keying_material(label, length, context = nil) -&gt; String</code><span class="method-since-badge">Ruby 3.2 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/export_keying_material.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-export_keying_material">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+<a class="external" href="https://tools.ietf.org/html/rfc5705">[RFC5705]</a> に従って、共有されているセッション鍵の材料をエクスポートします。
+</p>
+<p>
+TLS のマスターシークレットから <code>label</code>(と、指定した場合は <code>context</code>)を使って <code>length</code> バイトのデータを導出します。これは、TLS 接続の上位で追加の暗号鍵を安全に生成する場合などに使えます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>label</code>:</dt>
+<dd>
+鍵導出に使うラベルを表す文字列
+</dd>
+<dt class='method-param'>[PARAM] <code>length</code>:</dt>
+<dd>
+生成するデータのバイト数
+</dd>
+<dt class='method-param'>[PARAM] <code>context</code>:</dt>
+<dd>
+鍵導出に使う追加のコンテキスト文字列
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+鍵材料のエクスポートに失敗した場合に発生します
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="I_FINISHED_MESSAGE"><code>finished_message -&gt; String</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/finished_message.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-finished_message">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+直近に送信した Finished メッセージを返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/peer_finished_message.html">OpenSSL::SSL::SSLSocket#peer_finished_message</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_GROUP"><code>group -&gt; String | nil</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/group.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-group">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+現在の TLS セッションを確立する際の鍵共有に使われたグループの名前を返します。
+</p>
+<p>
+例えば <code>&quot;x25519&quot;</code> のような文字列を返します。
+</p>
+<p>
+OpenSSL 3.2 以降が必要です。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/groups=3d.html">OpenSSL::SSL::SSLContext#groups=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_HOSTNAME"><code>hostname -&gt; String | nil</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/hostname.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-hostname">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+TLS の Server Name Indication 拡張で利用するサーバのホスト名を返します。
+</p>
+<p>
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/hostname=3d.html">OpenSSL::SSL::SSLSocket#hostname=</a> で設定した値がそのまま返されます。
+</p>
+<p>
+設定していない場合は nil を返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/hostname=3d.html">OpenSSL::SSL::SSLSocket#hostname=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_HOSTNAME--3D"><code>hostname=(hostname)</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/hostname=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-hostname-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+TLS の Server Name Indication(SNI) 拡張で利用するサーバのホスト名を設定します。
+</p>
+<p>
+Server Name Indication については <a class="external" href="https://tools.ietf.org/html/rfc3546">[RFC3546]</a> を参照してください。
+</p>
+<p>
+このメソッドはハンドシェイク時にクライアント側がサーバ側にサーバのホスト名を伝えるために用います。そのため、クライアント側が <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/connect.html">OpenSSL::SSL::SSLSocket#connect</a> を呼ぶ前にこのメソッドでホスト名を指定する必要があります。
+</p>
+<p>
+hostname に nil を渡すと SNI 拡張を利用しません。
+</p>
+<p>
+サーバ側については <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/servername_cb=3d.html">OpenSSL::SSL::SSLContext#servername_cb=</a> を参照してください。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>hostname</code>:</dt>
+<dd>
+ホスト名文字列
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/hostname.html">OpenSSL::SSL::SSLSocket#hostname</a>,
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/servername_cb.html">OpenSSL::SSL::SSLContext#servername_cb</a>,
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/servername_cb=3d.html">OpenSSL::SSL::SSLContext#servername_cb=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_IO"><code>io -&gt; IO</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/io.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-io">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>to_io -&gt; IO</code></dt>
+<dd class="method-description">
+<p>
+SSLSocket オブジェクトを生成する時に渡されたソケットを返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/s/new.html">OpenSSL::SSL::SSLSocket.new</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_MAX_VERSION--3D"><code>max_version=(version)</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/max_version=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-max_version-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+この接続で使う SSL/TLS プロトコルバージョンの上限を設定します。
+</p>
+<p>
+指定できる値などは <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/min_version=3d.html">OpenSSL::SSL::SSLSocket#min_version=</a> と同様です。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>version</code>:</dt>
+<dd>
+設定するプロトコルバージョンの上限(整数の定数、シンボル、もしくは nil)
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+バージョンの設定に失敗した場合に発生します
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>version</code> が認識できない値の場合に発生します
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/min_version=3d.html">OpenSSL::SSL::SSLSocket#min_version=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_MIN_VERSION--3D"><code>min_version=(version)</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/min_version=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-min_version-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+この接続で使う SSL/TLS プロトコルバージョンの下限を設定します。
+</p>
+<p>
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/min_version=3d.html">OpenSSL::SSL::SSLContext#min_version=</a> と違い、この接続にだけ適用されます。指定できる値は同じです。ハンドシェイクを行う前に呼び出してください。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>version</code>:</dt>
+<dd>
+設定するプロトコルバージョンの下限(整数の定数、シンボル、もしくは nil)
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+バージョンの設定に失敗した場合に発生します
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>version</code> が認識できない値の場合に発生します
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/max_version=3d.html">OpenSSL::SSL::SSLSocket#max_version=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_NPN_PROTOCOL"><code>npn_protocol -&gt; String | nil</code><span class="method-since-badge">Ruby 2.0.0 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/npn_protocol.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-npn_protocol">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ハンドシェイクの結果、Next Protocol Negotiation(NPN)でクライアントが最終的に選択したプロトコルを表す文字列を返します。
+</p>
+<p>
+NPN が使われなかった場合や、まだハンドシェイクが行われていない場合は nil を返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/npn_protocols=3d.html">OpenSSL::SSL::SSLContext#npn_protocols=</a>, <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/npn_select_cb=3d.html">OpenSSL::SSL::SSLContext#npn_select_cb=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_PEER_CERT"><code>peer_cert -&gt; OpenSSL::X509::Certificate | nil</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/peer_cert.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-peer_cert">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+接続相手の証明書オブジェクトを返します。
+</p>
+<p>
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/connect.html">OpenSSL::SSL::SSLSocket#connect</a> や <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/accept.html">OpenSSL::SSL::SSLSocket#accept</a>
+で SSL/TLS ハンドシェイクを行う前にこのメソッドを呼ぶと nil を返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/peer_cert_chain.html">OpenSSL::SSL::SSLSocket#peer_cert_chain</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_PEER_CERT_CHAIN"><code>peer_cert_chain -&gt; [OpenSSL::X509::Certificate] | nil</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/peer_cert_chain.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-peer_cert_chain">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+接続相手の証明書チェインを <a href="../class/OpenSSL=3a=3aX509=3a=3aCertificate.html">OpenSSL::X509::Certificate</a> オブジェクトの配列で返します。
+</p>
+<p>
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/connect.html">OpenSSL::SSL::SSLSocket#connect</a> や <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/accept.html">OpenSSL::SSL::SSLSocket#accept</a>
+で SSL/TLS ハンドシェイクを行う前にこのメソッドを呼ぶと nil を返します。
+</p>
+<p>
+以下の順の配列を返します。
+</p>
+<pre class="highlight text"><code>[接続相手の証明書, 下位CAの証明書,... 中間CAの証明書]
+</code></pre>
+<p>
+ルート CA の証明書は含まれないことに注意してください。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/peer_cert.html">OpenSSL::SSL::SSLSocket#peer_cert</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_PEER_FINISHED_MESSAGE"><code>peer_finished_message -&gt; String</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/peer_finished_message.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-peer_finished_message">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+直近に受信した Finished メッセージを返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/finished_message.html">OpenSSL::SSL::SSLSocket#finished_message</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_PEER_SIGALG"><code>peer_sigalg -&gt; String | nil</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/peer_sigalg.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-peer_sigalg">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+TLS ハンドシェイクで接続相手が署名に使った署名アルゴリズムの名前を返します。
+</p>
+<p>
+<code>&quot;rsa_pss_rsae_sha256&quot;</code> のような、IANA に登録されている署名スキームの名前を返します。接続相手が署名していない場合(クライアント証明書を使わないクライアントと接続したサーバなど)は nil を返します。
+</p>
+<p>
+OpenSSL 3.5 以降が必要です。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/sigalg.html">OpenSSL::SSL::SSLSocket#sigalg</a>, <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/sigalgs=3d.html">OpenSSL::SSL::SSLContext#sigalgs=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_PENDING"><code>pending -&gt; Integer | nil</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/pending.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-pending">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+OpenSSL内部のバッファが保持している、直ちに読み取り可能なデータのバイト数を返します。
+</p>
+<p>
+ハンドシェイク開始前には nil を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_POST_CONNECTION_CHECK"><code>post_connection_check(hostname) -&gt; true</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/post_connection_check.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-post_connection_check">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+接続後検証を行います。
+</p>
+<p>
+検証に成功した場合は true を返し、失敗した場合は例外
+<a href="../class/OpenSSL=3a=3aSSL=3a=3aSSLError.html">OpenSSL::SSL::SSLError</a> を発生させます。
+</p>
+<p>
+OpenSSL の API では、
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/connect.html">OpenSSL::SSL::SSLSocket#connect</a> や <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/accept.html">OpenSSL::SSL::SSLSocket#accept</a>
+での検証は実用的には不完全です。
+CA が証明書に署名してそれが失効していないことしか確認しません。実用上は証明書に記載されている事項を見て、接続先が妥当であるかを確認する必要があります。通常は接続先ホストの FQDN と証明書に記載されている FQDN が一致しているかどうかを調べます。このメソッドはその FQDN のチェックを行ないます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>hostname</code>:</dt>
+<dd>
+チェックする FQDN の文字列
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+チェックに失敗した場合に発生します
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="I_SESSION"><code>session -&gt; OpenSSL::SSL::Session</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/session.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-session">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+利用している SSL セッションを <a href="../class/OpenSSL=3a=3aSSL=3a=3aSession.html">OpenSSL::SSL::Session</a>
+オブジェクトで返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/session=3d.html">OpenSSL::SSL::SSLSocket#session=</a>,
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/session_reused=3f.html">OpenSSL::SSL::SSLSocket#session_reused?</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_SESSION--3D"><code>session=(sess)</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/session=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-session-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ハンドシェイクで再利用する SSL セッションを設定します。
+</p>
+<p>
+このメソッドはクライアント側でのみ有用です。セッションを再利用する場合は、
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/connect.html">OpenSSL::SSL::SSLSocket#connect</a> を呼ぶ前にこのメソッドでセッションオブジェクト
+(<a href="../class/OpenSSL=3a=3aSSL=3a=3aSession.html">OpenSSL::SSL::Session</a> のインスタンス)
+を設定します。
+</p>
+<p>
+サーバ側の場合 <a href="../class/OpenSSL=3a=3aSSL=3a=3aSSLContext.html">OpenSSL::SSL::SSLContext</a> がキャッシュの保持と管理を行います。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>sess</code>:</dt>
+<dd>
+設定するセッション
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/session.html">OpenSSL::SSL::SSLSocket#session</a>,
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/session_reused=3f.html">OpenSSL::SSL::SSLSocket#session_reused?</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_SESSION_REUSED--3F"><code>session_reused? -&gt; bool</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/session_reused=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-session_reused-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+利用している SSL セッションが再利用されたものである場合に真を返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../class/OpenSSL=3a=3aSSL=3a=3aSession.html">OpenSSL::SSL::Session</a>,
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/session.html">OpenSSL::SSL::SSLSocket#session</a>,
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/session=3d.html">OpenSSL::SSL::SSLSocket#session=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_SIGALG"><code>sigalg -&gt; String | nil</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/sigalg.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-sigalg">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+TLS ハンドシェイクで自分側が署名に使った署名アルゴリズムの名前を返します。
+</p>
+<p>
+<code>&quot;rsa_pss_rsae_sha256&quot;</code> のような、IANA に登録されている署名スキームの名前を返します。自分側が署名していない場合(クライアント証明書を使わないクライアントなど)は nil を返します。
+</p>
+<p>
+OpenSSL 3.5 以降が必要です。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/peer_sigalg.html">OpenSSL::SSL::SSLSocket#peer_sigalg</a>, <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/sigalgs=3d.html">OpenSSL::SSL::SSLContext#sigalgs=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_SSL_SHUTDOWN"><code>ssl_shutdown -&gt; 0 | 1 | :wait_readable | :wait_writable</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/ssl_shutdown.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-ssl_shutdown">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+OpenSSL の <code>SSL_shutdown</code> 関数を 1 回呼び出します。
+</p>
+<p>
+<a href="../method/OpenSSL=3a=3aBuffering/i/close.html">OpenSSL::Buffering#close</a> や <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/close_write.html">OpenSSL::SSL::SSLSocket#close_write</a> が内部で使う低水準のメソッドです。ソケットは閉じず、<a href="../class/OpenSSL=3a=3aBuffering.html">OpenSSL::Buffering</a> の書き込みバッファも書き出しません。
+</p>
+<p>
+最初の呼び出しでは相手に close_notify アラートを送ります。送信しただけで相手の close_notify をまだ受信していなければ 0 を、受信も済んでいれば 1 を返します。もう一度呼び出すと相手の close_notify の受信を試み、受信できれば 1 を返します。
+</p>
+<p>
+このメソッドはブロックしません。ソケットの準備ができていない場合は <code>:wait_readable</code> または <code>:wait_writable</code> を返します。
+</p>
+<p>
+ほとんどの場合、このメソッドはアラートの送信にだけ使えば十分です。相手のアラートは、終端に達するまでソケットから読み込めば受け取れます。
+</p>
+<dl>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+ハンドシェイクを開始する前に呼び出した場合や、回復できないエラーが起きた場合に発生します
+</dd>
+<dt>[EXCEPTION] <code>SystemCallError</code>:</dt>
+<dd>
+ソケットへの入出力でエラーが起きた場合に発生します
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="I_SSL_VERSION"><code>ssl_version -&gt; String</code><span class="method-since-badge">Ruby 2.0.0 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/ssl_version.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-ssl_version">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+コネクションで使われている SSL/TLS のバージョンを表す文字列を返します。
+</p>
+<p>
+例えば &quot;TLSv1.2&quot; のような文字列を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_STATE"><code>state -&gt; String</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/state.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-state">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+現在の状態をアルファベット 6 文字の文字列で返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_SYNC_CLOSE"><code>sync_close -&gt; bool</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/sync_close.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-sync_close">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+SSLSocket を close するときにラップしているソケットも close するかどうかを返します。
+</p>
+<p>
+true でソケットも close します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_SYNC_CLOSE--3D"><code>sync_close=(bool)</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/sync_close=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-sync_close-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+SSLSocket を close するときにラップしているソケットも close するかどうかを設定します。
+</p>
+<p>
+true でソケットも close するようになります。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>bool</code>:</dt>
+<dd>
+設定する真偽値
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="I_SYSCLOSE"><code>sysclose -&gt; nil</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/sysclose.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-sysclose">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+接続を閉じます。相手に'close notify'を送ります。
+</p>
+<p>
+このメソッドは openssl ライブラリ内で管理しているバッファをフラッシュせずに接続を閉じます。そのため、通常はこれではなく <a href="../method/OpenSSL=3a=3aBuffering/i/close.html">OpenSSL::Buffering#close</a> を呼ぶべきです。
+</p>
+<p>
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/sync_close.html">OpenSSL::SSL::SSLSocket#sync_close</a> が真である場合はこのメソッドを呼びだした時点で自身が保持しているソケットを同時に閉じます。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_SYSREAD"><code>sysread(length, buf=nil) -&gt; String</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/sysread.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-sysread">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+データをバッファを経由せずに暗号化通信路から読み込み、読み込んだデータを文字列で返します。
+</p>
+<p>
+基本的にはこのメソッドは使わず、<a href="../class/OpenSSL=3a=3aBuffering.html">OpenSSL::Buffering</a> のメソッドを使ってデータを読み込むべきです。
+</p>
+<p>
+length で読み込むバイト数を指定します。
+</p>
+<p>
+bufに文字列を指定するとその文字列のメモリ領域にデータを直接書き込み、その String オブジェクトを返します。
+</p>
+<p>
+<a href="../method/IO/i/sysread.html">IO#sysread</a> と同様です。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>length</code>:</dt>
+<dd>
+読み込むバイト数を指定します
+</dd>
+<dt class='method-param'>[PARAM] <code>buf</code>:</dt>
+<dd>
+データを書き込むバッファ
+</dd>
+<dt>[EXCEPTION] <code>EOFError</code>:</dt>
+<dd>
+入力が終端に達した場合に発生します
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+読み込みに失敗した場合に発生します
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="I_SYSWRITE"><code>syswrite(string) -&gt; Integer</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/syswrite.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-syswrite">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+データをバッファを経由せずに暗号化通信路に書き込みます。
+</p>
+<p>
+書き込んだバイト数を整数で返します。
+</p>
+<p>
+基本的にはこのメソッドは使わず、<a href="../class/OpenSSL=3a=3aBuffering.html">OpenSSL::Buffering</a> のメソッドを使ってデータを書き込むべきです。
+</p>
+<p>
+<a href="../method/IO/i/syswrite.html">IO#syswrite</a> と同様です。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>string</code>:</dt>
+<dd>
+書き込むデータ文字列
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+書き込みに失敗した場合に発生します
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="I_TIMEOUT"><code>timeout -&gt; Numeric | nil</code><span class="method-since-badge">Ruby 3.4.0 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/timeout.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-timeout">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>timeout=(numeric)</code></dt>
+<dd class="method-description">
+<p>
+ラップされているソケットに設定されている入出力のタイムアウトを秒単位で取得・設定します。
+</p>
+<p>
+<a href="../method/IO/i/timeout.html">IO#timeout</a>, <a href="../method/IO/i/timeout=3d.html">IO#timeout=</a> と同様です。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>numeric</code>:</dt>
+<dd>
+タイムアウトの秒数。nil を指定するとタイムアウトを解除します
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="I_TMP_KEY"><code>tmp_key -&gt; OpenSSL::PKey::PKey | nil</code><span class="method-since-badge">Ruby 2.4.0 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/tmp_key.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-tmp_key">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+Forward Secrecy(前方秘匿性)を持つ暗号スイートが使われた場合の、一時的な鍵を返します。
+</p>
+<p>
+Forward Secrecy を持つ暗号スイートが使われなかった場合は nil を返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/ecdh_curves=3d.html">OpenSSL::SSL::SSLContext#ecdh_curves=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_VERIFY_RESULT"><code>verify_result -&gt; Integer</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/verify_result.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/OpenSSL/SSL/SSLSocket.html#method-i-verify_result">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+検証結果のエラーコードを整数値で返します。
+</p>
+<p>
+エラーコードの整数値は <a href="../class/OpenSSL=3a=3aX509.html">OpenSSL::X509</a> に定数が定義されています。詳しくは <a href="../class/OpenSSL=3a=3aX509.html#verify_error">OpenSSL::X509/検証時エラー定数</a> を見てください。検証に成功した場合は <a href="../method/OpenSSL=3a=3aX509/c/V_OK.html">OpenSSL::X509::V_OK</a> を返します。
+</p>
+</dd>
+
+
+</dl>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

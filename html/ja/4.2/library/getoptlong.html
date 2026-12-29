@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/library/getoptlong.html">
+
+<title>library getoptlong (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="getoptlong は、GNU の getopt_long() とまったく同じ方式でコマンド行オプションの解析を行う Ruby のライブラリです。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/getoptlong.html","name":"getoptlongライブラリ","position":3}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        getoptlongライブラリ
+      </li>
+    </ol>
+  </nav>
+
+<h1>library getoptlong</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/getoptlong.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+<h2>要約</h2>
+<p>
+getoptlong は、GNU の getopt_long() とまったく同じ方式でコマンド行オプションの解析を行う Ruby のライブラリです。
+</p>
+<h2 >GNU getopt_long() とは?</h2>
+<p>
+GNU getopt_long() は、コマンド行オプションの解析を行う C の関数です。多くの GNU ソフトウェアがこの関数を使用しています。GNU getopt_long() そして getoptlong には、以下のような特徴があります。
+</p>
+<ul>
+<li>伝統的な一文字オプションに加えて、長いオプションに対応しています。長
+いオプションは <code>-</code> の代わりに <code>--</code> で始まります (例: <code>--version</code>)。</li>
+<li>長いオプションは、一意に定まる限り後方を省略できます
+(例: <code>--version</code> は、<code>--ver</code> と略すことができます。ただし、他のオプ
+ション名が <code>--ver</code> で始まらない場合に限ります)。</li>
+<li>特殊な引数 <code>--</code> によって、オプションの解析を強制的に終了します。</li>
+</ul>
+<h2 >順序形式 (ordering)</h2>
+<p>
+GNU getopt_long() および getoptlong.rb には、<code>REQUIRE_ORDER</code>,
+<code>PERMUTE</code>, <code>RETURN_IN_ORDER</code> という、3 つの「順序形式」が用意されています。それぞれの処理形式は、非オプション引数についての扱い方が異なります。
+</p>
+<ul>
+<li>REQUIRE_ORDER:
+非オプション引数の後に来たオプションは、オプションとして認識しません。
+最初に非オプション引数が現れた時点で、オプションの解析処理を中止します。</li>
+<li>PERMUTE:
+コマンド行引数の内容を、走査した順に入れ替え、最終的にはすべての非オプ
+ションを末尾に寄せます。この方式では、オプションはどの順序で書いても良
+いことになります。これは、たとえプログラム側でそうなることを期待しなく
+ても、そうなります。この方式がデフォルトです。</li>
+<li>RETURN_IN_ORDER:
+オプションと他の非オプション引数はどんな順序で並んでも良いが、お互いの
+順序は保持したままにしたいというプログラムのための形式です。</li>
+</ul>
+<h2 >POSIXLY_CORRECT</h2>
+<p>
+環境変数 POSIXLY_CORRECT が定義されていると、処理形式に <code>PERMUTE</code> を選択していても、REQUIRE_ORDER 形式で処理されます。
+</p>
+<h2 >使い方</h2>
+<p>
+あなたの作ったプログラムのヘルプメッセージが、次のようになっているものとします。
+</p>
+<pre class="highlight text"><code>Usage: command [option...]
+Options:
+  -m SIZE  --max-size SIZE    Set maximum size
+  -q  --quiet  --silence      Suppress all warnings
+  --help                      Output this help, then exit
+  --version                   Output version number, then exit
+</code></pre>
+<p>
+まず、<code>getoptlong.rb</code> を Ruby で書かれたあなたのプログラムに取り込みます。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'getoptlong'</span>
+</code></pre>
+<p>
+getoptlong はクラスを提供します。クラスの名前は GetoptLong です。
+<a href="../class/GetoptLong.html">GetoptLong</a> クラスのオブジェクトを生成します。
+</p>
+<pre class="highlight ruby"><code>parser <span class="o">=</span> <span class="no">GetoptLong</span><span class="p">.</span><span class="nf">new</span>
+</code></pre>
+<p>
+そして、set_options メソッドを呼び出し、この parser にオプションをセットします。
+</p>
+<pre class="highlight ruby"><code>parser<span class="p">.</span><span class="nf">set_options</span><span class="p">(</span>
+    <span class="p">[</span><span class="s1">'--max-size'</span>,           <span class="s1">'-m'</span>, <span class="no">GetoptLong</span><span class="o">::</span><span class="no">REQUIRED_ARGUMENT</span><span class="p">]</span>,
+    <span class="p">[</span><span class="s1">'--quiet'</span>, <span class="s1">'--silence'</span>, <span class="s1">'-q'</span>, <span class="no">GetoptLong</span><span class="o">::</span><span class="no">NO_ARGUMENT</span><span class="p">]</span>,
+    <span class="p">[</span><span class="s1">'--help'</span>,                     <span class="no">GetoptLong</span><span class="o">::</span><span class="no">NO_ARGUMENT</span><span class="p">]</span>,
+    <span class="p">[</span><span class="s1">'--version'</span>,                  <span class="no">GetoptLong</span><span class="o">::</span><span class="no">NO_ARGUMENT</span><span class="p">]</span><span class="p">)</span>
+</code></pre>
+<p>
+getopts モジュールが行っているように、与えられたオプションを
+<code>$OPT_...</code> という定数に入れたいときは、次のコードをあなたのプログラムに足して下さい。
+</p>
+<pre class="highlight ruby"><code><span class="k">begin</span>
+   parser<span class="p">.</span><span class="nf">each_option</span> <span class="k">do</span> <span class="o">|</span><span class="nb">name</span>, arg<span class="o">|</span>
+      <span class="nb">eval</span> <span class="s2">"</span><span class="s2">$OPT_</span><span class="si">#{</span><span class="n">name</span><span class="p">.</span><span class="nf">sub</span><span class="p">(</span><span class="sr">/^--/</span>, <span class="s1">''</span><span class="p">)</span><span class="p">.</span><span class="nf">gsub</span><span class="p">(</span><span class="sr">/-/</span>, <span class="s1">'_'</span><span class="p">)</span><span class="p">.</span><span class="nf">upcase</span><span class="si">}</span><span class="s2"> = '</span><span class="si">#{</span><span class="n">arg</span><span class="si">}</span><span class="s2">'</span><span class="s2">"</span>
+   <span class="k">end</span>
+<span class="k">rescue</span>
+   <span class="nb">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="k">end</span>
+</code></pre>
+<p>
+each_option メソッドは、常にオプション名を「正式名 (canonical name)」の形で返してきます。「正式名」とは、<code>set_options</code> へ渡した個々の引数において、一番左にあるオプション名のことです。たとえば、<code>--quiet</code> は、
+<code>-q</code> と <code>--silence</code> の正式名になります。したがって、この節の例で定義される可能性があるのは、<code>$OPT_MAX_SIZE</code>, <code>$OPT_QUIET</code>, <code>$OPT_HELP</code>,
+<code>$OPT_VERSION</code> です。後方が省略されたオプションが与えられたときも、対応する正式名に変換されます。
+</p>
+<h2 >順序形式の設定</h2>
+<p>
+先に記したように、順序形式のデフォルトは <code>PERMUTE</code> です。順序形式を変えるには <code>ordering=</code> メソッドを用います。
+</p>
+<pre class="highlight ruby"><code>parser<span class="p">.</span><span class="nf">ordering</span> <span class="o">=</span> <span class="no">GetoptLong</span><span class="o">::</span><span class="no">REQUIRE_ORDER</span>
+</code></pre>
+<h2 >エラー</h2>
+<p>
+オプションの処理中は、次のような理由でエラーが発生します。
+</p>
+<ul>
+<li>与えれたオプションは名前の後方が省略されていると思われるが、一意に決
+まらない</li>
+<li>知らないオプションが与えられた</li>
+<li>与えられたオプションには引数が欠けている</li>
+<li>与えられたオプションには引数が伴っているが、そのオプションは引数をと
+らない</li>
+</ul>
+<p>
+エラーが発生した場合、「静粛 (quiet)」フラグが設定されていなければ、標準エラー出力にエラーメッセージが出力され、例外が発生します。例外には、エラーメッセージも渡されます。
+</p>
+<p>
+一旦エラーが起きてしまうと、続きのオプションを得ようとする試みはすべて失敗します。<code>GetoptLong</code> には、エラーを解除する方法はありません。言い換えると、エラーが起きたら、オプションの処理は諦めなければなりません。
+</p>
+<h2 >静粛フラグ</h2>
+<p>
+エラーが発生すると、デフォルトではエラーメッセージが標準エラー出力に出力されます。「静粛 (quiet)」フラグを設定すると、エラーメッセージの出力は抑制されます。
+</p>
+<pre class="highlight ruby"><code>parser<span class="p">.</span><span class="nf">quiet</span> <span class="o">=</span> <span class="k">true</span>
+</code></pre>
+
+
+<h2>クラス</h2>
+<table class="entries libraries">
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/GetoptLong.html">GetoptLong</a>
+</td>
+<td class="description"><p>
+GNU getopt_long() を Ruby で模したクラスです。
+</p>
+</td>
+</tr>
+
+</table>
+
+<h2>例外クラス</h2>
+<table class="entries libraries">
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/GetoptLong=3a=3aError.html">GetoptLong::Error</a>
+</td>
+<td class="description"><p>
+このライブラリで発生する例外の基底クラスです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 1.0em;">
+<span style="display:none">&nbsp;</span>
+<a href="../class/GetoptLong=3a=3aAmbiguousOption.html">GetoptLong::AmbiguousOption</a>
+</td>
+<td class="description"><p>
+与えられたオプションは名前の後方が省略されていると思われるが、一意に決まらない場合に発生する例外です。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 1.0em;">
+<span style="display:none">&nbsp;</span>
+<a href="../class/GetoptLong=3a=3aInvalidOption.html">GetoptLong::InvalidOption</a>
+</td>
+<td class="description"><p>
+知らないオプションが与えられた場合に発生する例外です。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 1.0em;">
+<span style="display:none">&nbsp;</span>
+<a href="../class/GetoptLong=3a=3aMissingArgument.html">GetoptLong::MissingArgument</a>
+</td>
+<td class="description"><p>
+与えられたオプションに引数が欠けている場合に発生する例外です。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 1.0em;">
+<span style="display:none">&nbsp;</span>
+<a href="../class/GetoptLong=3a=3aNeedlessArgument.html">GetoptLong::NeedlessArgument</a>
+</td>
+<td class="description"><p>
+与えられたオプションは引数を伴っているが、そのオプションが引数をとらない場合に発生する例外です。
+</p>
+</td>
+</tr>
+
+</table>
+
+
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/getoptlong.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

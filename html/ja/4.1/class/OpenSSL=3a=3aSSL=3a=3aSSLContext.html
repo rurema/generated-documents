@@ -31,6 +31,10 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
+<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.11.1-1/ruby-4.1.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
 </head>
 <body>
 
@@ -136,6 +140,8 @@ verify_mode= と options= で指定できる定数に関しては <a href="../cl
 <dt>特異メソッド</dt>
 <dd>
 <ul class="class-toc">
+
+<li><a href="#S_DTLS">dtls</a></li>
 
 <li><a href="#S_NEW">new</a></li>
 
@@ -272,6 +278,8 @@ verify_mode= と options= で指定できる定数に関しては <a href="../cl
 
 <li><a href="#I_SIGALGS--3D">sigalgs=</a></li>
 
+<li><a href="#I_SRTP_PROFILES--3D">srtp_profiles=</a></li>
+
 <li><a href="#I_SSL_TIMEOUT">ssl_timeout</a></li>
 
 <li><a href="#I_SSL_TIMEOUT--3D">ssl_timeout=</a></li>
@@ -354,6 +362,24 @@ verify_mode= と options= で指定できる定数に関しては <a href="../cl
 
 <h2>特異メソッド</h2>
 <dl>
+
+<dt class="method-heading" id="S_DTLS"><code>dtls -&gt; OpenSSL::SSL::SSLContext</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/s/dtls.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/OpenSSL/SSL/SSLContext.html#method-c-dtls">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/SSL__SSLContext.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+DTLS 用の SSL コンテキストオブジェクトを生成します。
+</p>
+<p>
+生成したコンテキストは <a href="../class/OpenSSL=3a=3aSSL=3a=3aDTLSSocket.html">OpenSSL::SSL::DTLSSocket</a> で使います。
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/min_version=3d.html">OpenSSL::SSL::SSLContext#min_version=</a> や <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/max_version=3d.html">OpenSSL::SSL::SSLContext#max_version=</a> には、<code>:DTLS1_2</code> のような DTLS のバージョンを指定します。
+</p>
+<p>
+OpenSSL 3.2 以降で DTLS が有効な場合にのみ利用できます。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aDTLSSocket/s/new.html">OpenSSL::SSL::DTLSSocket.new</a>
+</p>
+</dd>
+
 
 <dt class="method-heading" id="S_NEW"><code>new(ssl_method) -&gt; OpenSSL::SSL::SSLContext</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/s/new.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/OpenSSL/SSL/SSLContext.html#method-c-new">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/SSL__SSLContext.md">edit</a>]</span></dt>
 <dt class="method-heading"><code>new -&gt; OpenSSL::SSL::SSLContext</code></dt>
@@ -442,7 +468,7 @@ SSLv2 は無効化して SSLv3 と TLSv1 の両方を有効化するためには
 証明書や秘密鍵の設定に失敗した場合に発生します
 </dd>
 </dl>
-<pre class="highlight ruby"><code><span class="n">ctx</span><span class="p">.</span><span class="nf">add_certificate</span><span class="p">(</span><span class="n">rsa_cert</span><span class="p">,</span> <span class="n">rsa_pkey</span><span class="p">,</span> <span class="p">[</span><span class="n">ca_intermediate_cert</span><span class="p">])</span>
+<pre class="highlight ruby"><code>ctx<span class="p">.</span><span class="nf">add_certificate</span><span class="p">(</span>rsa_cert, rsa_pkey, <span class="p">[</span>ca_intermediate_cert<span class="p">]</span><span class="p">)</span>
 </code></pre>
 <p>
 [SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/cert=3d.html">OpenSSL::SSL::SSLContext#cert=</a>, <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/key=3d.html">OpenSSL::SSL::SSLContext#key=</a>, <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/extra_chain_cert=3d.html">OpenSSL::SSL::SSLContext#extra_chain_cert=</a>
@@ -545,6 +571,9 @@ ALPN 拡張でクライアントが提示したプロトコルの中から、サ
 <p>
 デフォルトは nil です。
 </p>
+<p>
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/cert_store=3d.html">OpenSSL::SSL::SSLContext#cert_store=</a> との併用は非推奨です。併用すると <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/setup.html">OpenSSL::SSL::SSLContext#setup</a> の際に警告が出て、<code>ca</code> のファイルの証明書は <code>cert_store</code> に指定した証明書ストアに追加されます。将来のバージョンではエラーになる予定です。代わりに <a href="../method/OpenSSL=3a=3aX509=3a=3aStore/i/add_file.html">OpenSSL::X509::Store#add_file</a> で証明書ストアに追加し、<code>cert_store</code> だけを設定してください。
+</p>
 <dl>
 <dt class='method-param'>[PARAM] <code>ca</code>:</dt>
 <dd>
@@ -578,6 +607,9 @@ CA証明書ファイルのパス文字列
 </p>
 <p>
 そのディレクトリに含まれる証明書のファイル名は証明書のハッシュ値文字列でなければなりません。
+</p>
+<p>
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/cert_store=3d.html">OpenSSL::SSL::SSLContext#cert_store=</a> との併用は非推奨です。併用すると <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/setup.html">OpenSSL::SSL::SSLContext#setup</a> の際に警告が出て、<code>ca</code> のディレクトリは <code>cert_store</code> に指定した証明書ストアの検索対象に追加されます。将来のバージョンではエラーになる予定です。代わりに <a href="../method/OpenSSL=3a=3aX509=3a=3aStore/i/add_path.html">OpenSSL::X509::Store#add_path</a> で証明書ストアに追加し、<code>cert_store</code> だけを設定してください。
 </p>
 <dl>
 <dt class='method-param'>[PARAM] <code>ca</code>:</dt>
@@ -648,6 +680,9 @@ CA 証明書ファイルを含むディレクトリ名文字列
 通常は <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/ca_path=3d.html">OpenSSL::SSL::SSLContext#ca_path=</a> や
 <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/ca_file=3d.html">OpenSSL::SSL::SSLContext#ca_file=</a> で証明書を設定しますが、
 CRL を使いたいなど、より詳細な設定をしたい場合にはこれを使います。
+</p>
+<p>
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/ca_file=3d.html">OpenSSL::SSL::SSLContext#ca_file=</a> や <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/ca_path=3d.html">OpenSSL::SSL::SSLContext#ca_path=</a> との併用は非推奨です。併用すると <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/setup.html">OpenSSL::SSL::SSLContext#setup</a> の際に警告が出ます。
 </p>
 <p>
 デフォルトは nil (証明書ストアを指定しない)です。
@@ -814,7 +849,7 @@ TLS 1.3 で使う共通鍵暗号の一覧を設定します。
 とその秘密鍵(<a href="../class/OpenSSL=3a=3aPKey=3a=3aPKey.html">OpenSSL::PKey::PKey</a>)のペアの配列を返さなければなりません。
 </p>
 <p>
-証明書と鍵が見付からない場合は nil を返してください。また、このコールバック内で例外が発生すると、適当な証明書が見付からなかったと判断されます。このとき例外は OpenSSL のライブラリによって握り潰されてしまいます。
+証明書と鍵が見付からない場合は nil を返してください。また、このコールバック内で例外が発生するとハンドシェイクは失敗し、その例外は <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/connect.html">OpenSSL::SSL::SSLSocket#connect</a> などの呼び出し元に送出されます。
 </p>
 <p>
 デフォルトは nil で、コールバックなしを意味します。この場合はクライアント証明書は利用されません。
@@ -1699,6 +1734,32 @@ TLS クライアントの場合、この一覧は ClientHello メッセージの
 </dd>
 
 
+<dt class="method-heading" id="I_SRTP_PROFILES--3D"><code>srtp_profiles=(profiles)</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/srtp_profiles=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/OpenSSL/SSL/SSLContext.html#method-i-srtp_profiles-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/SSL__SSLContext.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+DTLS の <code>use_srtp</code> 拡張(<a class="external" href="https://tools.ietf.org/html/rfc5764">[RFC5764]</a>)で使う SRTP プロテクションプロファイルのリストを設定します。
+</p>
+<p>
+このリストは DTLS の接続でのみ使われます。ハンドシェイクで選ばれたプロファイルは <a href="../method/OpenSSL=3a=3aSSL=3a=3aDTLSSocket/i/srtp_profile.html">OpenSSL::SSL::DTLSSocket#srtp_profile</a> で取得できます。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'openssl'</span>
+ctx <span class="o">=</span> <span class="no">OpenSSL</span><span class="o">::</span><span class="no">SSL</span><span class="o">::</span><span class="no">SSLContext</span><span class="p">.</span><span class="nf">dtls</span>
+ctx<span class="p">.</span><span class="nf">srtp_profiles</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">SRTP_AEAD_AES_128_GCM:SRTP_AES128_CM_SHA1_80</span><span class="s2">"</span>
+</code></pre>
+<dl>
+<dt class='method-param'>[PARAM] <code>profiles</code>:</dt>
+<dd>
+コロン区切りのプロファイル名の文字列
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+設定に失敗した場合(未知のプロファイル名を指定した場合など)に発生します
+</dd>
+</dl>
+</dd>
+
+
 <dt class="method-heading" id="I_SSL_TIMEOUT"><code>timeout -&gt; Integer | nil</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/ssl_timeout.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/OpenSSL/SSL/SSLContext.html#method-i-ssl_timeout">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/SSL__SSLContext.md">edit</a>]</span></dt>
 <dt class="method-heading"><code>ssl_timeout -&gt; Integer | nil</code></dt>
 <dd class="method-description">
@@ -1763,10 +1824,10 @@ nil を指定すると OpenSSL のデフォルトのタイムアウト秒数(300
 <p>
 <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/tmp_dh_callback=3d.html">OpenSSL::SSL::SSLContext#tmp_dh_callback=</a> よりもこちらの利用が推奨されます。
 </p>
-<pre class="highlight ruby"><code><span class="n">ctx</span> <span class="o">=</span> <span class="no">OpenSSL</span><span class="o">::</span><span class="no">SSL</span><span class="o">::</span><span class="no">SSLContext</span><span class="p">.</span><span class="nf">new</span>
-<span class="n">ctx</span><span class="p">.</span><span class="nf">tmp_dh</span> <span class="o">=</span> <span class="no">OpenSSL</span><span class="o">::</span><span class="no">PKey</span><span class="o">::</span><span class="no">DH</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="mi">2048</span><span class="p">)</span>
-<span class="n">svr</span> <span class="o">=</span> <span class="no">OpenSSL</span><span class="o">::</span><span class="no">SSL</span><span class="o">::</span><span class="no">SSLServer</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="n">tcp_svr</span><span class="p">,</span> <span class="n">ctx</span><span class="p">)</span>
-<span class="no">Thread</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> <span class="n">svr</span><span class="p">.</span><span class="nf">accept</span> <span class="p">}</span>
+<pre class="highlight ruby"><code>ctx <span class="o">=</span> <span class="no">OpenSSL</span><span class="o">::</span><span class="no">SSL</span><span class="o">::</span><span class="no">SSLContext</span><span class="p">.</span><span class="nf">new</span>
+ctx<span class="p">.</span><span class="nf">tmp_dh</span> <span class="o">=</span> <span class="no">OpenSSL</span><span class="o">::</span><span class="no">PKey</span><span class="o">::</span><span class="no">DH</span><span class="p">.</span><span class="nf">generate</span><span class="p">(</span><span class="mi">2048</span><span class="p">)</span>
+svr <span class="o">=</span> <span class="no">OpenSSL</span><span class="o">::</span><span class="no">SSL</span><span class="o">::</span><span class="no">SSLServer</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>tcp_svr, ctx<span class="p">)</span>
+<span class="no">Thread</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> svr<span class="p">.</span><span class="nf">accept</span> <span class="p">}</span>
 </code></pre>
 <dl>
 <dt class='method-param'>[PARAM] <code>pkey</code>:</dt>
@@ -1873,6 +1934,9 @@ cb に nil を指定するとデフォルトのパラメータが利用されま
 2つめは検証後の状態を保存した
 <a href="../class/OpenSSL=3a=3aX509=3a=3aStoreContext.html">OpenSSL::X509::StoreContext</a> オブジェクトです。このコールバックには2つの役割があります。1つ目はコンテキストオブジェクトを調べることで詳細なエラー情報を得ることです。2つ目は検証をカスタマイズすることです。このコールバックが true を返すと、たとえ
 OpenSSL が検証失敗と判定しても、検証が成功したものと判断し証明書チェインの検証を続けます。逆に false を返すと、検証が失敗したものとみなされ検証を停止し、検証メソッドは検証失敗を返します。詳細なエラー情報を得たいだけの場合はコールバックは第一引数をそのまま返すようにしてください。
+</p>
+<p>
+コールバック内で例外が発生すると検証は中断され、その例外は <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/connect.html">OpenSSL::SSL::SSLSocket#connect</a> や <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/accept.html">OpenSSL::SSL::SSLSocket#accept</a> などの呼び出し元に送出されます。
 </p>
 <p>
 nil を設定するとデフォルトのコールバック(単に第一引数をそのまま返すだけ)

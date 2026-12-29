@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/library/rake.html">
+
+<title>library rake (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="Rake というコマンドラインツールを扱うライブラリです。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/rake.html","name":"rakeライブラリ","position":3}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        rakeライブラリ
+      </li>
+    </ol>
+  </nav>
+
+<h1>library rake</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/rake.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+<h2>要約</h2>
+<p>
+Rake というコマンドラインツールを扱うライブラリです。
+</p>
+<h2 >Rake とは</h2>
+<p>
+Rake は Make によく似た機能を持つ Ruby で書かれたシンプルなビルドツールです。
+</p>
+<p>
+Rake は以下のような特徴を持っています。
+</p>
+<ul>
+<li>Rakefile (Rake における Makefile) は標準的な Ruby の文法で書くことができます。
+XML ファイルを編集する必要はありませんし、Makefile の風変わりな文法 (タブだっけ？スペースだっけ？) に頭を悩ませる必要もありません。</li>
+<li>ユーザは必須条件をタスクに指定できます。</li>
+<li>Rake は暗黙のタスクを合成することをサポートしています。</li>
+<li>配列のように振る舞うフレキシブルな FileList メソッドがあります。
+FileList はファイル名やパス名を扱うのに便利です。</li>
+<li>Rakefile をより簡単に作成するためにこのライブラリにはいくつかのタスクが同梱されています。</li>
+</ul>
+<p>
+[SEE_ALSO] <a class="external" href="http://www.opengroup.org/onlinepubs/009695399/utilities/make.html">make(1)</a>
+</p>
+<h2 >Rake コマンドの使い方</h2>
+<pre class="highlight console"><code><span class="gp">$</span><span class="w"> </span>rake <span class="nt">--help</span>
+<span class="go">rake [-f rakefile] {options} targets...
+Options are ...
+    -C, --classic-namespace       トップレベルに Task, FileTask を定義します。
+                                  過去との互換性のためのオプションです。
+    -D, --describe [PATTERN]      パターンにマッチしたタスクの詳細を表示して終了します。
+                                  パターンは省略可能です。
+    -n, --dry-run                 アクションを実行せずにタスクを実行します。
+    -e, --execute CODE            Ruby のコードを実行して終了します。
+    -p, --execute-print CODE      Ruby のコードを実行して結果を表示して終了します。
+    -E, --execute-continue CODE   Ruby のコードを実行してから、タスクを実行します。
+    -I, --libdir LIBDIR           ロードパスに LIBDIR を含めます。
+    -P, --prereqs                 タスクの依存関係を表示して終了します。
+    -q, --quiet                   標準出力にログメッセージを表示しません。
+    -f, --rakefile [FILE]         FILE を Rakefile として使用します。
+    -R, --rakelibdir RAKELIBDIR   RAKELIBDIR にある *.rake ファイルを自動的にインポートします。
+        --rakelib                 デフォルトは rakelib です。
+    -r, --require MODULE          Rakefile を実行する前に MODULE を require します。
+        --rules                   ルールの解決を追跡します。
+    -N, --no-search, --nosearch   親ディレクトリの Rakefile を検索しません。
+    -s, --silent                  --quiet に似ていますが、ディレクトリも表示しません。
+    -g, --system                  システム全体の Rakefile を使用します。('~/.rake/*.rake')
+    -G, --no-system, --nosystem   システム全体の Rakefile を使用しません。
+    -T, --tasks [PATTERN]         パターンにマッチしたタスクの短い説明を表示して終了します。
+                                  パターンは省略可能です。
+    -t, --trace                   全てのバックトレースを表示します。
+    -v, --verbose                 標準出力にログメッセージを表示します (デフォルト)。
+    -V, --version                 このプログラムのバージョンを表示します。
+    -h, -H, --help                このメッセージを表示します。
+</span></code></pre>
+<h2 >Rake ファイルの書き方</h2>
+<p>
+一から全て自分で書くことも出来ますが、あらかじめ定義されているタスクを使用すると比較的複雑なタスクも簡単に定義できます。また、ルールやファイルタスクをうまく使うとタスクを簡潔に書くことが出来る場合があります。Rakefile は普通の Ruby スクリプトと同じ文法で書くことができるので工夫次第で Ruby にできることなら何でもできます。
+</p>
+<span class="caption">簡単な例</span>
+<pre class="highlight ruby"><code>task <span class="ss">:hello</span> <span class="k">do</span>
+  <span class="nb">puts</span> <span class="s1">'do task hello!'</span>
+<span class="k">end</span>
+</code></pre>
+<span class="caption">動的にタスクを定義する例</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'rake/testtask'</span>
+<span class="nb">require</span> <span class="s1">'rake/clean'</span>    <span class="c1"># clean, clobber の二つのタスクを定義
+</span>task <span class="ss">:default</span> <span class="o">=&gt;</span> <span class="p">[</span><span class="ss">:test</span><span class="p">]</span>
+  
+<span class="mi">1</span><span class="p">.</span><span class="nf">upto</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span> <span class="k">do</span> <span class="o">|</span>n<span class="o">|</span>
+  <span class="no">Rake</span><span class="o">::</span><span class="no">TestTask</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"</span><span class="s2">test_step</span><span class="si">#{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="k">do</span> <span class="o">|</span>t<span class="o">|</span>
+    t<span class="p">.</span><span class="nf">libs</span> <span class="o">&lt;&lt;</span> <span class="s2">"</span><span class="s2">step</span><span class="si">#{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span>
+    t<span class="p">.</span><span class="nf">test_files</span> <span class="o">=</span> <span class="no">FileList</span><span class="p">[</span><span class="s2">"</span><span class="s2">step</span><span class="si">#{</span><span class="n">n</span><span class="si">}</span><span class="s2">/test_*.rb</span><span class="s2">"</span><span class="p">]</span>
+    t<span class="p">.</span><span class="nf">verbose</span> <span class="o">=</span> <span class="k">false</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+  
+desc <span class="s1">'execute all test'</span>
+task <span class="s1">'test_all'</span> <span class="o">=&gt;</span> <span class="p">(</span><span class="mi">1</span><span class="o">..</span><span class="mi">8</span><span class="p">)</span><span class="p">.</span><span class="nf">to_a</span><span class="p">.</span><span class="nf">map</span><span class="p">{</span><span class="o">|</span>n<span class="o">|</span> <span class="s2">"</span><span class="s2">test_step</span><span class="si">#{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">}</span>
+</code></pre>
+<h2 >用語集</h2>
+<dl>
+<dt>action / アクション</dt>
+<dd>
+<p>
+タスクを機能させるためのコードです。
+Rakefile 内のアクションはコードブロックで指定されます。(たいていは do/end ブロックで区切られます)
+</p>
+</dd>
+<dt>execute / 実行</dt>
+<dd>
+<p>
+あるタスクが実行されると、それに含まれるアクションは定義された順番通りに全て評価されます。
+invoke と違うのは execute はアクションを常に実行する点です (事前タスクを呼び出したり実行したりしません)。
+</p>
+</dd>
+<dt>file task (FileTask) / ファイルタスク (FileTask)</dt>
+<dd>
+<p>
+ファイルとはファイルを作成するためのものです。(同じ名前のタスクもあります)
+ファイルタスクは呼び出されると以下の条件のいずれかを満たす場合のみタスクを実行します。
+(1) 関連するファイルが存在しない場合
+(2) 事前タスクで作成したファイルの方が新しい場合普通のタスクを事前タスクに持つファイルタスクが常に実行されるのは、普通のタスクが現在時刻をタイムスタンプとしているためです。
+</p>
+</dd>
+<dt>invoke / 呼び出し</dt>
+<dd>
+<p>
+あるタスクが呼び出されると、最初にそのタスクが以前呼び出されたことがあるかチェックします。呼び出されたことがあれば何もしません。そのタスクが初めて呼び出された場合は、そのタスクの事前タスクを一つずつ呼び出します。最終的に、このタスクのアクションを実行する必要があるかどうかチェックします。このタスクを実行する必要があれば、アクションを実行します。
+NOTE: このタスクを実行する必要が無い場合も事前タスクは呼び出されています。この振る舞いは将来変更予定です。
+</p>
+</dd>
+<dt>prerequisites / 事前タスク</dt>
+<dd>
+<p>
+全てのタスクはゼロ個以上の事前タスクを持ちます。タスク T に対する事前タスク P は必ずタスク T よりも前に呼び出されます。
+</p>
+</dd>
+<dt>rule / ルール</dt>
+<dd>
+<p>
+タスクが明確に定義されていない場合に、ルールはタスクを合成するレシピになります。ルールはふつうファイルタスクを合成します。
+</p>
+</dd>
+<dt>task (Task) / タスク (Task)</dt>
+<dd>
+<p>
+Rake ファイルにおける基本単位です。タスクは名前と、事前タスクと、実行するアクションのリストを持ちます。
+</p>
+</dd>
+</dl>
+
+
+<h2>クラス</h2>
+<table class="entries libraries">
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/FileList.html">FileList</a>
+</td>
+<td class="description"><p>
+Alias of <a href="../class/Rake=3a=3aFileList.html">Rake::FileList</a>
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/Rake=3a=3aApplication.html">Rake::Application</a>
+</td>
+<td class="description"><p>
+Rake で使用するメインのクラスです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/Rake=3a=3aDefaultLoader.html">Rake::DefaultLoader</a>
+</td>
+<td class="description"><p>
+<a href="../method/Rake=3a=3aDSL/i/import.html">Rake::DSL#import</a> で使用するデフォルトのローダーです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/Rake=3a=3aEarlyTime.html">Rake::EarlyTime</a>
+</td>
+<td class="description"><p>
+このクラスは全てのタイムスタンプより前の時刻をあらわします。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/Rake=3a=3aFileList.html">Rake::FileList</a>
+</td>
+<td class="description"><p>
+このクラスは <a href="../class/Array.html">Array</a> と基本的には同じです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/Rake=3a=3aInvocationChain.html">Rake::InvocationChain</a>
+</td>
+<td class="description"><p>
+循環したタスクの呼び出しを検出するためのクラスです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/Rake=3a=3aInvocationChain=3a=3aEmptyInvocationChain.html">Rake::InvocationChain::EmptyInvocationChain</a>
+</td>
+<td class="description"><p>
+呼び出し関係のトップレベルを表します。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/Rake=3a=3aNameSpace.html">Rake::NameSpace</a>
+</td>
+<td class="description"><p>
+タスクの名前空間を表すクラスです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/Rake=3a=3aTask.html">Rake::Task</a>
+</td>
+<td class="description"><p>
+タスクは Rakefile における基本単位です。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 1.0em;">
+<span style="display:none">&nbsp;</span>
+<a href="../class/Rake=3a=3aFileTask.html">Rake::FileTask</a>
+</td>
+<td class="description"><p>
+ファイルタスクは時間に基づいた依存関係を解決できるタスクです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 2.0em;">
+<span style="display:none">&nbsp;&nbsp;</span>
+<a href="../class/Rake=3a=3aFileCreationTask.html">Rake::FileCreationTask</a>
+</td>
+<td class="description"><p>
+このタスクはファイルが存在しない場合にファイルを作成するタスクです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 1.0em;">
+<span style="display:none">&nbsp;</span>
+<a href="../class/Rake=3a=3aMultiTask.html">Rake::MultiTask</a>
+</td>
+<td class="description"><p>
+通常のタスクと同じですが、<a href="../library/thread.html">thread</a> を用いて事前タスクを並列実行します。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/Rake=3a=3aTaskArguments.html">Rake::TaskArguments</a>
+</td>
+<td class="description"><p>
+タスクに渡されるパラメータの管理をするクラスです。
+</p>
+</td>
+</tr>
+
+</table>
+
+<h2>モジュール</h2>
+<table class="entries libraries">
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/Rake.html">Rake</a>
+</td>
+<td class="description"><p>
+Rake の主要なモジュールです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/Rake=3a=3aCloneable.html">Rake::Cloneable</a>
+</td>
+<td class="description"><p>
+簡単に複製したオブジェクトを作成できるようにするための
+Mixin モジュールです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/Rake=3a=3aDSL.html">Rake::DSL</a>
+</td>
+<td class="description"><p>
+Rakefile の中で使うタスク定義などの DSL メソッドを定義するモジュールです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/Rake=3a=3aTaskManager.html">Rake::TaskManager</a>
+</td>
+<td class="description"><p>
+タスクを管理するためのモジュールです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/RakeFileUtils.html">RakeFileUtils</a>
+</td>
+<td class="description"><p>
+カスタムバージョンの <a href="../class/FileUtils.html">FileUtils</a> のメソッドを提供します。
+</p>
+</td>
+</tr>
+
+</table>
+
+<h2>例外クラス</h2>
+<table class="entries libraries">
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/Rake=3a=3aRuleRecursionOverflowError.html">Rake::RuleRecursionOverflowError</a>
+</td>
+<td class="description"><p>
+ルールのネストが多すぎる場合に発生する例外です。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/Rake=3a=3aTaskArgumentError.html">Rake::TaskArgumentError</a>
+</td>
+<td class="description"><p>
+間違ったタスクの定義を行った場合に発生する例外です。
+</p>
+</td>
+</tr>
+
+</table>
+
+
+<h2>サブライブラリ</h2>
+<table class="entries libraries">
+
+<tr>
+<td class="signature"><a href="../library/rake=2fclean.html">rake/clean</a></td>
+<td class="description"><p>
+このライブラリは Rake タスクを定義しています。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/rake=2floaders=2fmakefile.html">rake/loaders/makefile</a></td>
+<td class="description"><p>
+Makefile をロードするためのライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/rake=2fpackagetask.html">rake/packagetask</a></td>
+<td class="description"><p>
+配布するパッケージ (zip, tar, etc...) を作成するためのタスクを定義します。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/rake=2frake_test_loader.html">rake/rake_test_loader</a></td>
+<td class="description"><p>
+このライブラリを require すると、コマンドラインからテスト対象のファイルをロードします。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/rake=2ftasklib.html">rake/tasklib</a></td>
+<td class="description"><p>
+タスクのライブラリを作成するためのベースとなるクラスを扱うライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/rake=2ftesttask.html">rake/testtask</a></td>
+<td class="description"><p>
+ユニットテストを実行するためのタスクを定義するライブラリです。
+</p>
+</td>
+</tr>
+
+</table>
+
+
+<h2>追加・再定義されるメソッド</h2>
+<p><code>
+
+<a href="../method/FileUtils/i/ruby.html">FileUtils#ruby</a>
+
+<a href="../method/FileUtils/i/safe_ln.html">FileUtils#safe_ln</a>
+
+<a href="../method/FileUtils/i/sh.html">FileUtils#sh</a>
+
+<a href="../method/FileUtils/i/split_all.html">FileUtils#split_all</a>
+
+<a href="../method/Module/i/rake_extension.html">Module#rake_extension</a>
+
+<a href="../method/String/i/ext.html">String#ext</a>
+
+<a href="../method/String/i/pathmap.html">String#pathmap</a>
+
+<a href="../method/String/i/pathmap_explode.html">String#pathmap_explode</a>
+
+<a href="../method/String/i/pathmap_partial.html">String#pathmap_partial</a>
+
+<a href="../method/String/i/pathmap_replace.html">String#pathmap_replace</a>
+
+</code></p>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/rake.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

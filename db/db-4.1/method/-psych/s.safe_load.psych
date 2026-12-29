@@ -51,6 +51,25 @@ p Psych.safe_load yaml, aliases: true # => エイリアスが読み込まれる
 `yaml` がエイリアスを含んでいてキーワード引数 `aliases` が false の時、
 [c:Psych::BadAlias] 例外が発生します。
 
+`yaml` が [c:String] や [c:Hash] のオブジェクトにインスタンス変数を設定する内容の場合は、そのクラスを `permitted_classes` に含めていないと [c:Psych::DisallowedInstanceVariables] 例外が発生します。
+
+`permitted_classes` で許可したクラスのオブジェクトには、`yaml` の内容に従って任意のインスタンス変数が設定されます。新しいインスタンス変数名ごとに作られる [c:Symbol] はガベージコレクトされないため、信頼できない入力では、メモリ使用量が際限なく増えるおそれがあります。
+
+```ruby title="インスタンス変数を含む YAML の例"
+require 'psych'
+
+yaml = <<~YAML
+  --- !ruby/string
+  str: hello
+  "@foo": 1
+YAML
+Psych.safe_load(yaml) # ~> Psych::DisallowedInstanceVariables: Tried to set instance variables on unspecified class: String
+
+str = Psych.safe_load(yaml, permitted_classes: [String])
+p str                              # => "hello"
+p str.instance_variable_get(:@foo) # => 1
+```
+
 `filename` はパース中に発生した例外のメッセージに用います。
 
 キーワード引数 `symbolize_names` に true を指定した場合はハッシュのキーを [c:Symbol] に変換して返します。

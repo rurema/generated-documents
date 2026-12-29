@@ -1,0 +1,34 @@
+names=descend
+visibility=public
+kind=defined
+source_location=manual/api/pathname.md
+since_by_name=
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","() { ("],["c","Pathname"],["t",") -> untyped } -> nil"]],"params":[],"arity":[0,0],"block":"req"},{"segments":[["t","() -> "],["c","Enumerator"],["t","["],["c","Pathname"],["t",", nil]"]],"params":[],"arity":[0,0]}]}
+
+### def descend {|pathname| ... } -> nil
+### def descend                   -> Enumerator
+
+self のパス名の親から子供へと辿っていったときの各パス名を新しい
+Pathname オブジェクトとして生成し、ブロックへの引数として渡して実行します。
+ブロックを省略した場合は [c:Enumerator] を返します。
+
+```ruby title="例"
+require 'pathname'
+
+Pathname.new('/path/to/some/file.rb').descend {|v| p v}
+# => #<Pathname:/>
+#    #<Pathname:/path>
+#    #<Pathname:/path/to>
+#    #<Pathname:/path/to/some>
+#    #<Pathname:/path/to/some/file.rb>
+
+Pathname.new('path/to/some/file.rb').descend {|v| p v}
+# => #<Pathname:path>
+#    #<Pathname:path/to>
+#    #<Pathname:path/to/some>
+#    #<Pathname:path/to/some/file.rb>
+```
+
+ファイルシステムにはアクセスしません。
+

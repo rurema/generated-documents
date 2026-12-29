@@ -1,0 +1,65 @@
+names=[]
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/MatchData.md
+since_by_name=
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","(capture backref, ?nil) -> "],["c","String"]],"params":["backref"],"arity":[1,2]},{"segments":[["t","(int start, int length) -> "],["c","Array"],["t","["],["c","String"],["t","?]?"]],"params":["start","length"],"arity":[2,2]},{"segments":[["t","(range[int?] range) -> "],["c","Array"],["t","["],["c","String"],["t","?]?"]],"params":["range"],"arity":[1,1]}]}
+
+### def [](n) -> String | nil
+
+`n` 番目の部分文字列を返します。
+
+`0` はマッチ全体を意味します。
+`n` の値が負の時には末尾からのインデックスとみなします(末尾の要素が `-1` 番目)。`n` 番目の要素が存在しない時には `nil` を返します。
+
+- **param** `n` -- 返す部分文字列のインデックスを指定します。
+
+```ruby title="例"
+/(foo)(bar)(BAZ)?/ =~ "foobarbaz"
+p $~.to_a       # => ["foobar", "foo", "bar", nil]
+p $~[0]         # => "foobar"
+p $~[1]         # => "foo"
+p $~[2]         # => "bar"
+p $~[3]         # => nil        (マッチしていない)
+p $~[4]         # => nil        (範囲外)
+p $~[-2]        # => "bar"
+```
+
+### def [](range) -> [String]
+
+[c:Range] オブジェクト `range` の範囲にある要素からなる部分配列を返します。
+
+- **param** `range` -- start..end 範囲式。
+
+```ruby title="例"
+/(foo)(bar)/ =~ "foobarbaz"
+p $~[0..2]      # => ["foobar", "foo", "bar"]
+```
+
+### def [](start, length) -> [String]
+
+`start` 番目から `length` 個の要素を含む部分配列を返します。
+
+- **param** `start` -- 部分配列の開始位置を指定します。
+- **param** `length` -- 部分配列の要素数を指定します。
+
+```ruby title="例"
+/(foo)(bar)/ =~ "foobarbaz"
+p $~[0, 3]      # => ["foobar", "foo", "bar"]
+```
+
+- **SEE** [m:Array#\[\]]
+
+### def [](name) -> String | nil
+
+`name` という名前付きグループにマッチした文字列を返します。
+
+- **param** `name` -- 名前(シンボルか文字列)
+- **raise** `IndexError` -- 指定した名前が正規表現内に含まれていない場合に発生します
+
+```ruby title="例"
+p /\$(?<dollars>\d+)\.(?<cents>\d+)/.match("$3.67")[:cents] # => "67"
+p /(?<alpha>[a-zA-Z]+)|(?<num>\d+)/.match("aZq")[:num] # => nil
+```
+

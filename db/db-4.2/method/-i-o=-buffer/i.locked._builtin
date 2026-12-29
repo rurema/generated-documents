@@ -1,0 +1,49 @@
+names=locked
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/IO__Buffer.md
+since_by_name=locked=3.1
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","[A] () { ("],["c","IO::Buffer"],["t",") -> A } -> A"]],"params":[],"arity":[0,0],"block":"req"}]}
+
+### def locked { ... } -> object
+
+ブロックを実行する間、バッファをロックします。ブロックの値を返します。
+
+ロックされている間、そのバッファに対して [m:IO::Buffer::Storage#resize] や
+[m:IO::Buffer::Storage#free]、[m:IO::Buffer::Storage#transfer] を呼ぶと
+[c:IO::Buffer::LockedError] が発生します。
+[m:IO::Buffer#locked] は、ロック中のバッファに対しても呼べます。
+ロックは同じメモリ領域を参照する [c:IO::Buffer::Slice] と共有されるため、
+スライスをロックしている間は、参照元の [m:IO::Buffer::Storage#resize] も [c:IO::Buffer::LockedError] になります。
+ロック中でも、スライスの [m:IO::Buffer::Slice#resize] と [m:IO::Buffer#advance] は呼べます。
+バッファへの読み書き自体はロック中も行えます。
+
+システムコールでバッファを使っている間に、そのバッファが移動したり解放されたりしないことを保証するための仕組みです。
+スレッド安全ではないため、複数のスレッドでバッファを共有する場合は別に同期の手段が必要です。
+
+ブロックの実行中に例外が発生した場合もロックは解除されます。
+
+- **raise** `LocalJumpError` -- ブロックを渡さなかった場合に発生します。
+
+
+```ruby
+buf = IO::Buffer.new(4)
+
+p buf.locked?                # => false
+p buf.locked { buf.locked? } # => true
+p buf.locked?                # => false
+
+# ブロックの値がそのまま返る
+p buf.locked { "done" }      # => "done"
+```
+
+```ruby title="例: ロック中は大きさの変更や解放ができない"
+buf = IO::Buffer.new(4)
+buf.locked { buf.resize(8) } # ~> IO::Buffer::LockedError
+```
+
+- **SEE** [m:IO::Buffer#locked?]
+
+
+

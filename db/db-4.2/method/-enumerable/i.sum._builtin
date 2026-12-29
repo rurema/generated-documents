@@ -1,0 +1,42 @@
+names=sum
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/Enumerable.md
+since_by_name=sum=2.4.0
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","() -> ("],["c","E"],["t"," | "],["c","Integer"],["t",")"]],"params":[],"arity":[0,0]},{"segments":[["t","[T] () { ("],["c","E"],["t"," arg0) -> T } -> ("],["c","Integer"],["t"," | T)"]],"params":[],"arity":[0,0],"block":"req"},{"segments":[["t","[T] (?T arg0) -> ("],["c","E"],["t"," | T)"]],"params":["arg0"],"arity":[0,1]},{"segments":[["t","[U] (?U arg0) { ("],["c","E"],["t"," arg0) -> U } -> U"]],"params":["arg0"],"arity":[0,1],"block":"req"}]}
+
+### def sum(init=0)                    -> object
+### def sum(init=0) {|e| expr }        -> object
+
+要素の合計を返します。
+
+ブロックが与えられた場合、加算する前に各要素にブロックが適用されます。
+
+selfが空の場合、initを返します。
+
+```ruby title="例"
+{ 1 => 10, 2 => 20 }.sum {|k, v| k * v }  # => 50
+p (1..10).sum                             # => 55
+p (1..10).sum {|v| v * 2 }                # => 110
+('a'..'z').sum                            # ~> TypeError
+```
+
+init 引数を明示的に指名すると数値以外のオブジェクトにも使えます。
+
+```ruby title="例"
+{ 1 => 10, 2 => 20 }.sum([])                   # => [1, 10, 2, 20]
+p "a\nb\nc".each_line.lazy.map(&:chomp).sum("")  # => "abc"
+p [[1], [[2]], [3]].sum([])        # => [1, [2], 3]
+```
+
+`self` が両端とも [c:Integer] の [c:Range] で、ブロックが与えられず、`init` が [c:Float] でもない場合は、要素を順に足し合わせるのではなく、等差数列の和の公式を使って計算します。そのため、範囲が広くてもすぐに結果が返ります。
+
+```ruby title="例"
+p (1..10**20).sum  # => 5000000000000000000050000000000000000000
+```
+
+`+` メソッドや `each` メソッドが再定義されている場合、[m:Enumerable#sum] は再定義を無視することがあります(例えば [m:Integer#+] や [m:Range#each])。
+
+- **SEE** [m:Array#sum]
+

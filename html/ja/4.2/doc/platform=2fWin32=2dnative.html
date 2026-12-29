@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/doc/platform=2fWin32=2dnative.html">
+
+<title>Win32ネイティブ版 (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="Win32 ネイティブ版 Ruby を platform/Cygwin 版と比較すると以下の利点があります。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/platform=2fWin32=2dnative.html","name":"Win32ネイティブ版","position":2}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      
+        <li>
+          <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+        </li>
+        <li>
+          Win32ネイティブ版
+        </li>
+      
+    </ol>
+  </nav>
+
+<h1>Win32ネイティブ版</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/doc/platform/Win32-native.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+<p>
+Win32 ネイティブ版 Ruby を <a href="../doc/platform=2fCygwin.html">Cygwin</a> 版と比較すると以下の利点があります。
+</p>
+<ul>
+<li>Cygwin DLL が必要ない</li>
+</ul>
+<p>
+欠点は以下の通りです。
+</p>
+<ul>
+<li>Unix 版との互換性が低い</li>
+</ul>
+<p>
+この点については <a href="../doc/platform=2fmswin32=2dcompat.html">Win32ネイティブ版Rubyの互換性問題</a> も参照してください。
+</p>
+<p>
+ネイティブビルドは、使うコンパイラと C ランタイムによって次の 3 種類に分かれます。
+</p>
+<ul>
+<li><a href="../doc/platform=2fmswin32.html">mswin32</a> 版: Visual C++ でビルドしたもの</li>
+<li><a href="../doc/platform=2fMinGW.html">MinGW</a> 版(mingw-msvcrt): MinGW で <code>msvcrt.dll</code> 系の C ランタイムを使うもの</li>
+<li><a href="../doc/platform=2fMinGW.html">MinGW</a> 版(mingw-ucrt): MinGW で Windows Universal CRT を使うもの</li>
+</ul>
+<p>
+これらの版の間に大きな違いはなく、Ruby レベルで違いがわかることはまずありません。ただし Ruby 1.6 まではそれぞれで DLL 名が違うため、拡張ライブラリは流用できませんでした。この点は Ruby 1.8 以降では改善されています。
+</p>
+<p>
+Borland C++ (bcc32) のサポートは Ruby 1.9.1 で終了しました。
+</p>
+<p>
+Ruby 4.0 から、MSVC でビルドするには MSVC 14.0 (Visual Studio 2015) 以降が必要です。
+</p>
+<p>
+Ruby 4.1 では次の変更があります。
+</p>
+<ul>
+<li>Windows 10 1703 以降では、260 文字を超えるパスを扱うために <code>LongPathsEnabled</code> レジストリ値を設定する必要がなくなりました。<a class="external" href="https://bugs.ruby-lang.org/issues/18947">[bug#18947]</a></li>
+<li>64 ビットの mswin 版で、<a href="../class/String.html">String</a>、<a href="../class/Array.html">Array</a>、<a href="../class/MatchData.html">MatchData</a> の長さが 2 GiB 以上になれるようになりました。それまでは長さが 32 ビットの <code>long</code> でした。<a class="external" href="https://bugs.ruby-lang.org/issues/22400">[feature#22400]</a></li>
+<li>MSVC でビルドする場合は Visual Studio 2017 version 15.8 以降が必要です。</li>
+<li>MSVC でビルドした Ruby は Windows 10 version 1809 (build 17763) または Windows Server 2019 以降が必要です。それより前の Windows 10 と Windows Server 2016 は対象外です。</li>
+</ul>
+<p>
+削除されたプラットフォームの一覧は <a href="../doc/platform=2findex.html">Ruby が動作するプラットフォーム</a> を参照してください。
+</p>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/doc/platform/Win32-native.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

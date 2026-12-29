@@ -1,0 +1,33 @@
+names=detect,find
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/Enumerable.md
+since_by_name=
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","(?"],["c","Proc"],["t"," ifnone) { ("],["c","E"],["t",") -> boolish } -> "],["c","E"],["t","?"]],"params":["ifnone"],"arity":[0,1],"block":"req"},{"segments":[["t","(?"],["c","Proc"],["t"," ifnone) -> ::"],["c","Enumerator"],["t","["],["c","E"],["t",", "],["c","E"],["t","?]"]],"params":["ifnone"],"arity":[0,1]}]}
+
+### def find(ifnone = nil)   -> Enumerator
+### def detect(ifnone = nil) -> Enumerator
+### def find(ifnone = nil) {|item| ... }   -> object
+### def detect(ifnone = nil) {|item| ... } -> object
+
+要素に対してブロックを評価した値が真になった最初の要素を返します。
+
+真になる要素が見つからず、ifnone も指定されていないときは nil を返します。
+真になる要素が見つからず、ifnone が指定されているときは ifnone を call した結果を返します。
+
+ブロックを省略した場合は [c:Enumerator] を返します。
+
+- **param** `ifnone` --  call メソッドを持つオブジェクト (例えば [c:Proc]) を指定します。
+
+```ruby title="例"
+# 最初の 3 の倍数を探す
+p [1, 2, 3, 4, 5].find {|i| i % 3 == 0 }   # => 3
+p [2, 2, 2, 2, 2].find {|i| i % 3 == 0 }   # => nil
+
+# ifnone の使用例
+ifnone = proc { raise ArgumentError, "item not found" }
+p [1, 2, 3, 4, 5].find(ifnone) {|i| i % 7 == 0 }
+    # ArgumentError: item not found
+```
+

@@ -1,0 +1,34 @@
+names=[]
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/Struct.md
+since_by_name=
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","(index name_or_position) -> "],["c","E"]],"params":["name_or_position"],"arity":[1,1]}]}
+
+### def [](member) -> object
+
+構造体のメンバの値を返します。
+
+- **param** `member` -- [c:Integer] でメンバのインデックスを指定します。
+              [c:Symbol], [c:String] でメンバの名前を指定します。
+
+- **raise** `IndexError` -- member が整数で存在しないメンバを指定した場合に発生します。
+- **raise** `RangeError` -- member が `long` の範囲を超える整数の場合に発生します。
+
+- **raise** `NameError` -- member が [c:String], [c:Symbol] で存在しないメンバを指定した場合に発生します。
+
+```ruby title="例"
+Foo = Struct.new(:foo, :bar)
+obj = Foo.new('FOO', 'BAR')
+p obj[:foo]     # => "FOO"
+p obj['bar']    # => "BAR"
+# p obj[:baz]     # => in '[]': no member 'baz' in struct (NameError)
+p obj[0]        # => "FOO"
+p obj[1]        # => "BAR"
+p obj[-1]       # => "BAR"    # Array のように負のインデックスも指定できます。
+# p obj[2]        # => in '[]': offset 2 too large for struct(size:2) (IndexError)
+```
+
+[注意] 本メソッドの記述は Struct の下位クラスのインスタンスに対して呼び出す事を想定しています。Struct.new は Struct の下位クラスを作成する点に注意してください。
+

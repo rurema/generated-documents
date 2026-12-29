@@ -31,6 +31,10 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
+<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.11.1-1/ruby-4.1.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
 </head>
 <body>
 
@@ -307,7 +311,7 @@ ctime       最終状態変更時刻(状態の変更とは chmod などによる
 <dl>
 
 <dt class="method-heading" id="S_NEW"><code>new(path) -&gt; File::Stat</code><span class="permalink">[<a href="../method/File=3a=3aStat/s/new.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/File/Stat.html#method-c-new">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/File__Stat.md">edit</a>]</span></dt>
-<dt class="rbs-signature"><code>(<a href="../class/String.html">String</a> file) &rarr; void</code></dt>
+<dt class="rbs-signature"><code>(path file_name) &rarr; void</code></dt>
 <dd class="method-description">
 <p>
 path に関する File::Stat オブジェクトを生成して返します。
@@ -339,8 +343,8 @@ pathに該当するファイルが存在しない場合発生します。
 <dl>
 
 <dt class="method-heading" id="I_--3C--3D--3E"><code>self &lt;=&gt; o -&gt; -1 | 0 | 1 | nil</code><span class="permalink">[<a href="../method/File=3a=3aStat/i/=3c=3d=3e.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/File/Stat.html#method-i-3C-3D-3E">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/File__Stat.md">edit</a>]</span></dt>
-<dt class="rbs-signature"><code>(<a href="../class/File=3a=3aStat.html">File::Stat</a> other) &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
-<dt class="rbs-signature"><code>(untyped) &rarr; nil</code></dt>
+<dt class="rbs-signature"><code>(self other) &rarr; (-1 | 0 | 1)</code></dt>
+<dt class="rbs-signature"><code>(untyped) &rarr; (-1 | 0 | 1)?</code></dt>
 <dd class="method-description">
 <p>
 ファイルの最終更新時刻を比較します。self が other よりも新しければ 1 を、等しければ 0 を、古ければ -1 を返します。比較できない場合は nil を返します。
@@ -498,6 +502,9 @@ Windows のような birthtime のない環境で発生します。
 <p>
 デバイス番号(ファイルシステム)を返します。
 </p>
+<p>
+Windows では、ボリュームシリアル番号を返します。そのため、<code>subst</code> コマンドで割り当てたドライブや UNC 共有を経由した別のパスでも、同じファイルであれば <code>dev</code> と <code>ino</code> が一致します。
+</p>
 <pre class="highlight ruby"><code>fs <span class="o">=</span> <span class="no">File</span><span class="o">::</span><span class="no">Stat</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="vg">$0</span><span class="p">)</span>
 <span class="nb">p</span> fs<span class="p">.</span><span class="nf">dev</span>
 <span class="c1">#例
@@ -507,7 +514,7 @@ Windows のような birthtime のない環境で発生します。
 
 
 <dt class="method-heading" id="I_DEV_MAJOR"><code>dev_major -&gt; Integer</code><span class="permalink">[<a href="../method/File=3a=3aStat/i/dev_major.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/File/Stat.html#method-i-dev_major">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/File__Stat.md">edit</a>]</span></dt>
-<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a>?</code></dt>
 <dd class="method-description">
 <p>
 dev の major 番号部を返します。
@@ -521,7 +528,7 @@ dev の major 番号部を返します。
 
 
 <dt class="method-heading" id="I_DEV_MINOR"><code>dev_minor -&gt; Integer</code><span class="permalink">[<a href="../method/File=3a=3aStat/i/dev_minor.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/File/Stat.html#method-i-dev_minor">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/File__Stat.md">edit</a>]</span></dt>
-<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a>?</code></dt>
 <dd class="method-description">
 <p>
 dev の minor 番号部を返します。
@@ -586,7 +593,7 @@ dev の minor 番号部を返します。
 
 
 <dt class="method-heading" id="I_FTYPE"><code>ftype -&gt; String</code><span class="permalink">[<a href="../method/File=3a=3aStat/i/ftype.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/File/Stat.html#method-i-ftype">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/File__Stat.md">edit</a>]</span></dt>
-<dt class="rbs-signature"><code>() &rarr; <a href="../class/String.html">String</a></code></dt>
+<dt class="rbs-signature"><code>() &rarr; File::ftype</code></dt>
 <dd class="method-description">
 <p>
 ファイルのタイプを表す文字列を返します。
@@ -734,6 +741,9 @@ i-node 番号を返します。
 <p>
 デバイスタイプ(スペシャルファイルのみ)を返します。
 </p>
+<p>
+Windows では、<a href="../method/File=3a=3aStat/i/dev.html">File::Stat#dev</a> と同じくボリュームシリアル番号を返します。
+</p>
 <pre class="highlight ruby"><code>fs <span class="o">=</span> <span class="no">File</span><span class="o">::</span><span class="no">Stat</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="vg">$0</span><span class="p">)</span>
 <span class="c1">#例
 </span><span class="nb">p</span> fs<span class="p">.</span><span class="nf">rdev</span>     <span class="c1"># =&gt; 2
@@ -742,7 +752,7 @@ i-node 番号を返します。
 
 
 <dt class="method-heading" id="I_RDEV_MAJOR"><code>rdev_major -&gt; Integer</code><span class="permalink">[<a href="../method/File=3a=3aStat/i/rdev_major.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/File/Stat.html#method-i-rdev_major">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/File__Stat.md">edit</a>]</span></dt>
-<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a>?</code></dt>
 <dd class="method-description">
 <p>
 rdev の major 番号部を返します。
@@ -755,7 +765,7 @@ rdev の major 番号部を返します。
 
 
 <dt class="method-heading" id="I_RDEV_MINOR"><code>rdev_minor -&gt; Integer</code><span class="permalink">[<a href="../method/File=3a=3aStat/i/rdev_minor.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/File/Stat.html#method-i-rdev_minor">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/File__Stat.md">edit</a>]</span></dt>
-<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a>?</code></dt>
 <dd class="method-description">
 <p>
 rdev の minor 番号部を返します。

@@ -1,0 +1,34 @@
+names=datetime_format
+visibility=public
+kind=defined
+source_location=manual/api/logger/Logger.md
+since_by_name=
+until_by_name=
+rbs_sig=(uninitialized)
+
+### def datetime_format -> String | nil
+
+ログに記録する時の日付のフォーマットです。
+
+デフォルトでは nil ですが、この値が nil の場合は日付のフォーマットとして
+"%Y-%m-%dT%H:%M:%S.%06d " を使用します。
+
+なお、"%06d" には [m:Time#strftime] ではなく、単に [m:Time#usec] の値を [m:String#%] でフォーマットしたものが入ります。
+
+```ruby title="例"
+require 'logger'
+
+logger = Logger.new(STDOUT)
+
+p logger.datetime_format # => nil
+logger.debug("test")
+logger.datetime_format = '%Y/%m/%dT%H:%M:%S.%06d'
+p logger.datetime_format # => "%Y/%m/%dT%H:%M:%S.%06d"
+logger.debug("test")
+
+# => D, [2019-03-12T22:52:13.674385 #17393] DEBUG -- : test
+#    D, [2019/03/12T22:52:13.000012#17393] DEBUG -- : test
+```
+
+- **SEE** [m:Time#strftime], [m:Logger#datetime_format=]
+

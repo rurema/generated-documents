@@ -1,0 +1,29 @@
+names=trace_object_allocations
+visibility=public
+kind=added
+source_location=manual/api/objspace.md
+since_by_name=trace_object_allocations=2.1.0
+until_by_name=
+rbs_sig=(uninitialized)
+
+### module_function def trace_object_allocations { ... }
+
+与えられたブロック内でオブジェクトのトレースを行います。　
+
+```ruby title="例"
+require 'objspace'
+
+class C
+  include ObjectSpace
+
+  def foo
+    trace_object_allocations do
+      obj = Object.new
+      p "#{allocation_sourcefile(obj)}:#{allocation_sourceline(obj)}"
+    end
+  end
+end
+
+p C.new.foo # => "objtrace.rb:8"
+```
+

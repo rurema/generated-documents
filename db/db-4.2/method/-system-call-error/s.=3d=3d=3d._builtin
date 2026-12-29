@@ -1,0 +1,34 @@
+names====
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/SystemCallError.md
+since_by_name=
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","(untyped other) -> bool"]],"params":["other"],"arity":[1,1]}]}
+
+### def SystemCallError.===(other) -> bool
+
+other が SystemCallError のサブクラスのインスタンスで、かつ、other.errno の値が self::Errno と同じ場合に真を返します。そうでない場合は偽を返します。
+
+従って、特に other が self.kind_of?(other) である場合には [m:Module#===] と同様に真を返します。
+その他に、 Errno::EXXX::Errno == Errno::EYYY::Errno である場合にも Errno::EXXX == Errno::EYYY.new は真を返します。
+
+エラー名は異なるがエラーコードは同じであるような Errno::EXXX 例外をまとめて捕捉するために [m:Module#===] を上書きしていました。
+しかし、Ruby 1.8 のリリース時点では同じ errno 値を持つクラスは一つしか作られないようになりました。そのため現在はこのメソッドは実質上 [m:Module#===] と同じ意味しかありません。
+
+- **param** `other` -- 任意のオブジェクト
+
+```ruby title="例"
+p Errno::EAGAIN::Errno
+# => 11
+p Errno::EWOULDBLOCK::Errno
+# => 11
+
+begin
+  raise Errno::EAGAIN, "pseudo error"
+rescue Errno::EWOULDBLOCK
+  p $!
+  # => #<Errno::EAGAIN: Resource temporarily unavailable - pseudo error>
+end
+```
+

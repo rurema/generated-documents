@@ -1,0 +1,28 @@
+names=parameters
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/TracePoint.md
+since_by_name=parameters=2.6.0
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","() -> Method::param_types?"]],"params":[],"arity":[0,0]}]}
+
+### def parameters -> [object]
+
+現在のフックが属するメソッドまたはブロックのパラメータ定義を返します。
+フォーマットは [m:Method#parameters] と同じです。
+
+- **raise** `RuntimeError` -- :call、:return、:b_call、:b_return、:c_call、:c_return
+                    イベントのためのイベントフックの外側で実行した場合に発生します。
+
+```ruby title="例"
+def foo(a, b = 2)
+end
+TracePoint.new(:call) do |tp|
+  p tp.parameters # => [[:req, :a], [:opt, :b]]
+end.enable do
+  foo(1)
+end
+```
+
+- **SEE** [m:Method#parameters], [m:UnboundMethod#parameters], [m:Proc#parameters]
+

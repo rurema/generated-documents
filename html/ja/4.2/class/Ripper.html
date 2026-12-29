@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/class/Ripper.html">
+
+<title>class Ripper (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="Ruby プログラムのパーサです。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/ripper.html","name":"ripperライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/Ripper.html","name":"Ripperクラス","position":4}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../library/ripper.html">ripperライブラリ</a>
+      </li>
+      <li>
+        Ripperクラス
+      </li>
+    </ol>
+  </nav>
+
+<h1>class Ripper</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+  <nav>
+    クラス・モジュールの継承リスト:
+    <ol class="inline-ancestors-list">
+      
+        <li>
+          <a href="../class/BasicObject.html">BasicObject</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Kernel.html">Kernel</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Object.html">Object</a>
+        </li>
+        
+      
+      <li>
+        Ripper
+      </li>
+    </ol>
+  </nav>
+
+
+
+
+
+
+
+
+
+
+
+<h2>要約</h2>
+<p>
+Ruby プログラムのパーサです。
+</p>
+<p>
+Ruby プログラムをテキストとして扱いたい場合、例えばソース色付けを行いたい場合は、
+<a href="../class/Ripper=3a=3aFilter.html">Ripper::Filter</a> クラスを使うとよいでしょう。
+</p>
+
+
+
+<h2>目次</h2>
+<dl>
+
+<dt>特異メソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#S_LEX_STATE_NAME">lex_state_name</a></li>
+
+<li><a href="#S_NEW">new</a></li>
+
+<li><a href="#S_PARSE">parse</a></li>
+
+</ul>
+</dd>
+
+<dt>インスタンスメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#I_COLUMN">column</a></li>
+
+<li><a href="#I_DEBUG_OUTPUT">debug_output</a></li>
+
+<li><a href="#I_DEBUG_OUTPUT">debug_output=</a></li>
+
+<li><a href="#I_ENCODING">encoding</a></li>
+
+<li><a href="#I_END_SEEN--3F">end_seen?</a></li>
+
+<li><a href="#I_ERROR--3F">error?</a></li>
+
+<li><a href="#I_FILENAME">filename</a></li>
+
+<li><a href="#I_LINENO">lineno</a></li>
+
+<li><a href="#I_PARSE">parse</a></li>
+
+<li><a href="#I_STATE">state</a></li>
+
+<li><a href="#I_TOKEN">token</a></li>
+
+<li><a href="#I_YYDEBUG">yydebug</a></li>
+
+<li><a href="#I_YYDEBUG--3D">yydebug=</a></li>
+
+</ul>
+</dd>
+
+<dt>privateメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#I_COMPILE_ERROR">compile_error</a></li>
+
+<li><a href="#I_WARN">warn</a></li>
+
+<li><a href="#I_WARNING">warning</a></li>
+
+</ul>
+</dd>
+
+<dt>追加されるメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#S_LEX">lex</a></li>
+
+<li><a href="#S_SEXP">sexp</a></li>
+
+<li><a href="#S_SEXP_RAW">sexp_raw</a></li>
+
+<li><a href="#S_SLICE">slice</a></li>
+
+<li><a href="#S_TOKEN_MATCH">token_match</a></li>
+
+<li><a href="#S_TOKENIZE">tokenize</a></li>
+
+</ul>
+</dd>
+
+<dt>定数</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#C_-E-V-E-N-T-S">EVENTS</a></li>
+
+<li><a href="#C_-P-A-R-S-E-R_-E-V-E-N-T_-T-A-B-L-E">PARSER_EVENT_TABLE</a></li>
+
+<li><a href="#C_-P-A-R-S-E-R_-E-V-E-N-T-S">PARSER_EVENTS</a></li>
+
+<li><a href="#C_-S-C-A-N-N-E-R_-E-V-E-N-T_-T-A-B-L-E">SCANNER_EVENT_TABLE</a></li>
+
+<li><a href="#C_-S-C-A-N-N-E-R_-E-V-E-N-T-S">SCANNER_EVENTS</a></li>
+
+<li><a href="#C_-VERSION">Version</a></li>
+
+</ul>
+</dd>
+
+</dl>
+
+
+
+
+  <h2>継承しているメソッド</h2>
+
+
+
+<p class="ancestor-hint">このほか <a href="../class/Object.html">Object</a> / <a href="../class/Kernel.html">Kernel</a> / <a href="../class/BasicObject.html">BasicObject</a> で定義されたメソッドも使えます。</p>
+
+
+
+
+
+
+<h2>特異メソッド</h2>
+<dl>
+
+<dt class="method-heading" id="S_LEX_STATE_NAME"><code>lex_state_name(state) -&gt; String</code><span class="method-since-badge">Ruby 2.5.0 から</span><span class="permalink">[<a href="../method/Ripper/s/lex_state_name.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-c-lex_state_name">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+state で指定したスキャナ状態を表す文字列表現を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>state</code>:</dt>
+<dd>
+スキャナ状態を表す整数を指定します。<a href="../method/Ripper/i/state.html">Ripper#state</a> などで得られる値です。
+</dd>
+</dl>
+<p>
+state が複数の状態のビット OR である場合は、それぞれの状態名を <code>&quot;|&quot;</code> でつないだ文字列を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_NEW"><code>new(src, filename = &quot;(ripper)&quot;, lineno = 1) -&gt; Ripper</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/s/new.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-c-new">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+Ripper オブジェクトを作成します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>src</code>:</dt>
+<dd>
+Ruby プログラムを文字列か IO オブジェクトで指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>filename</code>:</dt>
+<dd>
+src のファイル名を文字列で指定します。省略すると &quot;(ripper)&quot; になります。
+</dd>
+<dt class='method-param'>[PARAM] <code>lineno</code>:</dt>
+<dd>
+src の開始行番号を指定します。省略すると 1 になります。
+</dd>
+</dl>
+<p>
+src の解析を行うには更に <a href="../method/Ripper/i/parse.html">Ripper#parse</a> などの呼び出しが必要です。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Ripper/s/parse.html">Ripper.parse</a>, <a href="../method/Ripper/i/parse.html">Ripper#parse</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_PARSE"><code>parse(src, filename = '(ripper)', lineno = 1) -&gt; nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/s/parse.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-c-parse">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+指定された文字列を解析します。常に nil を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>src</code>:</dt>
+<dd>
+Ruby プログラムを文字列か IO オブジェクトで指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>filename</code>:</dt>
+<dd>
+src のファイル名を文字列で指定します。省略すると &quot;(ripper)&quot; になります。
+</dd>
+<dt class='method-param'>[PARAM] <code>lineno</code>:</dt>
+<dd>
+src の開始行番号を指定します。省略すると 1 になります。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Ripper/i/parse.html">Ripper#parse</a>
+</p>
+</dd>
+
+
+</dl>
+
+<h2>インスタンスメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="I_COLUMN"><code>column -&gt; Integer | nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/i/column.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-i-column">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+現在のトークンの桁番号を 0 から始まる数値で返します。
+</p>
+<p>
+このメソッドはイベントハンドラの中でのみ意味のある値を返します。イベントハンドラの中で self.column を実行してください。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_DEBUG_OUTPUT"><code>debug_output -&gt; object</code><span class="method-since-badge">Ruby 2.7.0 から</span><span class="permalink">[<a href="../method/Ripper/i/debug_output.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-i-debug_output">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>debug_output=(obj)</code></dt>
+<dd class="method-description">
+<p>
+構文解析のデバッグ出力先を取得・設定します。
+</p>
+<p>
+<code>debug_output</code> は現在のデバッグ出力先を返します。初期値は標準出力です。
+</p>
+<p>
+<code>debug_output=</code> はデバッグ出力先を obj に設定します。<a href="../method/Ripper/i/yydebug.html">Ripper#yydebug</a> を true にした場合、構文解析器のトレース情報がここで指定したオブジェクトに書き込まれます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>obj</code>:</dt>
+<dd>
+デバッグ出力の書き込み先を指定します。<code>&lt;&lt;</code> を実行できるオブジェクト(IO オブジェクトなど)を指定します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Ripper/i/yydebug.html">Ripper#yydebug</a>, <a href="../method/Ripper/i/yydebug=3d.html">Ripper#yydebug=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_ENCODING"><code>encoding -&gt; Encoding</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/i/encoding.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-i-encoding">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+自身の持つ Ruby プログラムの文字エンコーディングを返します。
+</p>
+<p>
+Ruby プログラムの解析前は <a href="../method/Encoding/c/US_ASCII.html">Encoding::US_ASCII</a> を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_END_SEEN--3F"><code>end_seen? -&gt; bool</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/i/end_seen=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-i-end_seen-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+これまでに解析した Ruby プログラムの中に <code>__END__</code> が含まれていたかどうかを返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_ERROR--3F"><code>error? -&gt; bool</code><span class="method-since-badge">Ruby 2.2.0 から</span><span class="permalink">[<a href="../method/Ripper/i/error=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-i-error-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+これまでに解析した Ruby プログラムにエラーがあったかどうかを返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Ripper/i/parse.html">Ripper#parse</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_FILENAME"><code>filename -&gt; String</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/i/filename.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-i-filename">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+自身の持つ Ruby プログラムのファイル名を文字列で返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_LINENO"><code>lineno -&gt; Integer | nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/i/lineno.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-i-lineno">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+現在のトークンの行番号を 1 から始まる数値で返します。
+</p>
+<p>
+このメソッドはイベントハンドラの中でのみ意味のある値を返します。イベントハンドラの中で self.lineno を実行してください。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_PARSE"><code>parse -&gt; nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/i/parse.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-i-parse">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+自身の持つ Ruby プログラムを解析します。常に nil を返します。
+</p>
+<p>
+サブクラスでオーバライドして使用します。Ruby プログラムの解析は行いますが、そのままでは解析結果は利用できません。サブクラスでイベントハンドラの定義や本メソッドの戻り値の追加などで対応する必要があります。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Ripper/s/parse.html">Ripper.parse</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_STATE"><code>state -&gt; Integer | nil</code><span class="method-since-badge">Ruby 2.5.0 から</span><span class="permalink">[<a href="../method/Ripper/i/state.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-i-state">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+現在のトークンのスキャナ状態を、<code>Ripper::EXPR_*</code> 定数のビット OR を表す整数で返します。
+</p>
+<p>
+このメソッドはイベントハンドラの中でのみ意味のある値を返します。イベントハンドラの中で self.state を実行してください。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_TOKEN"><code>token -&gt; String | nil</code><span class="method-since-badge">Ruby 2.7.0 から</span><span class="permalink">[<a href="../method/Ripper/i/token.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-i-token">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+現在のトークン文字列を返します。
+</p>
+<p>
+このメソッドはイベントハンドラの中でのみ意味のある値を返します。イベントハンドラの中で self.token を実行してください。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_YYDEBUG"><code>yydebug -&gt; bool</code><span class="method-since-badge">Ruby 2.7.0 から</span><span class="permalink">[<a href="../method/Ripper/i/yydebug.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-i-yydebug">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+yydebugの構文解析器の追跡機能が有効か無効かを返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_YYDEBUG--3D"><code>yydebug=(flag)</code><span class="method-since-badge">Ruby 2.7.0 から</span><span class="permalink">[<a href="../method/Ripper/i/yydebug=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-i-yydebug-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+yydebugの構文解析器の追跡機能が有効か無効かを指定します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>flag</code>:</dt>
+<dd>
+true か false を指定します。
+</dd>
+</dl>
+</dd>
+
+
+</dl>
+
+<h2>privateメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="I_COMPILE_ERROR"><code>compile_error(msg) -&gt; nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/i/compile_error.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-i-compile_error">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+解析した Ruby プログラムの中にコンパイルエラーがあった場合に実行されます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>msg</code>:</dt>
+<dd>
+エラーメッセージ。
+</dd>
+</dl>
+<p>
+サブクラスでオーバライドして使用します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_WARN"><code>warn(fmt, *args) -&gt; nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/i/warn.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-i-warn">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+解析した Ruby プログラムの中に警告(<a href="../method/Kernel/v/=2dw.html">$-w</a> が true の時だけ出力される警告)を出力するようなものがあった場合に実行されます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>fmt</code>:</dt>
+<dd>
+エラーメッセージのフォーマット文字列です。
+</dd>
+<dt class='method-param'>[PARAM] <code>args</code>:</dt>
+<dd>
+エラーメッセージのフォーマットされる引数です。
+</dd>
+</dl>
+<p>
+サブクラスでオーバライドして使用します。
+</p>
+<p>
+引数のエラーメッセージは printf フォーマットに従って渡されます。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_WARNING"><code>warning(fmt, *args) -&gt; nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/i/warning.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-i-warning">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+解析した Ruby プログラムの中に重要な警告(<a href="../method/Kernel/v/=2dw.html">$-w</a> が false の時だけ出力される警告)を出力するようなものがあった場合に実行されます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>fmt</code>:</dt>
+<dd>
+エラーメッセージのフォーマット文字列です。
+</dd>
+<dt class='method-param'>[PARAM] <code>args</code>:</dt>
+<dd>
+エラーメッセージのフォーマットされる引数です。
+</dd>
+</dl>
+<p>
+サブクラスでオーバライドして使用します。
+</p>
+<p>
+引数のエラーメッセージは printf フォーマットに従って渡されます。
+</p>
+</dd>
+
+
+</dl>
+
+<h2>追加されるメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="S_LEX"><code>lex(src, filename = '-', lineno = 1, raise_errors: false) -&gt; [[Integer, Integer], Symbol, String, Ripper::Lexer::State]</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/s/lex.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-c-lex">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper/lexer.md">edit</a>]</span> <span class="kindinfo">[added by <a href="../library/ripper=2flexer.html">ripper/lexer</a>]</span>
+</dt>
+<dd class="method-description">
+<p>
+Ruby プログラム str をトークンに分割し、そのリストを返します。ただし <a href="../method/Ripper/s/tokenize.html">Ripper.tokenize</a> と違い、トークンの種類と位置情報も付属します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>src</code>:</dt>
+<dd>
+Ruby プログラムを文字列か IO オブジェクトで指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>filename</code>:</dt>
+<dd>
+src のファイル名を文字列で指定します。省略すると &quot;-&quot; になります。
+</dd>
+<dt class='method-param'>[PARAM] <code>lineno</code>:</dt>
+<dd>
+src の開始行番号を指定します。省略すると 1 になります。
+</dd>
+<dt class='method-param'>[PARAM] <code>raise_errors</code>:</dt>
+<dd>
+true を指定すると、src にエラーがある場合に例外(SyntaxError)を発生させます。省略すると false になります。
+</dd>
+<dt>[EXCEPTION] <code>SyntaxError</code>:</dt>
+<dd>
+raise_errors が true で、src に文法エラーがある場合に発生します。
+</dd>
+</dl>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'ripper'</span>
+
+pp <span class="no">Ripper</span><span class="p">.</span><span class="nf">lex</span><span class="p">(</span><span class="s2">"</span><span class="s2">def m(a) nil end</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># =&gt; [[[1, 0], :on_kw, &quot;def&quot;, FNAME],
+</span><span class="c1">#     [[1, 3], :on_sp, &quot; &quot;, FNAME],
+</span><span class="c1">#     [[1, 4], :on_ident, &quot;m&quot;, ENDFN],
+</span><span class="c1">#     [[1, 5], :on_lparen, &quot;(&quot;, BEG|LABEL],
+</span><span class="c1">#     [[1, 6], :on_ident, &quot;a&quot;, ARG],
+</span><span class="c1">#     [[1, 7], :on_rparen, &quot;)&quot;, ENDFN],
+</span><span class="c1">#     [[1, 8], :on_sp, &quot; &quot;, BEG],
+</span><span class="c1">#     [[1, 9], :on_kw, &quot;nil&quot;, END],
+</span><span class="c1">#     [[1, 12], :on_sp, &quot; &quot;, END],
+</span><span class="c1">#     [[1, 13], :on_kw, &quot;end&quot;, END]]
+</span>
+<span class="no">Ripper</span><span class="p">.</span><span class="nf">lex</span><span class="p">(</span><span class="s2">"</span><span class="s2">def req(true) end</span><span class="s2">"</span>, <span class="ss">raise_errors:</span> <span class="k">true</span><span class="p">)</span>
+<span class="c1"># ~&gt; SyntaxError: syntax error, unexpected 'true', expecting ')'
+</span></code></pre>
+<p>
+Ripper.lex は分割したトークンを詳しい情報とともに返します。返り値の配列の要素は 4 要素の配列 (概念的にはタプル) です。その内訳を以下に示します。
+</p>
+<dl>
+<dt>位置情報 (Integer,Integer)</dt>
+<dd>
+<p>
+トークンが置かれている行 (1-origin) と桁 (0-origin) の 2 要素の配列です。
+</p>
+</dd>
+<dt>種類 (Symbol)</dt>
+<dd>
+<p>
+トークンの種類が「:on_XXX」の形式のシンボルで渡されます。
+</p>
+</dd>
+<dt>トークン (String)</dt>
+<dd>
+<p>
+トークン文字列です。
+</p>
+</dd>
+<dt>ステート (Ripper::Lexer::State)</dt>
+<dd>
+<p>
+トークンの状態を表す Ripper::Lexer::State のインスタンスです。
+</p>
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="S_SEXP"><code>sexp(src, filename = '-', lineno = 1) -&gt; object</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/s/sexp.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-c-sexp">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper/sexp.md">edit</a>]</span> <span class="kindinfo">[added by <a href="../library/ripper=2fsexp.html">ripper/sexp</a>]</span>
+</dt>
+<dd class="method-description">
+<p>
+Ruby プログラム str を解析して S 式のツリーにして返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>src</code>:</dt>
+<dd>
+Ruby プログラムを文字列か IO オブジェクトで指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>filename</code>:</dt>
+<dd>
+src のファイル名を文字列で指定します。省略すると &quot;-&quot; になります。
+</dd>
+<dt class='method-param'>[PARAM] <code>lineno</code>:</dt>
+<dd>
+src の開始行番号を指定します。省略すると 1 になります。
+</dd>
+</dl>
+<p>
+実行結果は、括弧の代わりに配列の要素として S 式のツリーを表現しています。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'ripper'</span>
+<span class="nb">require</span> <span class="s1">'pp'</span>
+
+pp <span class="no">Ripper</span><span class="p">.</span><span class="nf">sexp</span><span class="p">(</span><span class="s2">"</span><span class="s2">def m(a) nil end</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># =&gt; [:program,
+</span><span class="c1">#     [[:def,
+</span><span class="c1">#       [:@ident, &quot;m&quot;, [1, 4]],
+</span><span class="c1">#       [:paren, [:params, [[:@ident, &quot;a&quot;, [1, 6]]], nil, nil, nil, nil]],
+</span><span class="c1">#       [:bodystmt, [[:var_ref, [:@kw, &quot;nil&quot;, [1, 9]]]], nil, nil, nil]]]]
+</span></code></pre>
+<p>
+パーサイベントは以下のような形式になります。
+</p>
+<pre class="highlight text"><code>[:イベント名, ...]
+</code></pre>
+<span class="caption">例</span>
+<pre class="highlight text"><code>[:program, ...]
+</code></pre>
+<p>
+スキャナイベントは以下のような形式になります。
+</p>
+<pre class="highlight text"><code>[:@イベント名, トークン, 位置情報(行、桁の配列)]
+</code></pre>
+<span class="caption">例</span>
+<pre class="highlight text"><code>[:@ident, "m", [1, 4]]
+</code></pre>
+<p>
+また、Ripper.sexp は <a href="../method/Ripper/s/sexp_raw.html">Ripper.sexp_raw</a> とは異なり、読みやすさのために stmts_add や stmts_new のような _add、_new で終わるパーサイベントを省略します。_add で終わるパーサイベントはハンドラの引数が 0 個のものが省略されます。詳しくは <a href="../method/Ripper/c/PARSER_EVENTS.html">Ripper::PARSER_EVENTS</a> を確認してください。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Ripper/s/sexp_raw.html">Ripper.sexp_raw</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_SEXP_RAW"><code>sexp_raw(src, filename = '-', lineno = 1) -&gt; object</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/s/sexp_raw.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-c-sexp_raw">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper/sexp.md">edit</a>]</span> <span class="kindinfo">[added by <a href="../library/ripper=2fsexp.html">ripper/sexp</a>]</span>
+</dt>
+<dd class="method-description">
+<p>
+Ruby プログラム str を解析して S 式のツリーにして返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>src</code>:</dt>
+<dd>
+Ruby プログラムを文字列か IO オブジェクトで指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>filename</code>:</dt>
+<dd>
+src のファイル名を文字列で指定します。省略すると &quot;-&quot; になります。
+</dd>
+<dt class='method-param'>[PARAM] <code>lineno</code>:</dt>
+<dd>
+src の開始行番号を指定します。省略すると 1 になります。
+</dd>
+</dl>
+<p>
+実行結果は、括弧の代わりに配列の要素として S 式のツリーを表現しています。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'ripper'</span>
+<span class="nb">require</span> <span class="s1">'pp'</span>
+
+pp <span class="no">Ripper</span><span class="p">.</span><span class="nf">sexp_raw</span><span class="p">(</span><span class="s2">"</span><span class="s2">def m(a) nil end</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># =&gt; [:program,
+</span><span class="c1">#     [:stmts_add,
+</span><span class="c1">#      [:stmts_new],
+</span><span class="c1">#      [:def,
+</span><span class="c1">#       [:@ident, &quot;m&quot;, [1, 4]],
+</span><span class="c1">#       [:paren, [:params, [[:@ident, &quot;a&quot;, [1, 6]]], nil, nil, nil]],
+</span><span class="c1">#       [:bodystmt,
+</span><span class="c1">#        [:stmts_add, [:stmts_new], [:var_ref, [:@kw, &quot;nil&quot;, [1, 9]]]],
+</span><span class="c1">#        nil,
+</span><span class="c1">#        nil,
+</span><span class="c1">#        nil]]]]
+</span></code></pre>
+<p>
+Ripper.sexp_raw は <a href="../method/Ripper/s/sexp.html">Ripper.sexp</a> とは異なり解析結果を加工しません。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Ripper/s/sexp.html">Ripper.sexp</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_SLICE"><code>slice(src, pattern, n = 0) -&gt; String | nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/s/slice.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-c-slice">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper/lexer.md">edit</a>]</span> <span class="kindinfo">[added by <a href="../library/ripper=2flexer.html">ripper/lexer</a>]</span>
+</dt>
+<dd class="method-description">
+<p>
+Ruby プログラム src のうち、パターン pattern の n 番目の括弧にマッチする文字列を取り出します。
+</p>
+<p>
+マッチしない場合は nil を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>src</code>:</dt>
+<dd>
+Ruby プログラムを文字列か IO オブジェクトで指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>pattern</code>:</dt>
+<dd>
+取り出すプログラムのパターンを文字列で指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>n</code>:</dt>
+<dd>
+pattern で指定した文字列の内、n 番目の括弧の中の文字列だけが必要な時に指定します。省略すると 0 (pattern 全体)になります。
+</dd>
+</dl>
+<p>
+pattern は Ripper のイベント ID のリストを文字列で記述します。また pattern には Ruby の正規表現と同じメタ文字も使えます。ただし「.」は任意のトークン 1 つにマッチし、その他のメタ文字もすべて文字単位ではなくトークン単位で動作します。
+</p>
+<span class="caption">使用例</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'ripper'</span>
+<span class="nb">p</span> <span class="no">Ripper</span><span class="p">.</span><span class="nf">slice</span><span class="p">(</span><span class="s2">%(</span><span class="s2">&lt;&lt;HERE\nstring\#{nil}\nHERE</span><span class="s2">)</span>,
+               <span class="s2">"</span><span class="s2">heredoc_beg .*? nl $(.*?) heredoc_end</span><span class="s2">"</span>, <span class="mi">1</span><span class="p">)</span>
+    <span class="c1"># =&gt; &quot;string\#{nil}\n&quot;
+</span></code></pre>
+<p>
+イベント ID は <a href="../method/Ripper/c/SCANNER_EVENTS.html">Ripper::SCANNER_EVENTS</a> で確認できます。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_TOKEN_MATCH"><code>token_match(src, pattern) -&gt; Ripper::TokenPattern::MatchData | nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/s/token_match.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-c-token_match">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper/lexer.md">edit</a>]</span> <span class="kindinfo">[added by <a href="../library/ripper=2flexer.html">ripper/lexer</a>]</span>
+</dt>
+<dd class="method-description">
+<p>
+Ruby プログラム src に対してパターン pattern をマッチし、マッチデータを返します。
+</p>
+<p>
+ライブラリ内部で使用します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_TOKENIZE"><code>tokenize(src, filename = '-', lineno = 1, raise_errors: false) -&gt; [String]</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/s/tokenize.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-c-tokenize">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper/lexer.md">edit</a>]</span> <span class="kindinfo">[added by <a href="../library/ripper=2flexer.html">ripper/lexer</a>]</span>
+</dt>
+<dd class="method-description">
+<p>
+Ruby プログラム str をトークンに分割し、そのリストを返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>src</code>:</dt>
+<dd>
+Ruby プログラムを文字列か IO オブジェクトで指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>filename</code>:</dt>
+<dd>
+src のファイル名を文字列で指定します。省略すると &quot;-&quot; になります。
+</dd>
+<dt class='method-param'>[PARAM] <code>lineno</code>:</dt>
+<dd>
+src の開始行番号を指定します。省略すると 1 になります。
+</dd>
+<dt class='method-param'>[PARAM] <code>raise_errors</code>:</dt>
+<dd>
+true を指定すると、src にエラーがある場合に例外(SyntaxError)を発生させます。省略すると false になります。
+</dd>
+<dt>[EXCEPTION] <code>SyntaxError</code>:</dt>
+<dd>
+raise_errors が true で、src に文法エラーがある場合に発生します。
+</dd>
+</dl>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'ripper'</span>
+
+<span class="nb">p</span> <span class="no">Ripper</span><span class="p">.</span><span class="nf">tokenize</span><span class="p">(</span><span class="s2">"</span><span class="s2">def m(a) nil end</span><span class="s2">"</span><span class="p">)</span>
+<span class="c1"># =&gt; [&quot;def&quot;, &quot; &quot;, &quot;m&quot;, &quot;(&quot;, &quot;a&quot;, &quot;)&quot;, &quot; &quot;, &quot;nil&quot;, &quot; &quot;, &quot;end&quot;]
+</span>
+<span class="no">Ripper</span><span class="p">.</span><span class="nf">tokenize</span><span class="p">(</span><span class="s2">"</span><span class="s2">def req(true) end</span><span class="s2">"</span>, <span class="ss">raise_errors:</span> <span class="k">true</span><span class="p">)</span>
+<span class="c1"># ~&gt; SyntaxError: syntax error, unexpected 'true', expecting ')'
+</span></code></pre>
+<p>
+Ripper.tokenize は空白やコメントも含め、元の文字列にある文字は 1 バイトも残さずに分割します。ただし、ごく僅かな例外として、<code>__END__</code> 以降の文字列は黙って捨てられます。これは現在のところ仕様と考えてください。
+</p>
+</dd>
+
+
+</dl>
+
+<h2>定数</h2>
+<dl>
+
+<dt class="method-heading" id="C_-E-V-E-N-T-S"><code>EVENTS -&gt; [Symbol]</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/c/EVENTS.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-c-EVENTS">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ripper の扱う全てのイベント ID (シンボル) のリストを返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-P-A-R-S-E-R_-E-V-E-N-T-S"><code>PARSER_EVENTS -&gt; [Symbol]</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/c/PARSER_EVENTS.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-c-PARSER_EVENTS">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+パーサイベントのイベント ID (シンボル) のリストを返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-P-A-R-S-E-R_-E-V-E-N-T_-T-A-B-L-E"><code>PARSER_EVENT_TABLE -&gt; {Symbol =&gt; Integer}</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/c/PARSER_EVENT_TABLE.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-c-PARSER_EVENT_TABLE">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+パーサイベントのイベント ID (シンボル) と対応するハンドラの引数の個数のリストをハッシュで返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-S-C-A-N-N-E-R_-E-V-E-N-T-S"><code>SCANNER_EVENTS -&gt; [Symbol]</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/c/SCANNER_EVENTS.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-c-SCANNER_EVENTS">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+スキャナイベントのイベント ID (シンボル) のリストを返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-S-C-A-N-N-E-R_-E-V-E-N-T_-T-A-B-L-E"><code>SCANNER_EVENT_TABLE -&gt; {Symbol =&gt; Integer}</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/c/SCANNER_EVENT_TABLE.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-c-SCANNER_EVENT_TABLE">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+スキャナイベントのイベント ID (シンボル) と対応するハンドラの引数の個数のリストをハッシュで返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-VERSION"><code>Version -&gt; String</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Ripper/c/Version.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Ripper.html#method-c-Version">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ripper のバージョンを文字列で返します。
+</p>
+</dd>
+
+
+</dl>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/ripper.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

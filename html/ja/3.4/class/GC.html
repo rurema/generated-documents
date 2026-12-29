@@ -31,7 +31,7 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.9.3-2.9.4-1/ruby-3.4.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.11.1-1/ruby-3.4.wasm">
 <meta name="rurema-run-help" content="../doc/help.html#run">
 <script type="module" src="../js/run.js"></script>
 
@@ -110,7 +110,9 @@ Ruby 2.1ではRGenGCと呼ばれる新たなGCメカニズムが導入されま�
 </p>
 <h3 id='tuning_gc'>チューニングのための環境変数</h3>
 <ul>
-<li>RUBY_GC_HEAP_INIT_SLOTS (default: 10000) - 最初に確保されるスロット数。</li>
+<li>RUBY_GC_HEAP_n_INIT_SLOTS (default: 10000) - n 番のサイズプールに最初に確保されるスロット数。n は 0 から 4 まで。
+つまり <code>RUBY_GC_HEAP_0_INIT_SLOTS</code>、<code>RUBY_GC_HEAP_1_INIT_SLOTS</code>、<code>RUBY_GC_HEAP_2_INIT_SLOTS</code>、<code>RUBY_GC_HEAP_3_INIT_SLOTS</code>、<code>RUBY_GC_HEAP_4_INIT_SLOTS</code> の 5 つがある。
+Ruby 3.3 で <code>RUBY_GC_HEAP_INIT_SLOTS</code> はこの変数に置き換えられ、指定しても無視される。</li>
 <li>RUBY_GC_HEAP_FREE_SLOTS (default: 4096) - GC後、必ずこの数の空きスロット数が確保される。
 つまりGC後に空きスロットが足りなければ新たなページを確保し、空きスロット数を増やす。</li>
 <li>RUBY_GC_HEAP_GROWTH_FACTOR (default: 1.8) - Rubyではスロットを増やすための
@@ -162,7 +164,7 @@ old_objects) の RUBY_GC_HEAP_OLDOBJECT_LIMIT_FACTOR 倍となる。
 </p>
 <ul>
 <li>RUBY_FREE_MIN       -&gt; RUBY_GC_HEAP_FREE_SLOTS</li>
-<li>RUBY_HEAP_MIN_SLOTS -&gt; RUBY_GC_HEAP_INIT_SLOTS</li>
+<li>RUBY_HEAP_MIN_SLOTS -&gt; RUBY_GC_HEAP_n_INIT_SLOTS</li>
 </ul>
 <h3 >RUBY_GC_HEAP_GROWTH_FACTOR と RUBY_GC_HEAP_FREE_SLOTS_GOAL_RATIO に関する補足説明</h3>
 <p>
@@ -240,7 +242,8 @@ oldmalloc_increase_bytes_limits が RUBY_GC_OLDMALLOC_LIMIT_GROWTH_FACTOR 倍さ
 </li>
 <li><a class="external" href="https://web.archive.org/web/20250908211051/http://tmm1.net/ruby21-rgengc/">https://web.archive.org/web/20250908211051/http://tmm1.net/ruby21-rgengc/</a> には
 RUBY_GC_HEAP_INIT_SLOTS や RUBY_GC_HEAP_FREE_SLOTS
-のチューニングに関する簡単な指針が書いてあって参考になる</li>
+のチューニングに関する簡単な指針が書いてあって参考になる
+(ただし <code>RUBY_GC_HEAP_INIT_SLOTS</code> は現在の Ruby では使えない)</li>
 <li>結局の所トライ&amp;エラーで調整する必要がある。</li>
 </ul>
 <h3 >この設定を理解するための用語集</h3>

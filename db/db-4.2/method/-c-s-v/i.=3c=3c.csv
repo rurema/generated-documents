@@ -1,0 +1,66 @@
+names=<<,add_row,puts
+visibility=public
+kind=defined
+source_location=manual/api/csv/CSV.md
+since_by_name==3c=3c=1.9.3,add_row=1.9.3,puts=1.9.3
+until_by_name=
+rbs_sig=(uninitialized)
+
+### def <<(row)      -> self
+### def add_row(row) -> self
+### def puts(row)    -> self
+
+自身に row を追加します。
+
+データソースは書き込み用にオープンされていなければなりません。
+
+- **param** `row` -- 配列か [c:CSV::Row] のインスタンスを指定します。
+           [c:CSV::Row] のインスタンスが指定された場合は、[m:CSV::Row#fields] の値のみが追加されます。
+
+```ruby title="例 配列を指定"
+require "csv"
+
+File.write("test.csv", <<CSV)
+id,first name,last name,age
+1,taro,tanaka,20
+2,jiro,suzuki,18
+3,ami,sato,19
+4,yumi,adachi,21
+CSV
+CSV.open("test.csv", "a") do |csv|
+  csv.puts(["5", "saburo", "kondo", "34"])
+end
+
+print File.read("test.csv")
+# => id,first name,last name,age
+#    1,taro,tanaka,20
+#    2,jiro,suzuki,18
+#    3,ami,sato,19
+#    4,yumi,adachi,21
+#    5,saburo,kondo,34
+```
+
+```ruby title="例 CSV::Row を指定"
+require "csv"
+
+File.write("test.csv", <<CSV)
+id,first name,last name,age
+1,taro,tanaka,20
+2,jiro,suzuki,18
+3,ami,sato,19
+4,yumi,adachi,21
+CSV
+CSV.open("test.csv", "a") do |csv|
+  row = CSV::Row.new(["id", "first name", "last name", "age"], ["5", "saburo", "kondo", "34"])
+  csv.add_row(row)
+end
+
+print File.read("test.csv")
+# => "id", first name,last name,age
+#    1,taro,tanaka,20
+#    2,jiro,suzuki,18
+#    3,ami,sato,19
+#    4,yumi,adachi,21
+#    5,saburo,kondo,34
+```
+

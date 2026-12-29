@@ -31,6 +31,10 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
+<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.11.1-1/ruby-4.1.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
 </head>
 <body>
 
@@ -303,7 +307,7 @@ Ruby 3.0 から、ファイバーはブロッキングとノンブロッキン�
 <dl>
 
 <dt class="method-heading" id="S_--5B--5D"><code>self[key] -&gt; object | nil</code><span class="method-since-badge">Ruby 3.2 から</span><span class="permalink">[<a href="../method/Fiber/s/=5b=5d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiber.html#method-c-5B-5D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Fiber.md">edit</a>]</span></dt>
-<dt class="rbs-signature"><code>(<a href="../class/Symbol.html">Symbol</a>) &rarr; untyped</code></dt>
+<dt class="rbs-signature"><code>(interned) &rarr; untyped</code></dt>
 <dd class="method-description">
 <p>
 現在のファイバーの fiber storage から key に対応する値を返します。対応する値がない場合は nil を返します。
@@ -336,7 +340,7 @@ key には <a href="../class/String.html">String</a> も指定できます。こ
 
 
 <dt class="method-heading" id="S_--5B--5D--3D"><code>self[key] = value</code><span class="method-since-badge">Ruby 3.2 から</span><span class="permalink">[<a href="../method/Fiber/s/=5b=5d=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiber.html#method-c-5B-5D-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Fiber.md">edit</a>]</span></dt>
-<dt class="rbs-signature"><code>[A] (<a href="../class/Symbol.html">Symbol</a>, A) &rarr; A</code></dt>
+<dt class="rbs-signature"><code>[A] (interned, A) &rarr; A</code></dt>
 <dd class="method-description">
 <p>
 現在のファイバーの fiber storage の key に対応する値を value に設定します。
@@ -760,7 +764,7 @@ loc <span class="o">=</span> f<span class="p">.</span><span class="nf">backtrace
 
 
 <dt class="method-heading" id="I_KILL"><code>kill -&gt; self | false</code><span class="method-since-badge">Ruby 3.3 から</span><span class="permalink">[<a href="../method/Fiber/i/kill.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiber.html#method-i-kill">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Fiber.md">edit</a>]</span></dt>
-<dt class="rbs-signature"><code>() &rarr; nil</code></dt>
+<dt class="rbs-signature"><code>() &rarr; self</code></dt>
 <dd class="method-description">
 <p>
 <code>self</code> が表すファイバーを終了させます。
@@ -808,7 +812,8 @@ loc <span class="o">=</span> f<span class="p">.</span><span class="nf">backtrace
 <dt class="method-heading"><code>raise(message, cause: $!) -&gt; object</code></dt>
 <dt class="method-heading"><code>raise(exception, message = nil, backtrace = nil, cause: $!) -&gt; object</code></dt>
 <dt class="rbs-signature"><code>(?string msg, ?cause: <a href="../class/Exception.html">Exception</a>?) &rarr; untyped</code></dt>
-<dt class="rbs-signature"><code>(_Exception, ?string msg, ?<a href="../class/Array.html">Array</a>[string] | <a href="../class/Array.html">Array</a>[<a href="../class/Thread=3a=3aBacktrace=3a=3aLocation.html">Thread::Backtrace::Location</a>] | nil backtrace, ?cause: <a href="../class/Exception.html">Exception</a>?) &rarr; untyped</code></dt>
+<dt class="rbs-signature"><code>(_Exception, ?string | _ToS msg, ?<a href="../class/Array.html">Array</a>[string] | <a href="../class/Array.html">Array</a>[<a href="../class/Thread=3a=3aBacktrace=3a=3aLocation.html">Thread::Backtrace::Location</a>] | nil backtrace, ?cause: <a href="../class/Exception.html">Exception</a>?) &rarr; untyped</code></dt>
+<dt class="rbs-signature"><code>(_Exception, ?cause: <a href="../class/Exception.html">Exception</a>?, **untyped) &rarr; untyped</code></dt>
 <dd class="method-description">
 <p>
 selfが表すファイバーが最後に <a href="../method/Fiber/s/yield.html">Fiber.yield</a> を呼んだ場所で例外を発生させます。
@@ -902,7 +907,7 @@ f <span class="o">=</span> <span class="no">Fiber</span><span class="p">.</span>
 
 
 <dt class="method-heading" id="I_STORAGE"><code>storage -&gt; Hash | nil</code><span class="method-since-badge">Ruby 3.2 から</span><span class="permalink">[<a href="../method/Fiber/i/storage.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiber.html#method-i-storage">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Fiber.md">edit</a>]</span></dt>
-<dt class="rbs-signature"><code>() &rarr; <a href="../class/Hash.html">Hash</a>[interned, untyped]</code></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Hash.html">Hash</a>[interned, untyped]?</code></dt>
 <dd class="method-description">
 <p>
 <code>self</code> が表すファイバーの fiber storage を取得します。
@@ -941,7 +946,7 @@ fiber storage の複製を返します。
 
 
 <dt class="method-heading" id="I_STORAGE--3D"><code>storage=(hash)</code><span class="method-since-badge">Ruby 3.2 から</span><span class="permalink">[<a href="../method/Fiber/i/storage=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiber.html#method-i-storage-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Fiber.md">edit</a>]</span></dt>
-<dt class="rbs-signature"><code>(<a href="../class/Hash.html">Hash</a>[interned, untyped]) &rarr; <a href="../class/Hash.html">Hash</a>[interned, untyped]</code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Hash.html">Hash</a>[interned, untyped]?) &rarr; <a href="../class/Hash.html">Hash</a>[interned, untyped]?</code></dt>
 <dd class="method-description">
 <p>
 <code>self</code> が表すファイバーの fiber storage を設定します。

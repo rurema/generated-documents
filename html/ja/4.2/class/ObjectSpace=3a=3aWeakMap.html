@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/class/ObjectSpace=3a=3aWeakMap.html">
+
+<title>class ObjectSpace::WeakMap (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="GC の対象になるオブジェクトへの weak reference を持つクラスです。 WeakRef クラスの内部で使用されているほか、Ruby 4.0 で deprecated になり Ruby 4.1 で削除された `ObjectSpace._id2ref' の代替として、オブジェクト ID からオブジェクトを引く用途(Object#object_id をキーとしてオブジェクトを保持しておく方法)にも案内されています。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/_builtin.html","name":"組み込みライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/ObjectSpace=3a=3aWeakMap.html","name":"ObjectSpace::WeakMapクラス","position":4}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../library/_builtin.html">組み込みライブラリ</a>
+      </li>
+      <li>
+        ObjectSpace::WeakMapクラス
+      </li>
+    </ol>
+  </nav>
+
+<h1>class ObjectSpace::WeakMap</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ObjectSpace__WeakMap.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+  <nav>
+    クラス・モジュールの継承リスト:
+    <ol class="inline-ancestors-list">
+      
+        <li>
+          <a href="../class/BasicObject.html">BasicObject</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Kernel.html">Kernel</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Object.html">Object</a>
+        </li>
+        
+      
+      <li>
+        ObjectSpace::WeakMap
+      </li>
+    </ol>
+  </nav>
+
+
+
+
+
+
+
+
+
+
+
+<h2>要約</h2>
+<p>
+GC の対象になるオブジェクトへの weak reference を持つクラスです。
+<a href="../class/WeakRef.html">WeakRef</a> クラスの内部で使用されているほか、Ruby 4.0 で deprecated になり Ruby 4.1 で削除された <code>ObjectSpace._id2ref</code> の代替として、オブジェクト ID からオブジェクトを引く用途(<a href="../method/Object/i/object_id.html">Object#object_id</a> をキーとしてオブジェクトを保持しておく方法)にも案内されています。
+</p>
+<p>
+キーだけを弱参照にし、値は強参照で保持するものとして
+<a href="../class/ObjectSpace=3a=3aWeakKeyMap.html">ObjectSpace::WeakKeyMap</a> があります。このクラスと違い、キーは同一性ではなく等値性で比較されます。
+</p>
+
+
+
+<h2>目次</h2>
+<dl>
+
+<dt>インスタンスメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#I_--5B--5D">[]</a></li>
+
+<li><a href="#I_--5B--5D--3D">[]=</a></li>
+
+<li><a href="#I_DELETE">delete</a></li>
+
+<li><a href="#I_EACH">each</a></li>
+
+<li><a href="#I_EACH_KEY">each_key</a></li>
+
+<li><a href="#I_EACH">each_pair</a></li>
+
+<li><a href="#I_EACH_VALUE">each_value</a></li>
+
+<li><a href="#I_INCLUDE--3F">include?</a></li>
+
+<li><a href="#I_INSPECT">inspect</a></li>
+
+<li><a href="#I_INCLUDE--3F">key?</a></li>
+
+<li><a href="#I_KEYS">keys</a></li>
+
+<li><a href="#I_LENGTH">length</a></li>
+
+<li><a href="#I_INCLUDE--3F">member?</a></li>
+
+<li><a href="#I_LENGTH">size</a></li>
+
+<li><a href="#I_VALUES">values</a></li>
+
+</ul>
+</dd>
+
+</dl>
+
+
+
+
+  <h2>継承しているメソッド</h2>
+
+
+
+<p class="ancestor-hint">このほか <a href="../class/Object.html">Object</a> / <a href="../class/Kernel.html">Kernel</a> / <a href="../class/BasicObject.html">BasicObject</a> で定義されたメソッドも使えます。</p>
+
+
+
+
+
+
+<h2>インスタンスメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="I_--5B--5D"><code>self[key] -&gt; object | nil</code><span class="method-since-badge">Ruby 2.0.0 から</span><span class="permalink">[<a href="../method/ObjectSpace=3a=3aWeakMap/i/=5b=5d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/ObjectSpace/WeakMap.html#method-i-5B-5D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ObjectSpace__WeakMap.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(K) &rarr; V?</code></dt>
+<dd class="method-description">
+<p>
+引数 key で指定されたオブジェクトが参照するオブジェクトを返します。
+</p>
+<p>
+参照先のオブジェクトが存在しない場合、GC されている場合、対象外のオブジェクトを参照している場合に nil を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>key</code>:</dt>
+<dd>
+参照元のオブジェクトを指定します。
+</dd>
+</dl>
+<p>
+判定はオブジェクトの同一性(<a href="../method/Object/i/equal=3f.html">Object#equal?</a>)によって行われます。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>weak_map <span class="o">=</span> <span class="no">ObjectSpace</span><span class="o">::</span><span class="no">WeakMap</span><span class="p">.</span><span class="nf">new</span>
+key <span class="o">=</span> <span class="s2">"</span><span class="s2">text</span><span class="s2">"</span>
+weak_map<span class="p">[</span>key<span class="p">]</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">test</span><span class="s2">"</span>
+
+<span class="nb">p</span> weak_map<span class="p">[</span>key<span class="p">]</span>    <span class="c1"># =&gt; &quot;test&quot;
+</span><span class="nb">p</span> weak_map<span class="p">[</span><span class="s2">"</span><span class="s2">text</span><span class="s2">"</span><span class="p">]</span> <span class="c1"># =&gt; nil (内容は同じでも別オブジェクトなので nil)
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/ObjectSpace=3a=3aWeakMap/i/=5b=5d=3d.html">ObjectSpace::WeakMap#[]=</a>, <a href="../method/ObjectSpace=3a=3aWeakMap/i/key=3f.html">ObjectSpace::WeakMap#key?</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_--5B--5D--3D"><code>self[key] = value</code><span class="method-since-badge">Ruby 2.0.0 から</span><span class="permalink">[<a href="../method/ObjectSpace=3a=3aWeakMap/i/=5b=5d=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/ObjectSpace/WeakMap.html#method-i-5B-5D-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ObjectSpace__WeakMap.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(K, V?) &rarr; V?</code></dt>
+<dd class="method-description">
+<p>
+引数 key から引数 value への参照を作成します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>key</code>:</dt>
+<dd>
+参照元のオブジェクトを指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>value</code>:</dt>
+<dd>
+参照先のオブジェクトを指定します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>weak_map <span class="o">=</span> <span class="no">ObjectSpace</span><span class="o">::</span><span class="no">WeakMap</span><span class="p">.</span><span class="nf">new</span>
+key <span class="o">=</span> <span class="s2">"</span><span class="s2">text</span><span class="s2">"</span>
+weak_map<span class="p">[</span>key<span class="p">]</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">test</span><span class="s2">"</span> <span class="c1"># =&gt; test
+</span><span class="nb">p</span> weak_map<span class="p">[</span>key<span class="p">]</span> <span class="c1"># =&gt; test
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_DELETE"><code>delete(key) -&gt; object | nil</code><span class="method-since-badge">Ruby 3.3 から</span><span class="permalink">[<a href="../method/ObjectSpace=3a=3aWeakMap/i/delete.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/ObjectSpace/WeakMap.html#method-i-delete">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ObjectSpace__WeakMap.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>delete(key) {|key| ... } -&gt; object</code></dt>
+<dt class="rbs-signature"><code>(K) &rarr; V?</code></dt>
+<dt class="rbs-signature"><code>[T] (K) { (K) &rarr; T } &rarr; (V | T)</code></dt>
+<dd class="method-description">
+<p>
+引数 key に対応するエントリを取り除きます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>key</code>:</dt>
+<dd>
+取り除くエントリの参照元のオブジェクトを指定します。
+</dd>
+<dt>[RETURN]</dt>
+<dd>
+取り除かれたエントリの参照先のオブジェクトを返します。
+key に対応するエントリが存在しない場合は nil を返します。
+</dd>
+</dl>
+<p>
+ブロックを指定した場合、key に対応するエントリが存在しない時に限りブロックが評価され、その結果を返します。key に対応するエントリが存在する場合、ブロックは評価されません。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>weak_map <span class="o">=</span> <span class="no">ObjectSpace</span><span class="o">::</span><span class="no">WeakMap</span><span class="p">.</span><span class="nf">new</span>
+key <span class="o">=</span> <span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span>
+weak_map<span class="p">[</span>key<span class="p">]</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">test</span><span class="s2">"</span>
+
+<span class="nb">p</span> weak_map<span class="p">.</span><span class="nf">delete</span><span class="p">(</span>key<span class="p">)</span> <span class="c1"># =&gt; &quot;test&quot;
+</span><span class="nb">p</span> weak_map<span class="p">[</span>key<span class="p">]</span>        <span class="c1"># =&gt; nil
+</span><span class="nb">p</span> weak_map<span class="p">.</span><span class="nf">delete</span><span class="p">(</span>key<span class="p">)</span> <span class="c1"># =&gt; nil
+</span>
+<span class="nb">p</span> weak_map<span class="p">.</span><span class="nf">delete</span><span class="p">(</span><span class="s2">"</span><span class="s2">bar</span><span class="s2">"</span><span class="p">)</span> <span class="p">{</span> <span class="o">|</span>k<span class="o">|</span> <span class="s2">"</span><span class="si">#{</span><span class="n">k</span><span class="si">}</span><span class="s2"> not found</span><span class="s2">"</span> <span class="p">}</span> <span class="c1"># =&gt; &quot;bar not found&quot;
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/ObjectSpace=3a=3aWeakMap/i/=5b=5d=3d.html">ObjectSpace::WeakMap#[]=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_EACH"><code>each {|key, value| ... } -&gt; self</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/ObjectSpace=3a=3aWeakMap/i/each.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/ObjectSpace/WeakMap.html#method-i-each">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ObjectSpace__WeakMap.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>each_pair {|key, value| ... } -&gt; self</code></dt>
+<dt class="rbs-signature"><code>() { ([ K, V ] pair) &rarr; void } &rarr; self</code></dt>
+<dd class="method-description">
+<p>
+保持しているエントリの参照元オブジェクトと参照先オブジェクトを引数としてブロックを評価します。
+</p>
+<p>
+GC によって参照先が回収されたエントリは反復の対象になりません。反復の順序は不定です。
+</p>
+<p>
+<a href="../class/Hash.html">Hash</a> など他の反復可能なクラスと異なり、ブロックを省略しても <a href="../class/Enumerator.html">Enumerator</a> は返しません。エントリが1つ以上ある状態でブロックを指定せずに呼び出すと
+LocalJumpError が発生します。
+</p>
+<p>
+each_pair は each のエイリアスです。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>weak_map <span class="o">=</span> <span class="no">ObjectSpace</span><span class="o">::</span><span class="no">WeakMap</span><span class="p">.</span><span class="nf">new</span>
+key <span class="o">=</span> <span class="s2">"</span><span class="s2">text</span><span class="s2">"</span>
+weak_map<span class="p">[</span>key<span class="p">]</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">test</span><span class="s2">"</span>
+
+weak_map<span class="p">.</span><span class="nf">each</span> <span class="p">{</span> <span class="o">|</span>k, v<span class="o">|</span> <span class="nb">p</span> <span class="p">[</span>k, v<span class="p">]</span> <span class="p">}</span> <span class="c1"># =&gt; [&quot;text&quot;, &quot;test&quot;]
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/ObjectSpace=3a=3aWeakMap/i/each_key.html">ObjectSpace::WeakMap#each_key</a>, <a href="../method/ObjectSpace=3a=3aWeakMap/i/each_value.html">ObjectSpace::WeakMap#each_value</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_EACH_KEY"><code>each_key {|key| ... } -&gt; self</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/ObjectSpace=3a=3aWeakMap/i/each_key.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/ObjectSpace/WeakMap.html#method-i-each_key">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ObjectSpace__WeakMap.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() { (K key) &rarr; void } &rarr; self</code></dt>
+<dd class="method-description">
+<p>
+保持しているエントリの参照元オブジェクトを引数としてブロックを評価します。
+</p>
+<p>
+GC によって参照先が回収されたエントリは反復の対象になりません。反復の順序は不定です。
+</p>
+<p>
+<a href="../class/Hash.html">Hash</a> など他の反復可能なクラスと異なり、ブロックを省略しても <a href="../class/Enumerator.html">Enumerator</a> は返しません。エントリが1つ以上ある状態でブロックを指定せずに呼び出すと
+LocalJumpError が発生します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>weak_map <span class="o">=</span> <span class="no">ObjectSpace</span><span class="o">::</span><span class="no">WeakMap</span><span class="p">.</span><span class="nf">new</span>
+key <span class="o">=</span> <span class="s2">"</span><span class="s2">text</span><span class="s2">"</span>
+weak_map<span class="p">[</span>key<span class="p">]</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">test</span><span class="s2">"</span>
+
+weak_map<span class="p">.</span><span class="nf">each_key</span> <span class="p">{</span> <span class="o">|</span>k<span class="o">|</span> <span class="nb">p</span> k <span class="p">}</span> <span class="c1"># =&gt; &quot;text&quot;
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/ObjectSpace=3a=3aWeakMap/i/each.html">ObjectSpace::WeakMap#each</a>, <a href="../method/ObjectSpace=3a=3aWeakMap/i/each_value.html">ObjectSpace::WeakMap#each_value</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_EACH_VALUE"><code>each_value {|value| ... } -&gt; self</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/ObjectSpace=3a=3aWeakMap/i/each_value.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/ObjectSpace/WeakMap.html#method-i-each_value">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ObjectSpace__WeakMap.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() { (V value) &rarr; void } &rarr; self</code></dt>
+<dd class="method-description">
+<p>
+保持しているエントリの参照先オブジェクトを引数としてブロックを評価します。
+</p>
+<p>
+GC によって参照先が回収されたエントリは反復の対象になりません。反復の順序は不定です。
+</p>
+<p>
+<a href="../class/Hash.html">Hash</a> など他の反復可能なクラスと異なり、ブロックを省略しても <a href="../class/Enumerator.html">Enumerator</a> は返しません。エントリが1つ以上ある状態でブロックを指定せずに呼び出すと
+LocalJumpError が発生します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>weak_map <span class="o">=</span> <span class="no">ObjectSpace</span><span class="o">::</span><span class="no">WeakMap</span><span class="p">.</span><span class="nf">new</span>
+key <span class="o">=</span> <span class="s2">"</span><span class="s2">text</span><span class="s2">"</span>
+weak_map<span class="p">[</span>key<span class="p">]</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">test</span><span class="s2">"</span>
+
+weak_map<span class="p">.</span><span class="nf">each_value</span> <span class="p">{</span> <span class="o">|</span>v<span class="o">|</span> <span class="nb">p</span> v <span class="p">}</span> <span class="c1"># =&gt; &quot;test&quot;
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/ObjectSpace=3a=3aWeakMap/i/each.html">ObjectSpace::WeakMap#each</a>, <a href="../method/ObjectSpace=3a=3aWeakMap/i/each_key.html">ObjectSpace::WeakMap#each_key</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_INCLUDE--3F"><code>key?(key) -&gt; bool</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/ObjectSpace=3a=3aWeakMap/i/include=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/ObjectSpace/WeakMap.html#method-i-include-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ObjectSpace__WeakMap.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>include?(key) -&gt; bool</code></dt>
+<dt class="method-heading"><code>member?(key) -&gt; bool</code></dt>
+<dt class="rbs-signature"><code>(top arg0) &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+引数 key を参照元とするエントリを保持している場合に true を返します。
+</p>
+<p>
+判定はオブジェクトの同一性(<a href="../method/Object/i/equal=3f.html">Object#equal?</a>)によって行われます。
+== や eql? による判定は行われないため、内容が等しくても別オブジェクトであれば
+false になります。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>key</code>:</dt>
+<dd>
+探索するオブジェクトを指定します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>weak_map <span class="o">=</span> <span class="no">ObjectSpace</span><span class="o">::</span><span class="no">WeakMap</span><span class="p">.</span><span class="nf">new</span>
+key <span class="o">=</span> <span class="s2">"</span><span class="s2">text</span><span class="s2">"</span>
+weak_map<span class="p">[</span>key<span class="p">]</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">test</span><span class="s2">"</span>
+
+<span class="nb">p</span> weak_map<span class="p">.</span><span class="nf">key?</span><span class="p">(</span>key<span class="p">)</span>     <span class="c1"># =&gt; true
+</span><span class="nb">p</span> weak_map<span class="p">.</span><span class="nf">include?</span><span class="p">(</span>key<span class="p">)</span> <span class="c1"># =&gt; true
+</span><span class="nb">p</span> weak_map<span class="p">.</span><span class="nf">member?</span><span class="p">(</span>key<span class="p">)</span>  <span class="c1"># =&gt; true
+</span>
+<span class="nb">p</span> weak_map<span class="p">.</span><span class="nf">key?</span><span class="p">(</span><span class="s2">"</span><span class="s2">text</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># =&gt; false (内容は同じでも別オブジェクトなので false)
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/ObjectSpace=3a=3aWeakMap/i/=5b=5d.html">ObjectSpace::WeakMap#[]</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_INSPECT"><code>inspect -&gt; String</code><span class="method-since-badge">Ruby 2.0.0 から</span><span class="permalink">[<a href="../method/ObjectSpace=3a=3aWeakMap/i/inspect.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/ObjectSpace/WeakMap.html#method-i-inspect">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ObjectSpace__WeakMap.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/String.html">String</a></code></dt>
+<dd class="method-description">
+<p>
+self の情報を人間に読みやすい文字列にして返します。
+</p>
+<p>
+各エントリは <code>参照元 =&gt; 参照先</code> の形式で出力されます。<a href="../class/Integer.html">Integer</a>・<a href="../class/Symbol.html">Symbol</a>・
+true・false・nil などの immediate な値はそれ自身を <a href="../method/Object/i/inspect.html">Object#inspect</a> した結果が使われますが、それ以外のオブジェクトは to_s や inspect を呼び出さずに
+<code>#&lt;クラス名:0xアドレス&gt;</code> の形式で表示されます。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>weak_map <span class="o">=</span> <span class="no">ObjectSpace</span><span class="o">::</span><span class="no">WeakMap</span><span class="p">.</span><span class="nf">new</span>
+weak_map<span class="p">[</span><span class="ss">:key</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+
+<span class="nb">p</span> weak_map<span class="p">.</span><span class="nf">inspect</span> <span class="c1"># =&gt; &quot;#&lt;ObjectSpace::WeakMap:0x00007f5b6c0a5d20: :key =&gt; 1&gt;&quot;
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_KEYS"><code>keys -&gt; [object]</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/ObjectSpace=3a=3aWeakMap/i/keys.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/ObjectSpace/WeakMap.html#method-i-keys">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ObjectSpace__WeakMap.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Array.html">Array</a>[K]</code></dt>
+<dd class="method-description">
+<p>
+保持しているエントリの参照元オブジェクトからなる配列を返します。
+</p>
+<p>
+GC によって参照先が回収されたエントリのキーは含まれません。返される配列の要素の順序は不定です。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>weak_map <span class="o">=</span> <span class="no">ObjectSpace</span><span class="o">::</span><span class="no">WeakMap</span><span class="p">.</span><span class="nf">new</span>
+key <span class="o">=</span> <span class="s2">"</span><span class="s2">text</span><span class="s2">"</span>
+weak_map<span class="p">[</span>key<span class="p">]</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">test</span><span class="s2">"</span>
+
+<span class="nb">p</span> weak_map<span class="p">.</span><span class="nf">keys</span> <span class="c1"># =&gt; [&quot;text&quot;]
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/ObjectSpace=3a=3aWeakMap/i/values.html">ObjectSpace::WeakMap#values</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_LENGTH"><code>size -&gt; Integer</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/ObjectSpace=3a=3aWeakMap/i/length.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/ObjectSpace/WeakMap.html#method-i-length">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ObjectSpace__WeakMap.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>length -&gt; Integer</code></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+保持しているエントリの数を返します。GC によって回収されたエントリは数えません。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>weak_map <span class="o">=</span> <span class="no">ObjectSpace</span><span class="o">::</span><span class="no">WeakMap</span><span class="p">.</span><span class="nf">new</span>
+key <span class="o">=</span> <span class="s2">"</span><span class="s2">text</span><span class="s2">"</span>
+weak_map<span class="p">[</span>key<span class="p">]</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">test</span><span class="s2">"</span>
+
+<span class="nb">p</span> weak_map<span class="p">.</span><span class="nf">size</span>   <span class="c1"># =&gt; 1
+</span><span class="nb">p</span> weak_map<span class="p">.</span><span class="nf">length</span> <span class="c1"># =&gt; 1
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_VALUES"><code>values -&gt; [object]</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/ObjectSpace=3a=3aWeakMap/i/values.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/ObjectSpace/WeakMap.html#method-i-values">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ObjectSpace__WeakMap.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Array.html">Array</a>[V]</code></dt>
+<dd class="method-description">
+<p>
+保持しているエントリの参照先オブジェクトからなる配列を返します。
+</p>
+<p>
+GC によって回収されたエントリの値は含まれません。返される配列の要素の順序は不定です。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>weak_map <span class="o">=</span> <span class="no">ObjectSpace</span><span class="o">::</span><span class="no">WeakMap</span><span class="p">.</span><span class="nf">new</span>
+key <span class="o">=</span> <span class="s2">"</span><span class="s2">text</span><span class="s2">"</span>
+weak_map<span class="p">[</span>key<span class="p">]</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">test</span><span class="s2">"</span>
+
+<span class="nb">p</span> weak_map<span class="p">.</span><span class="nf">values</span> <span class="c1"># =&gt; [&quot;test&quot;]
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/ObjectSpace=3a=3aWeakMap/i/keys.html">ObjectSpace::WeakMap#keys</a>
+</p>
+</dd>
+
+
+</dl>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/ObjectSpace__WeakMap.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

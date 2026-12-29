@@ -1,0 +1,35 @@
+type=class
+superclass=Object
+included=
+extended=
+dynamically_included=
+dynamically_extended=
+library=win32ole
+aliases=
+aliasof=
+source_location=manual/api/win32ole/WIN32OLE_METHOD.md
+
+OLEオートメーションサーバが持つメソッドの情報を提供します。
+
+WIN32OLE_METHODは、[m:WIN32OLE#ole_methods]などの呼び出しによって返されるオブジェクトで、OLEオートメーションサーバのメソッドの情報（メタデータ）を保持します。
+
+Ruby 3.2 から、このクラスは WIN32OLE の名前空間下に移動し、`WIN32OLE::Method`
+として定義されるようになりました。トップレベル定数 `WIN32OLE_METHOD` は後方互換のためのエイリアスとして残っていますが、Ruby 3.4 以降は非推奨
+(deprecated)です(`Warning[:deprecated]` が有効なら参照時に警告が表示されます)。
+
+### サンプルコード
+
+```ruby
+  excel = WIN32OLE.new('Excel.Application')
+  excel.ole_methods.each do |method|
+    if method.visible?
+      puts <<SIGNATURE
+#{method.return_type} #{method.name}(#{
+    method.params.map {|p| "#{p.ole_type} #{p.name}"}.join(', ')
+}) : #{method.helpstring}
+SIGNATURE
+    end
+  end
+```
+
+- **SEE** [m:WIN32OLE#ole_methods], [m:WIN32OLE#ole_func_methods], [m:WIN32OLE#ole_get_methods], [m:WIN32OLE#ole_put_methods], [m:WIN32OLE#ole_method], [m:WIN32OLE#ole_method_help], [c:WIN32OLE_PARAM]

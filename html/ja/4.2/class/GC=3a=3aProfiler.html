@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/class/GC=3a=3aProfiler.html">
+
+<title>module GC::Profiler (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="GC の起動回数や起動したタイミング、処理時間などの GC に関するプロファイル情報や、ヒープ全体のサイズ、ヒープ内での使用サイズやヒープ内に存在するオブジェクトの個数といった情報を扱うモジュールです。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/_builtin.html","name":"組み込みライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/GC=3a=3aProfiler.html","name":"GC::Profilerモジュール","position":4}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../library/_builtin.html">組み込みライブラリ</a>
+      </li>
+      <li>
+        GC::Profilerモジュール
+      </li>
+    </ol>
+  </nav>
+
+<h1>module GC::Profiler</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC__Profiler.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+  <nav>
+    クラス・モジュールの継承リスト:
+    <ol class="inline-ancestors-list">
+      
+      <li>
+        GC::Profiler
+      </li>
+    </ol>
+  </nav>
+
+
+
+
+
+
+
+
+
+
+
+<h2>要約</h2>
+<p>
+GC の起動回数や起動したタイミング、処理時間などの GC に関するプロファイル情報や、ヒープ全体のサイズ、ヒープ内での使用サイズやヒープ内に存在するオブジェクトの個数といった情報を扱うモジュールです。
+</p>
+<p>
+[SEE_ALSO] <a href="../class/GC.html">GC</a>
+</p>
+
+
+
+<h2>目次</h2>
+<dl>
+
+<dt>特異メソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#S_CLEAR">clear</a></li>
+
+<li><a href="#S_CONFIGURE">configure</a></li>
+
+<li><a href="#S_DISABLE">disable</a></li>
+
+<li><a href="#S_ENABLE">enable</a></li>
+
+<li><a href="#S_ENABLED--3F">enabled?</a></li>
+
+<li><a href="#S_RAW_DATA">raw_data</a></li>
+
+<li><a href="#S_REPORT">report</a></li>
+
+<li><a href="#S_RESULT">result</a></li>
+
+<li><a href="#S_TOTAL_TIME">total_time</a></li>
+
+</ul>
+</dd>
+
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+<h2>特異メソッド</h2>
+<dl>
+
+<dt class="method-heading" id="S_CLEAR"><code>clear -&gt; nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/GC=3a=3aProfiler/s/clear.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC/Profiler.html#method-c-clear">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC__Profiler.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; nil</code></dt>
+<dd class="method-description">
+<p>
+蓄積している GC のプロファイル情報をすべて削除します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">enable</span>
+<span class="no">GC</span><span class="p">.</span><span class="nf">start</span>
+<span class="no">GC</span><span class="p">.</span><span class="nf">start</span>
+<span class="nb">p</span> <span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">report</span> <span class="c1"># =&gt; 2 回分の GC のプロファイル情報出力する。
+</span><span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">clear</span>
+<span class="no">GC</span><span class="p">.</span><span class="nf">start</span>
+<span class="nb">p</span> <span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">report</span> <span class="c1"># =&gt; 1 回分の GC のプロファイル情報出力する。
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="S_CONFIGURE"><code>configure(max_records: 4096) -&gt; nil</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/GC=3a=3aProfiler/s/configure.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC/Profiler.html#method-c-configure">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC__Profiler.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(?max_records: int?) &rarr; nil</code></dt>
+<dd class="method-description">
+<p>
+<a href="../method/GC=3a=3aProfiler/s/raw_data.html">GC::Profiler.raw_data</a> が保持する生のプロファイルレコードの最大件数を設定します。
+</p>
+<p>
+プロファイラは <code>max_records</code> で指定した件数までのレコードをリング状のバッファに保持します。バッファが満杯になると、新しい GC のレコードが最も古いレコードを上書きします。デフォルトの上限は 4096 件です。
+</p>
+<p>
+<code>nil</code> を指定すると、件数を無制限に保持していた従来の挙動に戻ります。
+</p>
+<p>
+<code>max_records</code> を変更すると、既存のプロファイルデータは削除されます。このメソッドはプロファイラの有効・無効を切り替えません。切り替えには <a href="../method/GC=3a=3aProfiler/s/enable.html">GC::Profiler.enable</a> と
+<a href="../method/GC=3a=3aProfiler/s/disable.html">GC::Profiler.disable</a> を使ってください。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>max_records</code>:</dt>
+<dd>
+保持するレコード数の上限を整数または <code>nil</code> で指定します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>max_records</code> に 0 以下の整数を指定した場合に発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="c1"># 保持件数を無制限に戻す(従来の挙動)
+</span><span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">configure</span><span class="p">(</span><span class="ss">max_records:</span> <span class="k">nil</span><span class="p">)</span>
+</code></pre>
+<p>
+[SEE_ALSO] <a href="../method/GC=3a=3aProfiler/s/raw_data.html">GC::Profiler.raw_data</a>
+</p>
+<p>
+[SEE_ALSO] <a href="../method/GC=3a=3aProfiler/s/clear.html">GC::Profiler.clear</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_DISABLE"><code>disable -&gt; nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/GC=3a=3aProfiler/s/disable.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC/Profiler.html#method-c-disable">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC__Profiler.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; nil</code></dt>
+<dd class="method-description">
+<p>
+GC のプロファイラを停止します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">disable</span>
+<span class="nb">p</span> <span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">enabled?</span> <span class="c1"># =&gt; false
+</span></code></pre>
+<p>
+このメソッドでは、蓄積したプロファイル情報は破棄しません。破棄したい場合は <a href="../method/GC=3a=3aProfiler/s/clear.html">GC::Profiler.clear</a> を呼び出してください。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/GC=3a=3aProfiler/s/enable.html">GC::Profiler.enable</a>, <a href="../method/GC=3a=3aProfiler/s/enabled=3f.html">GC::Profiler.enabled?</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_ENABLE"><code>enable -&gt; nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/GC=3a=3aProfiler/s/enable.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC/Profiler.html#method-c-enable">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC__Profiler.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; nil</code></dt>
+<dd class="method-description">
+<p>
+GC のプロファイラを起動します。
+</p>
+<p>
+このメソッドを呼び出してから GC が発生すると、
+GC についてプロファイル情報を取得します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">enable</span>
+<span class="nb">p</span> <span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">enabled?</span> <span class="c1"># =&gt; true
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/GC=3a=3aProfiler/s/disable.html">GC::Profiler.disable</a>, <a href="../method/GC=3a=3aProfiler/s/enabled=3f.html">GC::Profiler.enabled?</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_ENABLED--3F"><code>enabled? -&gt; bool</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/GC=3a=3aProfiler/s/enabled=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC/Profiler.html#method-c-enabled-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC__Profiler.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+GC のプロファイラを起動中であれば true、停止中であれば false を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">enabled?</span> <span class="c1"># =&gt; false
+</span><span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">enable</span>
+<span class="nb">p</span> <span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">enabled?</span> <span class="c1"># =&gt; true
+</span><span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">disable</span>
+<span class="nb">p</span> <span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">enabled?</span> <span class="c1"># =&gt; false
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/GC=3a=3aProfiler/s/enable.html">GC::Profiler.enable</a>, <a href="../method/GC=3a=3aProfiler/s/disable.html">GC::Profiler.disable</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_RAW_DATA"><code>raw_data(limit: nil, since: nil) -&gt; [Hash, ...] | nil</code><span class="method-since-badge">Ruby 2.0.0 から</span><span class="permalink">[<a href="../method/GC=3a=3aProfiler/s/raw_data.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC/Profiler.html#method-c-raw_data">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC__Profiler.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(?limit: int?, ?since: int?) &rarr; <a href="../class/Array.html">Array</a>[<a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]]?</code></dt>
+<dd class="method-description">
+<p>
+GC のプロファイル情報を GC の発生ごとに <a href="../class/Hash.html">Hash</a> の配列
+(:GC_INVOKE_TIME が早いもの順)で返します。<a href="../class/GC=3a=3aProfiler.html">GC::Profiler</a> が有効になっていない場合は nil を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>limit</code>:</dt>
+<dd>
+返すレコード数の上限を整数で指定します。新しいものから最大この件数を返します。nil の場合は制限しません。
+</dd>
+<dt class='method-param'>[PARAM] <code>since</code>:</dt>
+<dd>
+<code>:GC_SEQUENCE</code> の値を指定します。<code>:GC_SEQUENCE</code> がこの値より大きいレコードだけを返します。時刻ではありません。nil の場合は絞り込みません。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>limit</code> か <code>since</code> に負の整数を指定した場合に発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight text"><code>GC::Profiler.enable
+GC.start
+GC::Profiler.raw_data
+# =&gt; [
+  {
+     GC_SEQUENCE: 0,
+     GC_TIME: 0.0026633840000000186,
+     GC_INVOKE_TIME: 0.081058587,
+     GC_WALL_TIME: 0.002662668,
+     GC_INVOKE_WALL_TIME: 0.60157564,
+     GC_PAUSE_TIME: 0.002692845,
+     GC_STOP_TIME: 1.182e-06,
+     GC_STW_TIME: 0.002691663,
+     GC_MARK_WALL_TIME: 0.00249923,
+     GC_SWEEP_WALL_TIME: 0.000139292,
+     GC_COMPACT_WALL_TIME: 0.0,
+     HEAP_USE_SIZE: 891616,
+     HEAP_TOTAL_SIZE: 2485456,
+     HEAP_TOTAL_OBJECTS: 39368,
+     GC_IS_MARKED: true
+  },
+  # ...
+]
+</code></pre>
+<p>
+各項目の意味を以下に示します。
+</p>
+<dl>
+<dt><code>:GC_TIME</code></dt>
+<dd>
+<p>
+GC の処理時間(秒)
+</p>
+</dd>
+<dt><code>:GC_INVOKE_TIME</code></dt>
+<dd>
+<p>
+Ruby が起動してから GC が起動するまでに経過した時間(秒)
+</p>
+</dd>
+<dt><code>:HEAP_USE_SIZE</code></dt>
+<dd>
+<p>
+ヒープ内での使用サイズ(バイト)
+</p>
+</dd>
+<dt><code>:HEAP_TOTAL_SIZE</code></dt>
+<dd>
+<p>
+ヒープ全体のサイズ(バイト)
+</p>
+</dd>
+<dt><code>:HEAP_TOTAL_OBJECTS</code></dt>
+<dd>
+<p>
+ヒープ内に存在するオブジェクトの個数
+</p>
+</dd>
+<dt><code>:GC_IS_MARKED</code></dt>
+<dd>
+<p>
+GC がマークフェイズかどうか
+</p>
+</dd>
+</dl>
+<p>
+Ruby 4.1 では以下のキーが追加されました。<code>WALL</code> を含むキーと <code>:GC_PAUSE_TIME</code>・<code>:GC_STOP_TIME</code>・<code>:GC_STW_TIME</code> は、CPU 時間ではなく実時間です。
+</p>
+<dl>
+<dt><code>:GC_SEQUENCE</code></dt>
+<dd>
+<p>
+プロファイルレコードごとの通し番号。GC のたびに増えます
+</p>
+</dd>
+<dt><code>:GC_WALL_TIME</code></dt>
+<dd>
+<p>
+<code>:GC_TIME</code> に対応する GC の処理時間(秒)
+</p>
+</dd>
+<dt><code>:GC_INVOKE_WALL_TIME</code></dt>
+<dd>
+<p>
+Ruby が起動してから GC が起動するまでに経過した時間(秒)
+</p>
+</dd>
+<dt><code>:GC_PAUSE_TIME</code></dt>
+<dd>
+<p>
+この GC によってプログラムの実行が止まっていた時間(秒)。<code>:GC_STOP_TIME</code> と <code>:GC_STW_TIME</code> の和です
+</p>
+</dd>
+<dt><code>:GC_STOP_TIME</code></dt>
+<dd>
+<p>
+他の <a href="../class/Ractor.html">Ractor</a> を停止させるのにかかった時間(秒)
+</p>
+</dd>
+<dt><code>:GC_STW_TIME</code></dt>
+<dd>
+<p>
+他の <a href="../class/Ractor.html">Ractor</a> が停止してから GC を抜けるまでの時間(秒)
+</p>
+</dd>
+<dt><code>:GC_MARK_WALL_TIME</code></dt>
+<dd>
+<p>
+マークにかかった時間(秒)
+</p>
+</dd>
+<dt><code>:GC_SWEEP_WALL_TIME</code></dt>
+<dd>
+<p>
+スイープにかかった時間(秒)。コンパクションの時間は含みません
+</p>
+</dd>
+<dt><code>:GC_COMPACT_WALL_TIME</code></dt>
+<dd>
+<p>
+コンパクションにかかった時間(秒)。コンパクションをしなかった場合は 0.0 です
+</p>
+</dd>
+</dl>
+<p>
+また、GC_PROFILE_MORE_DETAIL を有効にして Ruby をビルドした場合、以下のキーも参照できます。
+</p>
+<ul>
+<li>:GC_MARK_TIME</li>
+<li>:GC_SWEEP_TIME</li>
+<li>:ALLOCATE_INCREASE</li>
+<li>:ALLOCATE_LIMIT</li>
+<li>:HEAP_USE_SLOTS</li>
+<li>:HEAP_LIVE_OBJECTS</li>
+<li>:HEAP_FREE_OBJECTS</li>
+<li>:HAVE_FINALIZE</li>
+</ul>
+<p>
+[SEE_ALSO] <a href="../method/GC=3a=3aProfiler/s/report.html">GC::Profiler.report</a>, <a href="../method/GC=3a=3aProfiler/s/result.html">GC::Profiler.result</a>, <a href="../method/GC=3a=3aProfiler/s/configure.html">GC::Profiler.configure</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_REPORT"><code>report(out = $stdout) -&gt; nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/GC=3a=3aProfiler/s/report.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC/Profiler.html#method-c-report">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC__Profiler.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(?_Reporter io) &rarr; nil</code></dt>
+<dd class="method-description">
+<p>
+<a href="../method/GC=3a=3aProfiler/s/result.html">GC::Profiler.result</a> の結果を out に出力します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>out</code>:</dt>
+<dd>
+結果の出力先を指定します。デフォルトは $stdout です。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">enable</span>
+<span class="no">GC</span><span class="p">.</span><span class="nf">start</span>
+<span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">report</span>
+
+<span class="c1"># =&gt; GC 4 invokes.
+</span><span class="c1"># Index    Invoke Time(sec)       Use Size(byte)     Total Size(byte)         Total Object                    GC Time(ms)
+</span><span class="c1">#     1               0.019               303720              1269840                31746         1.25899999999999967493
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/GC=3a=3aProfiler/s/result.html">GC::Profiler.result</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_RESULT"><code>result -&gt; String</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/GC=3a=3aProfiler/s/result.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC/Profiler.html#method-c-result">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC__Profiler.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/String.html">String</a></code></dt>
+<dd class="method-description">
+<p>
+GC のプロファイル情報をフォーマットし、文字列として返します。
+</p>
+<p>
+プロファイル情報は、GC の発生ごとに集計します。以下は、5 回 GC が発生した場合の実行例です。
+</p>
+<pre class="highlight console"><code><span class="gp">$</span><span class="w"> </span>ruby <span class="nt">-e</span> <span class="s2">"GC::Profiler.enable; a = Array.new(100000){ 'aa' }; puts GC::Profiler.result"</span>
+<span class="go">GC 5 invokes.
+Index    Invoke Time(sec)       Use Size(byte)     Total Size(byte)         Total Object                    GC Time(ms)
+    1               0.012               165600               212940                10647         0.00000000000000000000
+    2               0.016               343700               360360                18018         0.00000000000000014129
+    3               0.024               605620               622440                31122         0.00000000000000008843
+    4               0.028              1080280              1097460                54873         0.40010000000000001119
+    5               0.044              1931420              1949220                97461         0.40009999999999984466
+</span></code></pre>
+<p>
+各項目の意味を以下に示します。
+</p>
+<dl>
+<dt><code>GC invokes</code></dt>
+<dd>
+<p>
+GC の起動回数
+</p>
+</dd>
+<dt><code>Invoke Time</code></dt>
+<dd>
+<p>
+Ruby が起動してから GC が起動するまでに経過した時間
+</p>
+</dd>
+<dt><code>Use Size</code></dt>
+<dd>
+<p>
+ヒープ内での使用サイズ
+</p>
+</dd>
+<dt><code>Total Size</code></dt>
+<dd>
+<p>
+ヒープ全体のサイズ
+</p>
+</dd>
+<dt><code>Total Object</code></dt>
+<dd>
+<p>
+ヒープ内に存在するオブジェクトの個数
+</p>
+</dd>
+<dt><code>GC Time</code></dt>
+<dd>
+<p>
+GC の処理時間
+</p>
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/GC=3a=3aProfiler/s/report.html">GC::Profiler.report</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_TOTAL_TIME"><code>total_time -&gt; Float</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/GC=3a=3aProfiler/s/total_time.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/GC/Profiler.html#method-c-total_time">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC__Profiler.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Float.html">Float</a></code></dt>
+<dd class="method-description">
+<p>
+GC のプロファイル情報から GC の総計時間を計算し、msec 単位で返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">enable</span>
+<span class="no">GC</span><span class="p">.</span><span class="nf">start</span>
+<span class="nb">p</span> <span class="no">GC</span><span class="o">::</span><span class="no">Profiler</span><span class="p">.</span><span class="nf">total_time</span> <span class="c1"># =&gt; 0.0011530000000000012
+</span></code></pre>
+</dd>
+
+
+</dl>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC__Profiler.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

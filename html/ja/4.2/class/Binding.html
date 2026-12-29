@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/class/Binding.html">
+
+<title>class Binding (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="ローカル変数のテーブルと self、モジュールのネストなどの情報を保持するオブジェクトのクラスです。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/_builtin.html","name":"組み込みライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/Binding.html","name":"Bindingクラス","position":4}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../library/_builtin.html">組み込みライブラリ</a>
+      </li>
+      <li>
+        Bindingクラス
+      </li>
+    </ol>
+  </nav>
+
+<h1>class Binding</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Binding.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+  <nav>
+    クラス・モジュールの継承リスト:
+    <ol class="inline-ancestors-list">
+      
+        <li>
+          <a href="../class/BasicObject.html">BasicObject</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Kernel.html">Kernel</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Object.html">Object</a>
+        </li>
+        
+      
+      <li>
+        Binding
+      </li>
+    </ol>
+  </nav>
+
+
+
+
+
+
+
+
+
+
+
+<h2>要約</h2>
+<p>
+ローカル変数のテーブルと self、モジュールのネストなどの情報を保持するオブジェクトのクラスです。
+</p>
+<p>
+組み込み関数 <a href="../method/Kernel/m/binding.html">Kernel?.binding</a> と <a href="../method/Proc/i/binding.html">Proc#binding</a> によってのみ生成され、<a href="../method/Kernel/m/eval.html">Kernel?.eval</a> の第 2 引数に使用します。またトップレベルの Binding オブジェクトとして組み込み定数
+<a href="../method/Object/c/TOPLEVEL_BINDING.html">Object::TOPLEVEL_BINDING</a> が用意されています。
+</p>
+
+
+
+<h2>目次</h2>
+<dl>
+
+<dt>インスタンスメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#I_EVAL">eval</a></li>
+
+<li><a href="#I_IMPLICIT_PARAMETER_DEFINED--3F">implicit_parameter_defined?</a></li>
+
+<li><a href="#I_IMPLICIT_PARAMETER_GET">implicit_parameter_get</a></li>
+
+<li><a href="#I_IMPLICIT_PARAMETERS">implicit_parameters</a></li>
+
+<li><a href="#I_IRB">irb</a></li>
+
+<li><a href="#I_LOCAL_VARIABLE_DEFINED--3F">local_variable_defined?</a></li>
+
+<li><a href="#I_LOCAL_VARIABLE_GET">local_variable_get</a></li>
+
+<li><a href="#I_LOCAL_VARIABLE_SET">local_variable_set</a></li>
+
+<li><a href="#I_LOCAL_VARIABLES">local_variables</a></li>
+
+<li><a href="#I_RECEIVER">receiver</a></li>
+
+<li><a href="#I_SOURCE_LOCATION">source_location</a></li>
+
+</ul>
+</dd>
+
+</dl>
+
+
+
+
+  <h2>継承しているメソッド</h2>
+
+
+
+<p class="ancestor-hint">このほか <a href="../class/Object.html">Object</a> / <a href="../class/Kernel.html">Kernel</a> / <a href="../class/BasicObject.html">BasicObject</a> で定義されたメソッドも使えます。</p>
+
+
+
+
+
+
+<h2>インスタンスメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="I_EVAL"><code>eval(expr, fname = __FILE__, lineno = 1) -&gt; object</code><span class="permalink">[<a href="../method/Binding/i/eval.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Binding.html#method-i-eval">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Binding.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(string src, ?string filename, ?int lineno) &rarr; untyped</code></dt>
+<dd class="method-description">
+<p>
+自身をコンテキストとし文字列 expr を
+Ruby プログラムとして評価しその結果を返します。組み込み関数 <a href="../method/Kernel/m/eval.html">Kernel?.eval</a> を使って
+eval(expr, self, fname, lineno) とするのと同じです。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>expr</code>:</dt>
+<dd>
+評価したい式を文字列で与えます。
+</dd>
+<dt class='method-param'>[PARAM] <code>fname</code>:</dt>
+<dd>
+ファイル名を文字列で与えます。式 expr が fname というファイル名にあるかのように実行されます。
+</dd>
+<dt class='method-param'>[PARAM] <code>lineno</code>:</dt>
+<dd>
+行番号を整数で与えます。式 expr の先頭行の行番号が lineno であるかのように実行されます。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="k">def</span> <span class="nf">get_binding</span><span class="p">(</span>str<span class="p">)</span>
+  <span class="nb">binding</span>
+<span class="k">end</span>
+str <span class="o">=</span> <span class="s2">"</span><span class="s2">hello</span><span class="s2">"</span>
+<span class="nb">p</span> <span class="nb">eval</span><span class="p">(</span><span class="s2">"</span><span class="s2">str + ' Fred'</span><span class="s2">"</span><span class="p">)</span>                      <span class="c1"># =&gt; &quot;hello Fred&quot;
+</span><span class="nb">p</span> get_binding<span class="p">(</span><span class="s2">"</span><span class="s2">bye</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">eval</span><span class="p">(</span><span class="s2">"</span><span class="s2">str + ' Fred'</span><span class="s2">"</span><span class="p">)</span>   <span class="c1"># =&gt; &quot;bye Fred&quot;
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Kernel/m/eval.html">Kernel?.eval</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_IMPLICIT_PARAMETER_DEFINED--3F"><code>implicit_parameter_defined?(symbol) -&gt; bool</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/Binding/i/implicit_parameter_defined=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Binding.html#method-i-implicit_parameter_defined-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Binding.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(interned symbol) &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+引数 symbol で指定した番号指定パラメータまたは it パラメータが self のスコープで定義されている場合に true を、そうでない場合に false を返します。
+</p>
+<p>
+定義されていない場合に false を返すのは、symbol が番号指定パラメータまたは
+it パラメータの名前である場合だけです。それ以外の名前を指定した場合は
+<a href="../class/NameError.html">NameError</a> が発生します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>symbol</code>:</dt>
+<dd>
+番号指定パラメータまたは it パラメータの名前を <a href="../class/Symbol.html">Symbol</a> で指定します。
+</dd>
+<dt>[EXCEPTION] <code>NameError</code>:</dt>
+<dd>
+指定した名前が番号指定パラメータでも it パラメータでもない場合に発生します。
+</dd>
+</dl>
+<pre class="highlight ruby"><code><span class="p">[</span><span class="mi">42</span><span class="p">]</span><span class="p">.</span><span class="nf">each</span> <span class="k">do</span>
+  it
+  <span class="nb">p</span> <span class="nb">binding</span><span class="p">.</span><span class="nf">implicit_parameter_defined?</span><span class="p">(</span><span class="ss">:it</span><span class="p">)</span> <span class="c1"># =&gt; true
+</span>  <span class="nb">p</span> <span class="nb">binding</span><span class="p">.</span><span class="nf">implicit_parameter_defined?</span><span class="p">(</span><span class="ss">:_1</span><span class="p">)</span> <span class="c1"># =&gt; false
+</span><span class="k">end</span>
+
+<span class="p">{</span> <span class="ss">k:</span> <span class="mi">42</span> <span class="p">}</span><span class="p">.</span><span class="nf">each</span> <span class="k">do</span>
+  _2
+  <span class="nb">p</span> <span class="nb">binding</span><span class="p">.</span><span class="nf">implicit_parameter_defined?</span><span class="p">(</span><span class="ss">:_1</span><span class="p">)</span> <span class="c1"># =&gt; true
+</span>  <span class="nb">p</span> <span class="nb">binding</span><span class="p">.</span><span class="nf">implicit_parameter_defined?</span><span class="p">(</span><span class="ss">:_3</span><span class="p">)</span> <span class="c1"># =&gt; false
+</span>  <span class="nb">p</span> <span class="nb">binding</span><span class="p">.</span><span class="nf">implicit_parameter_defined?</span><span class="p">(</span><span class="ss">:it</span><span class="p">)</span> <span class="c1"># =&gt; false
+</span><span class="k">end</span>
+</code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Binding/i/implicit_parameters.html">Binding#implicit_parameters</a>, <a href="../method/Binding/i/implicit_parameter_get.html">Binding#implicit_parameter_get</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_IMPLICIT_PARAMETER_GET"><code>implicit_parameter_get(symbol) -&gt; object</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/Binding/i/implicit_parameter_get.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Binding.html#method-i-implicit_parameter_get">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Binding.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(interned symbol) &rarr; untyped</code></dt>
+<dd class="method-description">
+<p>
+引数 symbol で指定した番号指定パラメータまたは it パラメータの値を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>symbol</code>:</dt>
+<dd>
+番号指定パラメータまたは it パラメータの名前を <a href="../class/Symbol.html">Symbol</a> で指定します。
+</dd>
+<dt>[EXCEPTION] <code>NameError</code>:</dt>
+<dd>
+指定した名前が番号指定パラメータでも it パラメータでもない場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>NameError</code>:</dt>
+<dd>
+指定したパラメータが self のスコープで定義されていない場合に発生します。
+</dd>
+</dl>
+<pre class="highlight ruby"><code><span class="p">[</span><span class="mi">42</span><span class="p">]</span><span class="p">.</span><span class="nf">each</span> <span class="k">do</span>
+  it
+  <span class="nb">p</span> <span class="nb">binding</span><span class="p">.</span><span class="nf">implicit_parameter_get</span><span class="p">(</span><span class="ss">:it</span><span class="p">)</span> <span class="c1"># =&gt; 42
+</span><span class="k">end</span>
+
+<span class="p">{</span> <span class="ss">k:</span> <span class="mi">42</span> <span class="p">}</span><span class="p">.</span><span class="nf">each</span> <span class="k">do</span>
+  _2
+  <span class="nb">p</span> <span class="nb">binding</span><span class="p">.</span><span class="nf">implicit_parameter_get</span><span class="p">(</span><span class="ss">:_1</span><span class="p">)</span> <span class="c1"># =&gt; :k
+</span>  <span class="nb">p</span> <span class="nb">binding</span><span class="p">.</span><span class="nf">implicit_parameter_get</span><span class="p">(</span><span class="ss">:_2</span><span class="p">)</span> <span class="c1"># =&gt; 42
+</span><span class="k">end</span>
+</code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Binding/i/implicit_parameters.html">Binding#implicit_parameters</a>, <a href="../method/Binding/i/implicit_parameter_defined=3f.html">Binding#implicit_parameter_defined?</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_IMPLICIT_PARAMETERS"><code>implicit_parameters -&gt; [Symbol]</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/Binding/i/implicit_parameters.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Binding.html#method-i-implicit_parameters">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Binding.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Array.html">Array</a>[<a href="../class/Symbol.html">Symbol</a>]</code></dt>
+<dd class="method-description">
+<p>
+self のスコープで定義されている番号指定パラメータおよび it パラメータの名前を
+<a href="../class/Symbol.html">Symbol</a> の配列で返します。定義されていない場合は空の配列を返します。
+</p>
+<p>
+これらは <a href="../method/Binding/i/local_variables.html">Binding#local_variables</a> の返り値には含まれません。
+</p>
+<pre class="highlight ruby"><code><span class="p">[</span><span class="mi">42</span><span class="p">]</span><span class="p">.</span><span class="nf">each</span> <span class="k">do</span>
+  it
+  <span class="nb">p</span> <span class="nb">binding</span><span class="p">.</span><span class="nf">implicit_parameters</span> <span class="c1"># =&gt; [:it]
+</span><span class="k">end</span>
+
+<span class="p">{</span> <span class="ss">k:</span> <span class="mi">42</span> <span class="p">}</span><span class="p">.</span><span class="nf">each</span> <span class="k">do</span>
+  _2
+  <span class="nb">p</span> <span class="nb">binding</span><span class="p">.</span><span class="nf">implicit_parameters</span> <span class="c1"># =&gt; [:_1, :_2]
+</span><span class="k">end</span>
+
+<span class="c1"># どちらも使っていない場合
+</span><span class="nb">p</span> <span class="nb">binding</span><span class="p">.</span><span class="nf">implicit_parameters</span>   <span class="c1"># =&gt; []
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Binding/i/implicit_parameter_get.html">Binding#implicit_parameter_get</a>, <a href="../method/Binding/i/implicit_parameter_defined=3f.html">Binding#implicit_parameter_defined?</a>, <a href="../method/Binding/i/local_variables.html">Binding#local_variables</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_IRB"><code>irb -&gt; object</code><span class="method-since-badge">Ruby 2.5.0 から</span><span class="permalink">[<a href="../method/Binding/i/irb.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Binding.html#method-i-irb">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Binding.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+REPLのセッションを開始します。
+</p>
+<p>
+Ruby 2.5 からは require 'irb' せずに直接 binding.irb を呼び出しても使えるようになりました。
+</p>
+<p>
+[SEE_ALSO] <a href="../library/irb.html">irb</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_LOCAL_VARIABLE_DEFINED--3F"><code>local_variable_defined?(symbol) -&gt; bool</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/Binding/i/local_variable_defined=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Binding.html#method-i-local_variable_defined-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Binding.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(interned varname) &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+引数 symbol で指定した名前のローカル変数が定義されている場合に true を、そうでない場合に false を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>symbol</code>:</dt>
+<dd>
+ローカル変数名を <a href="../class/Symbol.html">Symbol</a> オブジェクトで指定します。
+</dd>
+<dt>[EXCEPTION] <code>NameError</code>:</dt>
+<dd>
+番号指定パラメータ（_1 など）を指定した場合に発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="k">def</span> <span class="nf">foo</span>
+  a <span class="o">=</span> <span class="mi">1</span>
+  <span class="nb">p</span> <span class="nb">binding</span><span class="p">.</span><span class="nf">local_variable_defined?</span><span class="p">(</span><span class="ss">:a</span><span class="p">)</span> <span class="c1"># =&gt; true
+</span>  <span class="nb">p</span> <span class="nb">binding</span><span class="p">.</span><span class="nf">local_variable_defined?</span><span class="p">(</span><span class="ss">:b</span><span class="p">)</span> <span class="c1"># =&gt; false
+</span><span class="k">end</span>
+</code></pre>
+<p>
+このメソッドは以下のコードの短縮形です。
+</p>
+<pre class="highlight ruby"><code><span class="nb">binding</span><span class="p">.</span><span class="nf">eval</span><span class="p">(</span><span class="s2">"</span><span class="s2">defined?(</span><span class="si">#{</span><span class="n">symbol</span><span class="si">}</span><span class="s2">) == 'local-variable'</span><span class="s2">"</span><span class="p">)</span>
+</code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Binding/i/local_variable_get.html">Binding#local_variable_get</a>, <a href="../method/Binding/i/local_variable_set.html">Binding#local_variable_set</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_LOCAL_VARIABLE_GET"><code>local_variable_get(symbol) -&gt; object</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/Binding/i/local_variable_get.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Binding.html#method-i-local_variable_get">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Binding.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(interned varname) &rarr; untyped</code></dt>
+<dd class="method-description">
+<p>
+引数 symbol で指定した名前のローカル変数に設定された値を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>symbol</code>:</dt>
+<dd>
+ローカル変数名を <a href="../class/Symbol.html">Symbol</a> オブジェクトで指定します。
+</dd>
+<dt>[EXCEPTION] <code>NameError</code>:</dt>
+<dd>
+引数 symbol で指定したローカル変数が未定義の場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>NameError</code>:</dt>
+<dd>
+番号指定パラメータ（_1 など）を指定した場合に発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="k">def</span> <span class="nf">foo</span>
+  a <span class="o">=</span> <span class="mi">1</span>
+  <span class="nb">p</span> <span class="nb">binding</span><span class="p">.</span><span class="nf">local_variable_get</span><span class="p">(</span><span class="ss">:a</span><span class="p">)</span> <span class="c1"># =&gt; 1
+</span>  <span class="nb">binding</span><span class="p">.</span><span class="nf">local_variable_get</span><span class="p">(</span><span class="ss">:b</span><span class="p">)</span> <span class="c1"># ~&gt; NameError
+</span><span class="k">end</span>
+</code></pre>
+<p>
+このメソッドは以下のコードの短縮形です。
+</p>
+<pre class="highlight ruby"><code><span class="nb">binding</span><span class="p">.</span><span class="nf">eval</span><span class="p">(</span><span class="s2">"</span><span class="si">#{</span><span class="n">symbol</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Binding/i/local_variable_set.html">Binding#local_variable_set</a>, <a href="../method/Binding/i/local_variable_defined=3f.html">Binding#local_variable_defined?</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_LOCAL_VARIABLE_SET"><code>local_variable_set(symbol, obj)</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/Binding/i/local_variable_set.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Binding.html#method-i-local_variable_set">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Binding.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>[U] (interned varname, U obj) &rarr; U</code></dt>
+<dd class="method-description">
+<p>
+引数 symbol で指定した名前のローカル変数に引数 obj を設定します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>symbol</code>:</dt>
+<dd>
+ローカル変数名を <a href="../class/Symbol.html">Symbol</a> オブジェクトで指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>obj</code>:</dt>
+<dd>
+引数 symbol で指定したローカル変数に設定するオブジェクトを指定します。
+</dd>
+<dt>[EXCEPTION] <code>NameError</code>:</dt>
+<dd>
+番号指定パラメータ（_1 など）を symbol に指定した場合に発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="k">def</span> <span class="nf">foo</span>
+  a <span class="o">=</span> <span class="mi">1</span>
+  bind <span class="o">=</span> <span class="nb">binding</span>
+  bind<span class="p">.</span><span class="nf">local_variable_set</span><span class="p">(</span><span class="ss">:a</span>, <span class="mi">2</span><span class="p">)</span> <span class="c1"># set existing local variable `a'
+</span>  bind<span class="p">.</span><span class="nf">local_variable_set</span><span class="p">(</span><span class="ss">:b</span>, <span class="mi">3</span><span class="p">)</span> <span class="c1"># create new local variable `b'
+</span>                                 <span class="c1"># `b' exists only in binding
+</span>  <span class="nb">p</span> bind<span class="p">.</span><span class="nf">local_variable_get</span><span class="p">(</span><span class="ss">:a</span><span class="p">)</span>  <span class="c1"># =&gt; 2
+</span>  <span class="nb">p</span> bind<span class="p">.</span><span class="nf">local_variable_get</span><span class="p">(</span><span class="ss">:b</span><span class="p">)</span>  <span class="c1"># =&gt; 3
+</span>  <span class="nb">p</span> a                            <span class="c1"># =&gt; 2
+</span>  b                               <span class="c1"># ~&gt; NameError
+</span><span class="k">end</span>
+</code></pre>
+<p>
+このメソッドは以下のコード(ただし、obj が Ruby のコードで出力される場合)と同様の動作をします。
+</p>
+<pre class="highlight ruby"><code><span class="nb">binding</span><span class="p">.</span><span class="nf">eval</span><span class="p">(</span><span class="s2">"</span><span class="si">#{</span><span class="n">symbol</span><span class="si">}</span><span class="s2"> = </span><span class="si">#{</span><span class="n">obj</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Binding/i/local_variable_get.html">Binding#local_variable_get</a>, <a href="../method/Binding/i/local_variable_defined=3f.html">Binding#local_variable_defined?</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_LOCAL_VARIABLES"><code>local_variables -&gt; [Symbol]</code><span class="method-since-badge">Ruby 2.2.0 から</span><span class="permalink">[<a href="../method/Binding/i/local_variables.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Binding.html#method-i-local_variables">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Binding.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Array.html">Array</a>[<a href="../class/Symbol.html">Symbol</a>]</code></dt>
+<dd class="method-description">
+<p>
+ローカル変数の一覧を <a href="../class/Symbol.html">Symbol</a> の配列で返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="k">def</span> <span class="nf">foo</span>
+  a <span class="o">=</span> <span class="mi">1</span>
+  <span class="mi">2</span><span class="p">.</span><span class="nf">times</span> <span class="k">do</span> <span class="o">|</span>n<span class="o">|</span>
+    <span class="nb">p</span> <span class="nb">binding</span><span class="p">.</span><span class="nf">local_variables</span> <span class="c1"># =&gt; [:a, :n]
+</span>  <span class="k">end</span>
+<span class="k">end</span>
+</code></pre>
+<p>
+番号指定パラメータ（_1 など）は Ruby 4.0 からローカル変数として扱われなくなり、返り値に含まれなくなりました。
+</p>
+<pre class="highlight ruby"><code><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="p">.</span><span class="nf">each</span> <span class="k">do</span>
+  <span class="nb">p</span> _1                      <span class="c1"># =&gt; 1
+</span>  <span class="nb">p</span> <span class="nb">binding</span><span class="p">.</span><span class="nf">local_variables</span> <span class="c1"># =&gt; []（Ruby 3.4 までは [:_1]）
+</span><span class="k">end</span>
+</code></pre>
+<p>
+番号指定パラメータ自体は従来どおり参照できます（<a href="../doc/spec=2fcall.html#numbered_parameters">メソッド呼び出し/番号指定パラメータ</a>）。
+<a href="../class/Binding.html">Binding</a> から番号指定パラメータを扱うには <a href="../method/Binding/i/implicit_parameters.html">Binding#implicit_parameters</a> を使用してください。
+</p>
+<p>
+このメソッドは以下のコードと同様の動作をします。
+</p>
+<pre class="highlight ruby"><code><span class="nb">binding</span><span class="p">.</span><span class="nf">eval</span><span class="p">(</span><span class="s2">"</span><span class="s2">local_variables</span><span class="s2">"</span><span class="p">)</span>
+</code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_RECEIVER"><code>receiver -&gt; object</code><span class="method-since-badge">Ruby 2.2.0 から</span><span class="permalink">[<a href="../method/Binding/i/receiver.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Binding.html#method-i-receiver">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Binding.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; untyped</code></dt>
+<dd class="method-description">
+<p>
+保持するコンテキスト内での self を返します。
+</p>
+<p>
+このメソッドは以下のコードと同様の動作をします。
+</p>
+<pre class="highlight ruby"><code><span class="nb">binding</span><span class="p">.</span><span class="nf">eval</span><span class="p">(</span><span class="s2">"</span><span class="s2">self</span><span class="s2">"</span><span class="p">)</span>
+</code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_SOURCE_LOCATION"><code>source_location -&gt; [String, Integer]</code><span class="method-since-badge">Ruby 2.6.0 から</span><span class="permalink">[<a href="../method/Binding/i/source_location.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Binding.html#method-i-source_location">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Binding.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; [ <a href="../class/String.html">String</a>, <a href="../class/Integer.html">Integer</a> ]</code></dt>
+<dd class="method-description">
+<p>
+self の Ruby のソースファイル名と行番号を返します。
+</p>
+<p>
+<a href="../doc/spec=2fvariables.html#pseudo">変数と定数/擬似変数</a> の <code>__FILE__</code> と <code>__LINE__</code> も参照してください。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="nb">binding</span><span class="p">.</span><span class="nf">source_location</span> <span class="c1"># =&gt; [&quot;test.rb&quot;, 1]
+</span></code></pre>
+</dd>
+
+
+</dl>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Binding.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

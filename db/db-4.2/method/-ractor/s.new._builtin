@@ -1,0 +1,64 @@
+names=new
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/Ractor.md
+since_by_name=new=3.0
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","(*untyped args, ?name: string) { (?) -> untyped } -> "],["c","Ractor"]],"params":["args","name"],"arity":[0,null],"block":"req"}]}
+
+### def Ractor.new(*args, name: nil) {|*args| ... } -> Ractor
+
+Ractor を生成して、ブロックの評価を開始します。
+生成した Ractor を返します。
+
+ブロックは外側のスコープから隔離されます。ブロックの中の `self` は生成した Ractor です。
+隔離の規則は [m:Ractor.shareable_proc] と同じです。
+ブロックは、外側のローカル変数のうち、再代入されず、かつ shareable なオブジェクトを参照しているものだけを読めます。
+再代入されるローカル変数は、再代入がブロックより後にあっても参照できません。
+外側のローカル変数への代入、shareable でないオブジェクトを参照している外側のローカル変数の参照、`yield` があると [c:Ractor::IsolationError] が発生します。
+隔離はブロックの複製に対して行われるので、`&` で渡した [c:Proc] 自体は変更されません。
+
+`&` で [m:Method#to_proc] が作った [c:Proc] を渡した場合（`&1.method(:to_s)` など）は、そのメソッドのレシーバが shareable でなければなりません。
+レシーバが shareable でないと [c:Ractor::IsolationError] が発生します。
+トップレベルで定義したメソッドを `&method(:foo)` のように渡すと、レシーバの `main` オブジェクトは shareable でないためこの例外になります。[bug:22507]
+
+また、Ruby 4.1 から、生成した Ractor は、生成元のスレッドの fiber storage（[m:Fiber.\[\]]）と [m:Thread.handle_interrupt] の設定を引き継ぎません。
+
+- **param** `args` -- ブロックの引数として渡されます。
+            値が shareable である場合はそのインスタンスが、そうでない場合はコピーが試みられた値が渡されます。
+            コピーできない値であった場合は例外が発生します。
+- **param** `name` -- Ractor の名前を指定します。
+- **raise** `Ractor::IsolationError` -- ブロックが外側のローカル変数に代入している場合、再代入される外側のローカル変数や shareable でないオブジェクトを参照している外側のローカル変数を参照している場合、`yield` を使っている場合に発生します。
+- **raise** `Ractor::IsolationError` -- `&` で [m:Method#to_proc] が作った [c:Proc] を渡し、そのメソッドのレシーバが shareable でない場合に発生します。
+
+```ruby title="例: 外側のローカル変数の参照"
+a = 1
+p Ractor.new { a }.value # => 1
+
+b = []
+Ractor.new { b } # ~> Ractor::IsolationError
+
+c = 1
+Ractor.new { c } # ~> Ractor::IsolationError
+c = 2
+```
+
+```ruby title="例: 外側のオブジェクトを引数で渡す"
+a = [1, 2]
+r = Ractor.new(a) {|x| x.sum }
+p r.value # => 3
+```
+
+
+```ruby title="例: Method#to_proc が作った Proc を渡す"
+p Ractor.new(&1.method(:to_s)).value # => "1"
+
+def foo = 1
+Ractor.new(&method(:foo)) # ~> Ractor::IsolationError
+```
+
+```ruby title="例: fiber storage は引き継がない"
+Fiber[:key] = 1
+p Ractor.new { Fiber[:key] }.value # => nil
+```
+

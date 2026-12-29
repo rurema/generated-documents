@@ -1,0 +1,27 @@
+names=comments_for
+visibility=public
+kind=defined
+source_location=manual/api/prism/Source.md
+since_by_name=comments_for=4.1
+until_by_name=
+rbs_sig=(uninitialized)
+
+### def comments_for(node_id) -> Array
+
+`node_id` で指定したノードに関連付けられたコメントの配列を、開始位置の順に返します。
+
+`attach_comments: true` を指定して解析しなかった場合や、コメントが関連付けられていないノードの場合は空配列です。
+
+- **param** `node_id` -- ノードの [m:Prism::Node#node_id] を指定します。
+
+```ruby title="例"
+require "prism"
+
+result = Prism.parse("a = 1 # trailing\n", attach_comments: true)
+node = result.value.statements.body[0]
+p result.source.comments_for(node.node_id).map(&:slice)
+# => ["# trailing"]
+```
+
+- **SEE** [m:Prism::Node#comments]
+

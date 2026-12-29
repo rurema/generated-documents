@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/doc/spec=2frubycmd.html">
+
+<title>Rubyの起動 (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="* cmd_option * shebang">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/spec=2frubycmd.html","name":"Rubyの起動","position":2}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      
+        <li>
+          <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+        </li>
+        <li>
+          Rubyの起動
+        </li>
+      
+    </ol>
+  </nav>
+
+<h1>Rubyの起動</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/doc/spec/rubycmd.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+<ul>
+<li><a href="#cmd_option">コマンドラインオプション</a></li>
+<li><a href="#shebang">インタプリタ行の解釈</a></li>
+</ul>
+<p>
+Rubyインタプリタの起動は以下の書式のコマンドラインにより行います。
+</p>
+<pre class="highlight console"><code><span class="go">ruby [ option ...] [ -- ] [ programfile ] [ argument ...]
+</span></code></pre>
+<p>
+ここで、option は後述の<a href="#cmd_option">コマンドラインオプション</a>
+のいずれかを指定します。-- は、オプション列の終りを明示するために使用できます。programfile は、Ruby スクリプトを記述したファイルです。これを省略したり<code>-</code> を指定した場合には標準入力を Ruby スクリプトとみなします。
+</p>
+<p>
+programfile が <code>#!</code> で始まるファイルである場合、特殊な解釈が行われます。詳細は後述の<a href="#shebang">インタプリタ行の解釈</a> を参照してください。
+</p>
+<p>
+argument に指定した文字列は組み込み定数 <a href="../method/Object/c/ARGV.html">Object::ARGV</a> の初期値として設定されます。標準のシェルがワイルドカードを展開しない環境
+(<a href="../doc/platform=2fWin32.html">Win32</a>)では、Ruby インタプリタが自前でワイルドカードを展開して
+<a href="../method/Object/c/ARGV.html">Object::ARGV</a> に設定します。この場合ワイルドカードとして
+<code>*</code>, <code>?</code>, <code>[]</code>, <code>**/</code> が使用できます。Win32 環境で、ワイルドカード展開を抑止したい場合は引数をシングルクォート(') で括ります。
+</p>
+<h2 id='cmd_option'>コマンドラインオプション</h2>
+<p>
+Rubyインタプリタは以下のコマンドラインオプションを受け付けます。基本的にPerlのものと良く似ています。
+</p>
+<dl>
+<dt>-0数字</dt>
+<dd>
+<p>
+入力レコードセパレータ(<a href="../method/Kernel/v/=2f.html">$/</a>)を8進数で指定します。
+</p>
+<p>
+数字を指定しない場合はヌルキャラクタがセパレータになります
+($/ = &quot;\0&quot; と同じ)。数の後に他のスイッチがあっても構いません。
+</p>
+<p>
+-00で, パラグラフモード($/=&quot;&quot;と同じ), -0777で
+(そのコードを持つ文字は存在しないので)ファイルの内容を全部一度に読み込むモード($/=nilと同じ)に設定できます。
+</p>
+</dd>
+<dt><code>-a</code></dt>
+<dd>
+<p>
+<code>-n</code>や<code>-p</code>とともに用いて, オートスプリットモードをONにします。オートスプリットモードでは各ループの先頭で,
+</p>
+<pre class="highlight text"><code>    $F = $_.split
+</code></pre>
+<p>
+が実行されます。<code>-n</code>か<code>-p</code>オプションが同時に指定されない限り,
+このオプションは意味を持ちません。
+</p>
+</dd>
+<dt><code>--backtrace-limit=num</code></dt>
+<dd>
+<p>
+バックトレースの最大行数を指定します。
+</p>
+<pre class="highlight ruby"><code><span class="c1"># test.rb
+</span><span class="k">def</span> <span class="nf">f6</span> <span class="o">=</span> <span class="nb">raise</span>
+<span class="k">def</span> <span class="nf">f5</span> <span class="o">=</span> f6
+<span class="k">def</span> <span class="nf">f4</span> <span class="o">=</span> f5
+<span class="k">def</span> <span class="nf">f3</span> <span class="o">=</span> f4
+<span class="k">def</span> <span class="nf">f2</span> <span class="o">=</span> f3
+<span class="k">def</span> <span class="nf">f1</span> <span class="o">=</span> f2
+f1
+</code></pre>
+<pre class="highlight console"><code><span class="go">% ruby --backtrace-limit=3 test.rb
+</span><span class="gp">test.rb:1:in 'Object#</span>f6<span class="s1">': unhandled exception
+</span><span class="gp">  from test.rb:2:in 'Object#</span><span class="s1">f5'</span>
+<span class="gp">  from test.rb:3:in 'Object#</span>f4<span class="s1">'
+</span><span class="gp">  from test.rb:4:in 'Object#</span><span class="s1">f3'</span>
+<span class="go">   ... 3 levels...
+</span></code></pre>
+</dd>
+<dt><code>-C directory</code></dt>
+<dd>
+<p>
+スクリプト実行前に指定されたディレクトリに移動します。
+</p>
+</dd>
+<dt><code>-c</code></dt>
+<dd>
+<p>
+スクリプトの内部形式へのコンパイルのみを行い, 実行しません。コンパイル終了後, 文法エラーが無ければ, &quot;Syntax OK&quot;と出力します。
+</p>
+</dd>
+<dt><code>--copyright</code></dt>
+<dd>
+<p>
+著作権表示をします。
+</p>
+</dd>
+<dt><code>--crash-report=template</code></dt>
+<dd>
+<p>
+クラッシュレポートを書き出すファイル名のテンプレートを指定します。環境変数 <code>RUBY_CRASH_REPORT</code> でも指定できます。テンプレートの書式の詳細は ruby(1) の man ページを参照してください。
+</p>
+</dd>
+<dt><code>-d</code></dt>
+<dt><code>--debug</code></dt>
+<dd>
+<p>
+デバッグモードでスクリプトを実行します。<a href="../method/Kernel/v/DEBUG.html">$DEBUG</a> と <a href="../method/Kernel/v/VERBOSE.html">$VERBOSE</a> を
+true にします。
+</p>
+</dd>
+<dt><code>--dump=items</code></dt>
+<dd>
+<p>
+指定した項目のデバッグ情報を出力して終了します。items には以下のいずれかを指定できます。
+</p>
+<pre class="highlight text"><code>    * insns            命令列
+    * yydebug          yacc パーサの yydebug 出力
+    * parsetree        抽象構文木 (AST)
+    修飾子(項目名の後ろに付けます):
+    * -optimize        最適化を無効にする (insns に影響)
+    * +error-tolerant  エラー耐性のある構文解析を行う (yydebug, parsetree に影響)
+    * +comment         AST に注釈を付加する (--parser=parse.y の parsetree に影響)
+</code></pre>
+</dd>
+<dt><code>-E ex[:in]</code></dt>
+<dt><code>--encoding ex[:in]</code></dt>
+<dd>
+<p>
+デフォルトの外部エンコーディングと内部エンコーディングを:区切りで指定します。内部エンコーディングを省略した場合は
+<a href="../method/Encoding/s/default_internal.html">Encoding.default_internal</a> は nil になります。また、:エンコーディング のように外部エンコーディングを省略した場合は内部エンコーディングのみを変更します。
+</p>
+<pre class="highlight console"><code><span class="gp">#</span><span class="w"> </span>変更しない場合
+<span class="go">
+</span><span class="gp">$</span><span class="w"> </span>ruby <span class="nt">-e</span> <span class="s1">'p Encoding.default_external; p Encoding.default_internal'</span>
+<span class="gp">#</span>&lt;Encoding:UTF-8&gt;
+<span class="go">nil
+
+
+</span><span class="gp">#</span><span class="w"> </span>外部エンコーディングをEUC-JPにする場合
+<span class="go">
+</span><span class="gp">$</span><span class="w"> </span>ruby <span class="nt">-E</span> EUC-JP <span class="nt">-e</span> <span class="s1">'p Encoding.default_external; p Encoding.default_internal'</span>
+<span class="gp">#</span>&lt;Encoding:EUC-JP&gt;
+<span class="go">nil
+
+</span><span class="gp">$</span><span class="w"> </span>ruby <span class="nt">--encoding</span> EUC-JP <span class="nt">-e</span> <span class="s1">'p Encoding.default_external; p Encoding.default_internal'</span>
+<span class="gp">#</span>&lt;Encoding:EUC-JP&gt;
+<span class="go">nil
+
+
+</span><span class="gp">#</span><span class="w"> </span>内部エンコーディングをWindows-31Jにする場合
+<span class="go">
+</span><span class="gp">$</span><span class="w"> </span>ruby <span class="nt">-E</span> :Windows-31J <span class="nt">-e</span> <span class="s1">'p Encoding.default_external; p Encoding.default_internal'</span>
+<span class="gp">#</span>&lt;Encoding:UTF-8&gt;
+<span class="gp">#</span>&lt;Encoding:Windows-31J&gt;
+<span class="go">
+</span><span class="gp">$</span><span class="w"> </span>ruby <span class="nt">--encoding</span> :Windows-31J <span class="nt">-e</span> <span class="s1">'p Encoding.default_external; p Encoding.default_internal'</span>
+<span class="gp">#</span>&lt;Encoding:UTF-8&gt;
+<span class="gp">#</span>&lt;Encoding:Windows-31J&gt;
+<span class="go">
+
+</span><span class="gp">#</span><span class="w"> </span>外部エンコーディングをEUC-JP、内部エンコーディングをWindows-31Jにする場合
+<span class="go">
+</span><span class="gp">$</span><span class="w"> </span>ruby <span class="nt">-E</span> EUC-JP:Windows-31J <span class="nt">-e</span> <span class="s1">'p Encoding.default_external; p Encoding.default_internal'</span>
+<span class="gp">#</span>&lt;Encoding:EUC-JP&gt;
+<span class="gp">#</span>&lt;Encoding:Windows-31J&gt;
+<span class="go">
+</span><span class="gp">$</span><span class="w"> </span>ruby <span class="nt">--encoding</span> EUC-JP:Windows-31J <span class="nt">-e</span> <span class="s1">'p Encoding.default_external; p Encoding.default_internal'</span>
+<span class="gp">#</span>&lt;Encoding:EUC-JP&gt;
+<span class="gp">#</span>&lt;Encoding:Windows-31J&gt;
+</code></pre>
+</dd>
+<dt><code>--external-encoding encoding</code></dt>
+<dd>
+<p>
+デフォルトの外部エンコーディングを指定します。
+</p>
+<pre class="highlight console"><code><span class="gp">$</span><span class="w"> </span>ruby <span class="nt">--external-encoding</span> EUC-JP <span class="nt">-e</span> <span class="s1">'p Encoding.default_external; p Encoding.default_internal'</span>
+<span class="gp">#</span>&lt;Encoding:EUC-JP&gt;
+<span class="go">nil
+</span></code></pre>
+</dd>
+<dt><code>--internal-encoding encoding</code></dt>
+<dd>
+<p>
+デフォルトの内部エンコーディングを指定します。
+</p>
+<pre class="highlight console"><code><span class="gp">$</span><span class="w"> </span>ruby <span class="nt">--internal-encoding</span> EUC-JP <span class="nt">-e</span> <span class="s1">'p Encoding.default_external; p Encoding.default_internal'</span>
+<span class="gp">#</span>&lt;Encoding:UTF-8&gt;
+<span class="gp">#</span>&lt;Encoding:EUC-JP&gt;
+</code></pre>
+</dd>
+<dt><code>--enable feature</code></dt>
+<dd>
+<p>
+指定した feature を有効にします。以下のいずれかを指定できます。
+</p>
+<pre class="highlight text"><code>    * gems            rubygems (無効にするのはデバッグ専用、default: enabled)
+    * error_highlight error_highlight (default: enabled)
+    * did_you_mean    did_you_mean (default: enabled)
+    * syntax_suggest  syntax_suggest (default: enabled)
+    * rubyopt         RUBYOPT 環境変数 (default: enabled)
+    * frozen-string-literal 全ての文字列リテラルを freeze (default: disabled)
+    * yjit            YJIT (default: disabled)
+    * zjit            ZJIT (default: disabled)
+</code></pre>
+</dd>
+<dt><code>--disable</code></dt>
+<dd>
+<p>
+指定した feature(--enable を参照)を無効にします。
+</p>
+</dd>
+<dt><code>-e script</code></dt>
+<dd>
+<p>
+コマンドラインからスクリプトを指定します。-eオプションを付けた時には引数からスクリプトファイル名を取りません。
+</p>
+<p>
+-e オプションを複数指定した場合、各スクリプトの間に改行を挟んで解釈します。
+</p>
+<pre class="highlight console"><code><span class="go">    以下は等価です。
+    ruby -e "5.times do |i|" -e "puts i" -e "end"
+
+    ruby -e "5.times do |i|
+      puts i
+    end"
+
+</span><span class="gp">    ruby -e "5.times do |i|;</span><span class="w"> </span>puts i<span class="p">;</span> end<span class="s2">"
+</span></code></pre>
+</dd>
+<dt><code>-Fregexp</code></dt>
+<dd>
+<p>
+入力フィールドセパレータ(<a href="../method/Kernel/v/=3b.html">$;</a>)に regexp をセットします。
+</p>
+</dd>
+<dt><code>-h</code></dt>
+<dd>
+<p>
+コマンドラインオプションの概要を表示します。
+</p>
+</dd>
+<dt><code>--help</code></dt>
+<dd>
+<p>
+コマンドラインオプションの概要を表示します。-h よりも詳しい情報が表示されます。
+</p>
+</dd>
+<dt><code>-i[extension]</code></dt>
+<dd>
+<p>
+引数で指定されたファイルの内容を置き換える(in-place edit)ことを指定します。元のファイルは拡張子をつけた形で保存されます。拡張子を省略するとバックアップは行われず、変更されたファイルだけが残ります。ただし <a href="../doc/platform=2fWin32.html">Win32</a> では省略出来ません
+(<a class="external" href="https://blade.ruby-lang.org/ruby-list/38066">[ruby-list:38066]</a> 参照)。
+</p>
+<span class="caption">例</span>
+<pre class="highlight console"><code><span class="gp">    % echo matz &gt;</span><span class="w"> </span>/tmp/junk
+<span class="go">    % cat /tmp/junk
+    matz
+</span><span class="gp">    % ruby -p -i.bak -e '$</span>_.upcase!<span class="s1">' /tmp/junk
+</span><span class="go">    % cat /tmp/junk
+    MATZ
+    % cat /tmp/junk.bak
+    matz
+</span></code></pre>
+</dd>
+<dt><code>-I directory</code></dt>
+<dd>
+<p>
+ファイルをロードするパスを指定(追加)します。指定されたディレクトリはRubyの配列変数(<a href="../method/Kernel/v/=3a.html">$:</a>)に追加されます。
+</p>
+</dd>
+<dt><code>-l</code></dt>
+<dd>
+<p>
+行末の自動処理を行います。まず、<a href="../method/Kernel/v/=5c.html">$\</a> を
+<a href="../method/Kernel/v/=2f.html">$/</a> と同じ値に設定し, printでの出力時に改行を付加するようにします。それから, -n
+フラグまたは-pフラグが指定されていると
+gets
+で読み込まれた各行の最後に対して
+<a href="../method/String/i/chomp=21.html">String#chomp!</a>を行います。
+</p>
+</dd>
+<dt><code>-n</code></dt>
+<dd>
+<p>
+このフラグがセットされるとプログラム全体が
+sed -nやawk
+のように
+</p>
+<pre class="highlight text"><code>    while gets
+     ...
+    end
+</code></pre>
+<p>
+で囲まれているように動作します。
+</p>
+</dd>
+<dt><code>-p</code></dt>
+<dd>
+<p>
+-nフラグとほぼ同じですが, 各ループの最後に変数 <a href="../method/Kernel/v/_.html">$_</a>
+の値を出力するようになります。
+</p>
+<span class="caption">例</span>
+<pre class="highlight console"><code><span class="gp">    % echo matz | ruby -p -e '$</span>_.tr! <span class="s2">"a-z"</span>, <span class="s2">"A-Z"</span><span class="s1">'
+</span><span class="go">    MATZ
+</span></code></pre>
+</dd>
+<dt><code>--parser=parser</code></dt>
+<dd>
+<p>
+Ruby スクリプトの構文解析に使うパーサを <code>parse.y</code> か <code>prism</code> から指定します。
+</p>
+<p>
+Ruby 3.4 からデフォルトは <code>prism</code> です。従来のパーサを使うには <code>--parser=parse.y</code> を指定してください。
+</p>
+</dd>
+<dt><code>-r feature</code></dt>
+<dd>
+<p>
+スクリプト実行前に feature で指定されるライブラリを
+<a href="../method/Kernel/m/require.html">Kernel?.require</a> します。
+<code>-n</code>オプション、<code>-p</code>オプションとともに使う時に特に有効です。
+</p>
+</dd>
+<dt><code>-s</code></dt>
+<dd>
+<p>
+スクリプト名に続く, <code>-</code>で始まる引数を解釈して, 同名のグローバル変数に値を設定します。<code>--</code>なる引数以降は解釈を行ないません。該当する引数は
+<a href="../method/Object/c/ARGV.html">Object::ARGV</a> から取り除かれます。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>    <span class="c1">#! /usr/local/bin/ruby -s
+</span>    <span class="c1"># prints &quot;true&quot; if invoked with `-xyz' switch.
+</span>    <span class="nb">print</span> <span class="s2">"</span><span class="s2">true\n</span><span class="s2">"</span> <span class="k">if</span> <span class="vg">$xyz</span>
+</code></pre>
+</dd>
+<dt><code>-S</code></dt>
+<dd>
+<p>
+スクリプト名が<code>/</code>で始まっていない場合, 環境変数
+PATHの値を使ってスクリプトを探すことを指定します。 これは、#!をサポートしていないマシンで、
+#! による実行をエミュレートするために、以下のようにして使うことができます:
+</p>
+<pre class="highlight sh"><code>    <span class="c">#!/bin/sh</span>
+    <span class="nb">exec </span>ruby <span class="nt">-S</span> <span class="nt">-x</span> <span class="nv">$0</span> <span class="s2">"</span><span class="nv">$@</span><span class="s2">"</span>
+    <span class="c">#! ruby</span>
+</code></pre>
+<p>
+システムは最初の行により、スクリプトを/bin/sh
+に渡します。/bin/shは2行目を実行しRubyインタプリタを起動します。
+Rubyインタプリタは-x
+オプションにより<code>#!</code>で始まり, &quot;ruby&quot;という文字列を含む行までを読み飛ばします。
+</p>
+<p>
+システムによっては <a href="../method/Kernel/v/0.html">$0</a>は必ずしもフルパスを含まないので、<code>-S</code>を用いてRubyに必要に応じてスクリプトを探すように指示する必要があります。
+</p>
+</dd>
+<dt><code>-v</code></dt>
+<dd>
+<p>
+冗長モード。起動時にバージョンの表示を行い, 組み込み変数
+<a href="../method/Kernel/v/VERBOSE.html">$VERBOSE</a>をtrueにセットします。この変数がtrueである時, いくつかのメソッドは実行時に冗長なメッセージを出力します。<code>-v</code>オプションが指定されて, それ以外の引数がない時にはバージョンを表示した後, 実行を終了します(標準入力からのスクリプトを待たない)。
+</p>
+</dd>
+<dt><code>--verbose</code></dt>
+<dd>
+<p>
+冗長モード。 組み込み変数 <a href="../method/Kernel/v/VERBOSE.html">$VERBOSE</a> をtrueにセットします。この変数がtrueである時, いくつかのメソッドは実行時に冗長なメッセージを出力します。標準入力からのスクリプトは読み込みません。
+</p>
+</dd>
+<dt><code>--version</code></dt>
+<dd>
+<p>
+Rubyのバージョンを表示します。
+</p>
+</dd>
+<dt><code>-w</code></dt>
+<dd>
+<p>
+バージョンの表示を行う事無く冗長モードになります。
+</p>
+</dd>
+<dt><code>-W[level]</code></dt>
+<dt><code>-W:category</code></dt>
+<dd>
+<p>
+冗長モードを三段階のレベルで指定します。それぞれ以下の通りです。
+</p>
+<pre class="highlight text"><code>     * -W0: 警告を出力しない
+     * -W1: 重要な警告のみ出力(デフォルト)
+     * -W2 or -W: すべての警告を出力する
+</code></pre>
+<p>
+組み込み変数 <a href="../method/Kernel/v/VERBOSE.html">$VERBOSE</a> はそれぞれ nil, false, true
+に設定されます。
+</p>
+<p>
+また category には以下の値を設定できます。deprecated と experimental は別々に設定することもできます。
+</p>
+<pre class="highlight text"><code>     * -W:deprecated : 非推奨な機能を使用した際に警告を出力する
+     * -W:no-deprecated : 非推奨な機能を使用した際に警告を出力しない(デフォルト)
+     * -W:experimental : 実験的な機能を使用した際に警告を出力する(デフォルト)
+     * -W:no-experimental : 実験的な機能を使用した際に警告を出力しない
+     * -W:performance : パフォーマンスに関する警告を出力する
+     * -W:no-performance : パフォーマンスに関する警告を出力しない(デフォルト)
+     * -W:strict_unused_block : ブロックを使わないメソッドに渡される無駄なブロックを、別クラスの同名メソッドがブロックを使う場合を含めて常に警告する
+     * -W:no-strict_unused_block : 上記の警告を出力しない(デフォルト)
+</code></pre>
+<p>
+ここで設定された値は <a href="../method/Warning/s/=5b=5d.html">Warning.[]</a> で参照できます。
+</p>
+<p>
+NOTE: Ruby 2.7.2 からは <code>-W:no-deprecated</code> がデフォルトになります。警告を出力したい場合は <code>-W:deprecated</code> を使ってください。
+</p>
+</dd>
+<dt><code>-x[directory]</code></dt>
+<dd>
+<p>
+メッセージ中のスクリプトを取り出して実行します。スクリプトを読み込む時に、<code>#!</code>で始まり, &quot;ruby&quot;という文字列を含む行までを読み飛ばします。スクリプトの終りはEOF(ファイルの終り), ^D(コントロールD), ^Z(コントロールZ)または予約語__END__で指定されます。
+</p>
+<p>
+ディレクトリ名を指定すると、スクリプト実行前に指定されたディレクトリに移動します。
+</p>
+</dd>
+<dt><code>-y</code></dt>
+<dt><code>--yydebug</code></dt>
+<dd>
+<p>
+コンパイラデバッグモード。スクリプトを内部表現にコンパイルする時の構文解析の過程を表示します。この表示は非常に冗長なので,
+コンパイラそのものをデバッグする人以外には必要ないと思います。
+</p>
+</dd>
+</dl>
+<h3 >JIT のオプション</h3>
+<dl>
+<dt><code>--jit</code></dt>
+<dd>
+<p>
+ビルドのデフォルトのJIT、すなわちYJIT(<code>--yjit</code> と同じ)を有効にします。ZJITは <code>--jit</code> では有効になりません。
+</p>
+<p>
+<code>--enable=jit</code> も <code>--jit</code> と同じ意味になります。
+</p>
+</dd>
+</dl>
+<h3 >YJIT のオプション</h3>
+<dl>
+<dt><code>--yjit</code></dt>
+<dd>
+<p>
+デフォルトの設定でYJITを有効にします。<a href="../class/RubyVM=3a=3aYJIT.html">RubyVM::YJIT</a> も参照してください。
+</p>
+</dd>
+<dt><code>--yjit-[option]</code></dt>
+<dd>
+<p>
+指定した設定でYJITを有効にします。
+</p>
+</dd>
+<dt><code>--yjit-mem-size=num</code></dt>
+<dd>
+<p>
+YJITのメモリ使用量のソフトリミットをMiB単位で指定します。(デフォルト: 128)
+</p>
+</dd>
+<dt><code>--yjit-exec-mem-size=num</code></dt>
+<dd>
+<p>
+実行可能メモリブロックのハードリミットをMiB単位で指定します。
+</p>
+</dd>
+<dt><code>--yjit-call-threshold=num</code></dt>
+<dd>
+<p>
+JITが起動する呼び出し回数を指定します。
+</p>
+</dd>
+<dt><code>--yjit-cold-threshold=num</code></dt>
+<dd>
+<p>
+この回数を超えた累計の呼び出し以降は、まだコンパイルされていないISEQをコンパイルしません。(デフォルト: 200K)
+</p>
+</dd>
+<dt><code>--yjit-stats</code></dt>
+<dd>
+<p>
+統計情報を収集します。
+</p>
+</dd>
+<dt><code>--yjit-log[=file|dir]</code></dt>
+<dd>
+<p>
+YJITのコンパイル活動のログを出力します。
+</p>
+</dd>
+<dt><code>--yjit-disable</code></dt>
+<dd>
+<p>
+YJITを無効のまま起動します。後から <a href="../method/RubyVM=3a=3aYJIT/s/enable.html">RubyVM::YJIT.enable</a> で有効にするためのオプションです。
+</p>
+</dd>
+<dt><code>--yjit-code-gc</code></dt>
+<dd>
+<p>
+コードサイズが上限に達したらコードGCを実行します。
+</p>
+</dd>
+<dt><code>--yjit-perf</code></dt>
+<dd>
+<p>
+フレームポインタとperfによるプロファイリングを有効にします。
+</p>
+</dd>
+<dt><code>--yjit-trace-exits</code></dt>
+<dd>
+<p>
+生成されたコードから抜けるときのRubyソースの位置を記録します。
+</p>
+</dd>
+<dt><code>--yjit-trace-exits-sample-rate=num</code></dt>
+<dd>
+<p>
+N回に1回だけ、抜けるときの位置を記録します。
+</p>
+</dd>
+</dl>
+<p>
+YJITは、環境変数 <code>RUBY_YJIT_ENABLE</code> を設定しても有効にできます。
+</p>
+<h3 >ZJIT のオプション</h3>
+<dl>
+<dt><code>--zjit</code></dt>
+<dd>
+<p>
+デフォルトの設定でZJITを有効にします。<a href="../class/RubyVM=3a=3aZJIT.html">RubyVM::ZJIT</a> も参照してください。YJITとZJITを同時に有効にすることはできません。
+</p>
+</dd>
+<dt><code>--zjit-[option]</code></dt>
+<dd>
+<p>
+指定した設定でZJITを有効にします。
+</p>
+</dd>
+<dt><code>--zjit-mem-size=num</code></dt>
+<dd>
+<p>
+ZJITが使えるメモリの上限をMiB単位で指定します。(デフォルト: 128)
+</p>
+</dd>
+<dt><code>--zjit-call-threshold=num</code></dt>
+<dd>
+<p>
+JITが起動する呼び出し回数を指定します。(デフォルト: 30)
+</p>
+</dd>
+<dt><code>--zjit-num-profiles=num</code></dt>
+<dd>
+<p>
+JITの前にプロファイルする呼び出し回数を指定します。(デフォルト: 5)
+</p>
+</dd>
+<dt><code>--zjit-stats-quiet</code></dt>
+<dd>
+<p>
+統計情報を収集し、出力は抑制します。
+</p>
+</dd>
+<dt><code>--zjit-stats[=file]</code></dt>
+<dd>
+<p>
+統計情報を収集します。<code>=file</code> を指定するとファイルに書き出します。ファイルの拡張子が <code>.json</code> ならJSON形式で出力します。
+</p>
+</dd>
+<dt><code>--zjit-disable</code></dt>
+<dd>
+<p>
+ZJITを無効のまま起動します。後から <a href="../method/RubyVM=3a=3aZJIT/s/enable.html">RubyVM::ZJIT.enable</a> で有効にするためのオプションです。
+</p>
+</dd>
+<dt><code>--zjit-perf[=iseq|hir]</code></dt>
+<dd>
+<p>
+Linuxのperf用に、シンボルを /tmp/perf-{}.map に書き出します。(デフォルト: iseq)
+</p>
+</dd>
+<dt><code>--zjit-log-compiled-iseqs=path</code></dt>
+<dd>
+<p>
+コンパイルしたISEQをpathのファイルに記録します。ファイルは切り詰められます。
+</p>
+</dd>
+<dt><code>--zjit-trace-exits[=counter]</code></dt>
+<dd>
+<p>
+サイドエグジット時のソースを記録します。<code>counter</code> を指定すると特定のカウンタを選びます。
+</p>
+</dd>
+<dt><code>--zjit-trace-exits-sample-rate=num</code></dt>
+<dd>
+<p>
+サイドエグジットを記録する頻度を指定します。
+</p>
+</dd>
+<dt><code>--zjit-trace-compiles</code></dt>
+<dd>
+<p>
+コンパイルの各段階をPerfettoのトレースイベントとして記録します。
+</p>
+</dd>
+<dt><code>--zjit-trace-invalidation</code></dt>
+<dd>
+<p>
+無効化イベントをPerfettoのトレースイベントとして記録します。
+</p>
+</dd>
+</dl>
+<p>
+ZJITは、環境変数 <code>RUBY_ZJIT_ENABLE</code> を設定しても有効にできます。
+</p>
+<h2 id='shebang'>インタプリタ行の解釈</h2>
+<p>
+コマンドラインに指定したスクリプトが `#!` で始まるファイルで、その行に
+`ruby` という文字列を含まない場合、その行を読み飛ばします。`#!` に続く文字列が `ruby` という文字列を含む行を見つけたらその行以下を Ruby スクリプトとして実行します。
+</p>
+<p>
+例えば、以下のようなスクリプトを sh で実行すると sh から Ruby を起動できます。
+</p>
+<pre class="highlight text"><code>#!/bin/sh
+exec ruby -x "$0" "$@"
+#!ruby
+p ARGV
+puts "Hello, World!"
+</code></pre>
+<p>
+これは Ruby をスペースを含むパスにインストールした場合などに有用です。
+</p>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/doc/spec/rubycmd.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

@@ -1,0 +1,48 @@
+names=raise
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/Fiber.md
+since_by_name=raise=2.7.0
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","(?string msg, ?cause: "],["c","Exception"],["t","?) -> untyped"]],"params":["msg","cause"],"arity":[0,1]},{"segments":[["t","(_Exception, ?string | _ToS msg, ?"],["c","Array"],["t","[string] | "],["c","Array"],["t","["],["c","Thread::Backtrace::Location"],["t","] | nil backtrace, ?cause: "],["c","Exception"],["t","?) -> untyped"]],"params":["msg","backtrace","cause"],"arity":[1,3]},{"segments":[["t","(_Exception, ?cause: "],["c","Exception"],["t","?, **untyped) -> untyped"]],"params":["cause"],"arity":[1,1]}]}
+
+### def raise                                                       -> object
+### def raise(message, cause: $!)                                   -> object
+### def raise(exception, message = nil, backtrace = nil, cause: $!) -> object
+
+selfが表すファイバーが最後に [m:Fiber.yield] を呼んだ場所で例外を発生させます。
+
+Fiber.yield が呼ばれていないかファイバーがすでに終了している場合、
+[c:FiberError] が発生します。
+
+引数を渡さない場合、[c:RuntimeError] が発生します。
+message 引数を渡した場合、message 引数をメッセージとした RuntimeError
+が発生します。
+
+その他のケースでは、最初の引数は [c:Exception] か Exception
+のインスタンスを返す exception メソッドを持ったオブジェクトである必要があります。
+この場合、2つ目の引数に例外のメッセージを渡せます。また3つ目の引数に例外発生時のスタックトレースを指定できます。
+
+- **param** `message` -- 例外のメッセージとなる文字列です。
+- **param** `exception` -- 発生させる例外です。
+- **param** `backtrace` -- 例外発生時のスタックトレースです。文字列の配列、または [c:Thread::Backtrace::Location] の配列で指定します。
+- **param** `cause` -- 現在の例外([m:$!])の代わりに [m:Exception#cause] に設定する例外を指定します。[c:Exception] オブジェクトまたは nil を指定できます。Ruby 4.0 から指定できます。
+
+```ruby title="例"
+f = Fiber.new { Fiber.yield }
+f.resume
+f.raise "Error!" # => Error! (RuntimeError)
+```
+
+```ruby title="ファイバー内のイテレーションを終了させる例"
+f = Fiber.new do
+  loop do
+    Fiber.yield(:loop)
+  end
+  :exit
+end
+
+p f.resume              # => :loop
+p f.raise StopIteration # => :exit
+```
+

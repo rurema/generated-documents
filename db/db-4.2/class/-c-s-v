@@ -1,0 +1,109 @@
+type=class
+superclass=Object
+included=Enumerable
+extended=Forwardable
+dynamically_included=
+dynamically_extended=
+library=csv
+aliases=
+aliasof=
+source_location=manual/api/csv/CSV.md
+
+このクラスは CSV ファイルやデータに対する完全なインターフェイスを提供します。
+
+### 読み込み
+
+```ruby
+require "csv"
+
+csv_text = <<~CSV_TEXT
+  Ruby,1995
+  Rust,2010
+CSV_TEXT
+
+IO.write "sample.csv", csv_text
+
+# ファイルから一行ずつ
+CSV.foreach("sample.csv") do |row|
+  p row
+end
+# => ["Ruby", "1995"]
+#    ["Rust", "2010"]
+
+# ファイルから一度に
+p CSV.read("sample.csv")
+# => [["Ruby", "1995"], ["Rust", "2010"]]
+
+# 文字列から一行ずつ
+CSV.parse(csv_text) do |row|
+  p row
+end
+# => ["Ruby", "1995"]
+#    ["Rust", "2010"]
+
+# 文字列から一度に
+p CSV.parse(csv_text)
+# => [["Ruby", "1995"], ["Rust", "2010"]]
+```
+
+### 書き込み
+
+```ruby
+require 'csv'
+
+# ファイルへ書き込み
+CSV.open("path/to/file.csv", "wb") do |csv|
+  csv << ["row", "of", "CSV", "data"]
+  csv << ["another", "row"]
+  # ...
+end
+
+# 文字列へ書き込み
+csv_string = CSV.generate do |csv|
+  csv << ["row", "of", "CSV", "data"]
+  csv << ["another", "row"]
+  # ...
+end
+```
+
+### 一行変換
+
+```ruby
+require 'csv'
+
+csv_string = ["CSV", "data"].to_csv   # => "CSV,data"
+csv_array  = "CSV,String".parse_csv   # => ["CSV", "String"]
+```
+
+### ショートカット
+
+```ruby
+require 'csv'
+
+CSV             { |csv_out| csv_out << %w{my data here} }  # to $stdout
+CSV(csv = "")   { |csv_str| csv_str << %w{my data here} }  # to a String
+CSV($stderr)    { |csv_err| csv_err << %w{my data here} }  # to $stderr
+```
+
+### CSV と文字エンコーディング (M17n or Multilingualization)
+
+CSV のパーサは、読み込み元または書き込み先の [c:IO] や [c:String] のエンコーディングのまま動作します。
+データは (Ruby にエンコーディングを変換させない限り) エンコーディングを変換されず、そのエンコーディングのままパースされます。
+そのため、CSV が返す [c:Array] や [c:CSV::Row] の文字列は、データと同じエンコーディングになります。
+これは、パーサ自身をデータのエンコーディングに変換することで実現しています。
+
+複数のエンコーディングに対応するために、いくつかの値はエンコーディングの変換が必要です。
+たとえば `:col_sep`、`:row_sep`、`:quote_char` は、データのエンコーディングに合わせて変換されます。
+このため、CSV のデフォルト値はデータのエンコーディングを意識せずにそのまま使えます。
+この変換を避けたい場合は、これらの値を対象のエンコーディングで直接指定してください。
+
+CSV のパーサの中核部分はエンコーディングに依存しませんが、一部の機能は依存します。
+たとえば、組み込みの変換器は、すべてのエンコーディングでネイティブに変換するのは難しいため、変換の前にデータを UTF-8 に変換しようとします。
+この変換を避けたい場合は、使用するエンコーディングに対応した独自の変換器を指定してください。
+
+実際に必要な作業は単純で、CSV に渡す [c:IO] や [c:String] に正しいエンコーディングが設定されていれば、そのまま動作します。
+[c:IO] を開く CSV のメソッド ([m:CSV.foreach]、[m:CSV.open]、[m:CSV.read]、[m:CSV.readlines]) では、エンコーディングを指定できます。
+
+ただし、ASCII 互換でないエンコーディングの [c:String] に CSV を生成するときは少し事情が異なります。
+この場合は CSV が準備のために参照できるデータがないため、ほとんどの場合は目的のエンコーディングを明示的に指定する必要があります。
+なお、[m:CSV.generate_line] や [m:Array#to_csv] では、出力する行のフィールドからエンコーディングを推測します。

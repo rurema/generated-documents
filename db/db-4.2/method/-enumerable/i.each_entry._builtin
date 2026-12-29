@@ -1,0 +1,34 @@
+names=each_entry
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/Enumerable.md
+since_by_name=each_entry=1.9.3
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","(*untyped) -> ::"],["c","Enumerator"],["t","["],["c","E"],["t",", self]"]],"params":[],"arity":[0,null]},{"segments":[["t","(*untyped) { ("],["c","E"],["t"," arg0) -> untyped } -> self"]],"params":[],"arity":[0,null],"block":"req"}]}
+
+### def each_entry -> Enumerator
+### def each_entry {|obj| block} -> self
+
+ブロックを各要素に一度ずつ適用します。
+
+each とは異なり、一要素として複数の値が渡された場合でも、それらをまとめて一つの配列としてブロックに渡します。
+each の場合は、ブロックの引数が一つだけならば、複数の値のうち最初の値だけが渡されます。
+
+```ruby title="例:each との違い"
+class Foo
+  include Enumerable
+  def each
+    yield 1
+    yield 1, 2
+  end
+end
+Foo.new.each{|o| print o.inspect, " -- "}
+# => 1 -- 1 --
+Foo.new.each_entry{|o| print o.inspect, " -- "}
+# => 1 -- [1, 2] --
+```
+
+ブロックを省略した場合は [c:Enumerator] が返されます。
+
+- **SEE** [m:Enumerable#slice_before]
+

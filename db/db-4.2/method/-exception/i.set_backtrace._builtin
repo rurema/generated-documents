@@ -1,0 +1,28 @@
+names=set_backtrace
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/Exception.md
+since_by_name=
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","("],["c","String"],["t"," | "],["c","Array"],["t","["],["c","String"],["t","]) -> "],["c","Array"],["t","["],["c","String"],["t","]"]],"params":[],"arity":[1,1]},{"segments":[["t","("],["c","Array"],["t","["],["c","Thread::Backtrace::Location"],["t","]) -> "],["c","Array"],["t","["],["c","Thread::Backtrace::Location"],["t","]"]],"params":[],"arity":[1,1]},{"segments":[["t","(nil) -> nil"]],"params":[],"arity":[1,1]}]}
+
+### def set_backtrace(errinfo)    -> nil | String | [String]
+
+バックトレース情報に errinfo を設定し、設定されたバックトレース情報を返します。
+
+- **param** `errinfo` -- nil、[c:String]、[c:String] の配列、あるいは [c:Thread::Backtrace::Location] の配列のいずれかを指定します。
+
+```ruby title="例"
+begin
+  begin
+    raise "inner"
+  rescue
+    raise "outer"
+  end
+rescue
+  p $!.backtrace # => ["/path/to/test.rb:5:in 'rescue in <main>'", "/path/to/test.rb:2:in '<main>'"]
+  $!.set_backtrace(["dummy1", "dummy2"])
+  p $!.backtrace # => ["dummy1", "dummy2"]
+end
+```
+

@@ -1,0 +1,55 @@
+type=class
+superclass=REXML=Child
+included=REXML=Encoding
+extended=
+dynamically_included=
+dynamically_extended=
+library=rexml.document
+aliases=
+aliasof=
+source_location=manual/api/rexml/xmldecl.md
+
+XML 宣言を表すクラス。
+
+文書から XML 宣言を取り出すには [m:REXML::Document#xml_decl] を使います。
+
+```ruby
+require 'rexml/document'
+doc = REXML::Document.new(<<EOS)
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<e />
+EOS
+
+xml_decl = doc.xml_decl
+p xml_decl.version # => "1.0"
+p xml_decl.encoding # => "UTF-8"
+p xml_decl.standalone # => "yes"
+p xml_decl.writethis # => true
+```
+
+```ruby title="XML 宣言を省略した場合の例。"
+require 'rexml/document'
+doc = REXML::Document.new(<<EOS)
+<e />
+EOS
+
+xml_decl = doc.xml_decl
+p xml_decl.version # => "1.0"
+p xml_decl.encoding # => "UTF-8"
+p xml_decl.standalone # => nil
+p xml_decl.writethis # => false
+```
+
+```ruby title="XML 宣言が encoding 属性を持たない場合の例"
+require 'rexml/document'
+doc = REXML::Document.new(<<EOS)
+<?xml version="1.0" ?>
+<e />
+EOS
+
+xml_decl = doc.xml_decl
+p xml_decl.version # => "1.0"
+p xml_decl.encoding # => "UTF-8"
+p xml_decl.standalone # => nil
+p xml_decl.writethis # => true
+```

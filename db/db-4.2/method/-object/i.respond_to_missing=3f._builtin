@@ -1,0 +1,47 @@
+names=respond_to_missing?
+visibility=private
+kind=defined
+source_location=manual/api/_builtin/Object.md
+since_by_name=respond_to_missing=3f=1.9.3
+until_by_name=
+rbs_sig=(uninitialized)
+
+### def respond_to_missing?(symbol, include_private) -> bool
+
+自身が symbol で表されるメソッドに対し
+[m:BasicObject#method_missing] で反応するつもりならば真を返します。
+
+[m:Object#respond_to?] はメソッドが定義されていない場合、デフォルトでこのメソッドを呼びだし問合せます。
+
+[m:BasicObject#method_missing] を override した場合にこのメソッドも
+override されるべきです。
+
+このメソッドの既定の実装(Object#respond_to_missing?)は常に false を返します。
+
+- **param** `symbol` -- メソッド名シンボル
+- **param** `include_private` -- private method も含めたい場合に true が渡されます
+
+```ruby title="例"
+class Sample
+  def method_missing(name, *args)
+    if name =~ /^to_*/
+      p [name, *args] # => [:to_sample, "sample args1", "sample args2"]
+      return
+    else
+      super
+    end
+  end
+
+  def respond_to_missing?(sym, include_private)
+    (sym =~ /^to_*/) ? true : super
+  end
+end
+
+s = Sample.new
+s.to_sample("sample args1", "sample args2")
+p s.respond_to?(:to_sample)  # => true
+p s.respond_to?(:sample)  # => false
+```
+
+- **SEE** [m:Object#respond_to?], [m:BasicObject#method_missing]
+

@@ -31,6 +31,10 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
+<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.11.1-1/ruby-4.1.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
 </head>
 <body>
 
@@ -536,6 +540,8 @@ local table (size: 2, argc: 0 [opts: 0, rest: -1, post: 0, block: -1] s1)
 
 
 <dt class="method-heading" id="S_LOAD_FROM_BINARY"><code>load_from_binary(binary) -&gt; RubyVM::InstructionSequence</code><span class="method-since-badge">Ruby 2.3.0 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aInstructionSequence/s/load_from_binary.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/RubyVM/InstructionSequence.html#method-c-load_from_binary">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__InstructionSequence.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>load_from_binary(binary, file) -&gt; RubyVM::InstructionSequence</code></dt>
+<dt class="method-heading"><code>load_from_binary(binary, file, path) -&gt; RubyVM::InstructionSequence</code></dt>
 <dd class="method-description">
 <p>
 <a href="../method/RubyVM=3a=3aInstructionSequence/i/to_binary.html">RubyVM::InstructionSequence#to_binary</a>により作られたバイナリフォーマットの文字列からiseqのオブジェクトをロードします。
@@ -546,10 +552,43 @@ local table (size: 2, argc: 0 [opts: 0, rest: -1, post: 0, block: -1] s1)
 <p>
 他者により提供されたバイナリデータはロードすべきではありません。自分が変換したバイナリデータを使うべきです。
 </p>
+<p>
+<code>file</code> と <code>path</code> を指定すると、バイナリに埋め込まれているファイルのパスを置き換えてロードします。どちらも省略した場合は、コンパイル時の値が使われます。
+<code>file</code> と <code>path</code> には同じ絶対パスを指定することを推奨します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>binary</code>:</dt>
+<dd>
+<a href="../method/RubyVM=3a=3aInstructionSequence/i/to_binary.html">RubyVM::InstructionSequence#to_binary</a> で作られたバイナリフォーマットの文字列を指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>file</code>:</dt>
+<dd>
+<code>__FILE__</code> やバックトレースに使われるファイル名を文字列で指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>path</code>:</dt>
+<dd>
+<a href="../method/Kernel/m/require_relative.html">Kernel?.require_relative</a> や <a href="../method/Kernel/m/__dir__.html">Kernel?.__dir__</a> の基準になるパスを文字列で指定します。省略した場合は <code>file</code> と同じ値になります。
+</dd>
+<dt>[EXCEPTION] <code>TypeError</code>:</dt>
+<dd>
+<code>file</code> や <code>path</code> に文字列でないオブジェクト(nil を含む)を指定した場合に発生します。
+</dd>
+</dl>
 <span class="caption">例</span>
 <pre class="highlight ruby"><code>iseq <span class="o">=</span> <span class="no">RubyVM</span><span class="o">::</span><span class="no">InstructionSequence</span><span class="p">.</span><span class="nf">compile</span><span class="p">(</span><span class="s1">'num = 1 + 2'</span><span class="p">)</span>
 binary <span class="o">=</span> iseq<span class="p">.</span><span class="nf">to_binary</span>
 <span class="nb">p</span> <span class="no">RubyVM</span><span class="o">::</span><span class="no">InstructionSequence</span><span class="p">.</span><span class="nf">load_from_binary</span><span class="p">(</span>binary<span class="p">)</span><span class="p">.</span><span class="nf">eval</span> <span class="c1"># =&gt; 3
+</span></code></pre>
+<span class="caption">例: ファイルのパスを置き換える</span>
+<pre class="highlight ruby"><code>iseq <span class="o">=</span> <span class="no">RubyVM</span><span class="o">::</span><span class="no">InstructionSequence</span><span class="p">.</span><span class="nf">compile</span><span class="p">(</span><span class="s2">"</span><span class="s2">[__FILE__, __dir__]</span><span class="s2">"</span>, <span class="s2">"</span><span class="s2">a.rb</span><span class="s2">"</span>, <span class="s2">"</span><span class="s2">/x/a.rb</span><span class="s2">"</span><span class="p">)</span>
+binary <span class="o">=</span> iseq<span class="p">.</span><span class="nf">to_binary</span>
+
+<span class="nb">p</span> <span class="no">RubyVM</span><span class="o">::</span><span class="no">InstructionSequence</span><span class="p">.</span><span class="nf">load_from_binary</span><span class="p">(</span>binary<span class="p">)</span><span class="p">.</span><span class="nf">eval</span>
+<span class="c1"># =&gt; [&quot;a.rb&quot;, &quot;/x&quot;]
+</span><span class="nb">p</span> <span class="no">RubyVM</span><span class="o">::</span><span class="no">InstructionSequence</span><span class="p">.</span><span class="nf">load_from_binary</span><span class="p">(</span>binary, <span class="s2">"</span><span class="s2">/y/b.rb</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">eval</span>
+<span class="c1"># =&gt; [&quot;/y/b.rb&quot;, &quot;/y&quot;]
+</span><span class="nb">p</span> <span class="no">RubyVM</span><span class="o">::</span><span class="no">InstructionSequence</span><span class="p">.</span><span class="nf">load_from_binary</span><span class="p">(</span>binary, <span class="s2">"</span><span class="s2">b.rb</span><span class="s2">"</span>, <span class="s2">"</span><span class="s2">/z/b.rb</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">eval</span>
+<span class="c1"># =&gt; [&quot;b.rb&quot;, &quot;/z&quot;]
 </span></code></pre>
 <p>
 [SEE_ALSO] <a href="../method/RubyVM=3a=3aInstructionSequence/i/to_binary.html">RubyVM::InstructionSequence#to_binary</a>
@@ -574,6 +613,7 @@ binary <span class="o">=</span> iseq<span class="p">.</span><span class="nf">to_
 
 
 <dt class="method-heading" id="S_OF"><code>of(body) -&gt; RubyVM::InstructionSequence</code><span class="method-since-badge">Ruby 2.0.0 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aInstructionSequence/s/of.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/RubyVM/InstructionSequence.html#method-c-of">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__InstructionSequence.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Proc.html">Proc</a> | <a href="../class/Method.html">Method</a> | <a href="../class/UnboundMethod.html">UnboundMethod</a> body) &rarr; <a href="../class/RubyVM=3a=3aInstructionSequence.html">RubyVM::InstructionSequence</a>?</code></dt>
 <dd class="method-description">
 <p>
 引数 body で指定した <a href="../class/Proc.html">Proc</a>、<a href="../class/Method.html">Method</a> オブジェクトを元に
@@ -850,6 +890,7 @@ end
 
 
 <dt class="method-heading" id="I_NODE_ID"><code>node_id -&gt; Integer</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aInstructionSequence/i/node_id.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/RubyVM/InstructionSequence.html#method-i-node_id">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__InstructionSequence.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
 <dd class="method-description">
 <p>
 <code>self</code> のコンパイル元になった抽象構文木(AST)のノードの <code>node_id</code> を返します。
@@ -931,6 +972,7 @@ iseq <span class="o">=</span> <span class="no">RubyVM</span><span class="o">::</
 
 
 <dt class="method-heading" id="I_SOURCE_HASH"><code>source_hash -&gt; Integer | nil</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aInstructionSequence/i/source_hash.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/RubyVM/InstructionSequence.html#method-i-source_hash">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__InstructionSequence.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a>?</code></dt>
 <dd class="method-description">
 <p>
 <code>self</code> のコンパイル元になったソースのハッシュ値を返します。
