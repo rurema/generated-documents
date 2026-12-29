@@ -9,7 +9,11 @@ DL::CPtrとほぼ同じインターフェースを持ちます。
 
 [Fiddle::Pointer](../class/Fiddle=3a=3aPointer.md) は [spec/memory_view](../doc/spec=2fmemory_view.md) をエクスポートします。
 
-1 次元の読み込み専用バイト列としてエクスポートされます。
+1 次元のバイト列としてエクスポートされます。既定では読み込み専用です。
+
+[rb_memory_view_get](../function/rb_memory_view_get.md) に `RUBY_MEMORY_VIEW_WRITABLE` フラグを渡すことで書き込み可能なメモリビューがエクスポートされます。元々のメモリ領域の書き込み可能性は検証されないため、自分で保証する必要があります。
+
+`RUBY_MEMORY_VIEW_SIMPLE` と `RUBY_MEMORY_VIEW_WRITABLE` 以外のフラグを指定するとエクスポートに失敗します。
 
 ## Class Methods
 
