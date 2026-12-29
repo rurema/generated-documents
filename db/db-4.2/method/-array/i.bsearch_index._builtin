@@ -1,0 +1,36 @@
+names=bsearch_index
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/Array.md
+since_by_name=bsearch_index=2.3.0
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","() { ("],["c","E"],["t"," element) -> bool? } -> "],["c","Integer"],["t","?"]],"params":[],"arity":[0,0],"block":"req"},{"segments":[["t","() { ("],["c","E"],["t"," element) -> "],["c","Numeric"],["t","? } -> "],["c","Integer"],["t","?"]],"params":[],"arity":[0,0],"block":"req"},{"segments":[["t","() -> "],["c","Enumerator"],["t","["],["c","E"],["t",", "],["c","Integer"],["t","?]"]],"params":[],"arity":[0,0]}]}
+
+### def bsearch_index { |x| ... } -> Integer | nil
+### def bsearch_index             -> Enumerator
+
+ブロックの評価結果で範囲内の各要素の判定を行い、条件を満たす値の位置を二分探索(計算量は O(log n))で検索します。要素が見つからない場合は nil
+を返します。self はあらかじめソートしておく必要があります。
+
+本メソッドは[m:Array#bsearch]と同様に、ブロックを評価した結果により2
+つのモードで動作します。[m:Array#bsearch] との違いは見つかった要素自身を返すか位置を返すかのみです。各モードのより詳細な違いについては
+[m:Array#bsearch] を参照してください。
+
+```ruby title="例: find-minimum モード"
+ary = [0, 4, 7, 10, 12]
+p ary.bsearch_index { |x| x >=   4 } # => 1
+p ary.bsearch_index { |x| x >=   6 } # => 2
+p ary.bsearch_index { |x| x >=  -1 } # => 0
+p ary.bsearch_index { |x| x >= 100 } # => nil
+```
+
+```ruby title="例: find-any モード"
+ary = [0, 4, 7, 10, 12]
+# 4 <= v < 8 になる要素の位置を検索
+p ary.bsearch_index { |x| 1 - x / 4 } # => 2
+# 8 <= v < 10 になる要素の位置を検索
+p ary.bsearch_index { |x| 4 - x / 2 } # => nil
+```
+
+- **SEE** [m:Array#bsearch]
+

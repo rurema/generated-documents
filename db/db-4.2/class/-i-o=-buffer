@@ -1,0 +1,65 @@
+type=class
+superclass=Object
+included=Comparable
+extended=
+dynamically_included=
+dynamically_extended=
+library=_builtin
+aliases=
+aliasof=
+source_location=manual/api/_builtin/IO__Buffer.md
+
+メモリ領域を直接読み書きするための低レベルなバッファを表すクラスです。
+Ruby 3.1 で導入されました。
+
+[c:String] を経由せずにメモリ領域を扱えるため、コピーを避けた入出力
+(zero-copy IO)を実現するために使われます。主に
+[Fiber::Scheduler](https://docs.ruby-lang.org/en/4.0/Fiber/Scheduler.html) の実装のような、低レベルな入出力を扱う場面で利用します。
+
+バッファは以下のいずれかの方法で確保されたメモリ領域を指します。
+
+  - 内部(internal) -- Ruby が確保したメモリ領域。[m:IO::Buffer.new] で作られます。
+  - 外部(external) -- [c:String] など、Ruby の他のオブジェクトが持つメモリ領域。
+  - マップ(mapped) -- 仮想メモリ機構(Unix の mmap など)で確保されたメモリ領域。
+
+Ruby 4.1 から、このクラスのインスタンスは必ず [c:IO::Buffer::Storage] か [c:IO::Buffer::Slice] のどちらかになります。
+[c:IO::Buffer] 自身のインスタンスは作れません。
+
+[m:IO::Buffer.new]・[m:IO::Buffer.for]・[m:IO::Buffer.map] が返すのは [c:IO::Buffer::Storage] で、メモリ領域を管理します。
+[m:IO::Buffer#slice] が返すのは [c:IO::Buffer::Slice] で、別のバッファの一部を参照します。
+
+メモリ領域の確保と解放に関するメソッド([m:IO::Buffer::Storage#resize]・[m:IO::Buffer::Storage#free]・[m:IO::Buffer::Storage#transfer] と [m:IO::Buffer::Storage#internal?]・[m:IO::Buffer::Storage#external?]・[m:IO::Buffer::Storage#mapped?]・[m:IO::Buffer::Storage#shared?]・[m:IO::Buffer::Storage#private?])を持つのは [c:IO::Buffer::Storage] だけです。
+[c:IO::Buffer::Slice] が持つのは [m:IO::Buffer::Slice#resize] だけです。
+
+```ruby
+buf = IO::Buffer.new(8)
+p buf.class             # => IO::Buffer::Storage
+p buf.slice(2, 4).class # => IO::Buffer::Slice
+```
+
+このクラスは実験的な機能です。
+将来のバージョンで Ruby と C の双方のインターフェースが変更される可能性があります。
+
+```ruby
+buf = IO::Buffer.new(8)
+p buf.size          # => 8
+
+buf.set_string("Ruby")
+p buf.get_string    # => "Ruby\x00\x00\x00\x00"
+p buf.get_string(0, 4)  # => "Ruby"
+```
+
+### メモリビュー
+
+Ruby 4.1 から、 [c:IO::Buffer] は [d:spec/memory_view] をエクスポートします。
+
+1 次元のバイト列としてエクスポートされます。[m:IO::Buffer#null?] が真であるバッファや無効になったスライスはエクスポートに失敗します。
+
+エクスポート中はロックされ、 [m:IO::Buffer#locked?] が真になります。詳細は [m:IO::Buffer#locked] を参照してください。
+
+`rb_memory_view_t` 構造体の一部のメンバの値は、 [f:rb_memory_view_get] に渡されるフラグによって異なります。
+
+- **`RUBY_MEMORY_VIEW_WRITABLE`** が指定された場合、 [m:IO::Buffer#readonly?] が偽であれば `readonly` が `false` になり、そうでなければエクスポートに失敗します。指定されない場合は `readonly` が `true` になります。
+- **`RUBY_MEMORY_VIEW_FORMAT`** が指定されると `format` が `"C"` になり、それ以外の場合は `NULL` になります。どちらもバイト列を意味します。
+- **`RUBY_MEMORY_VIEW_MULTI_DIMENSIONAL`** が指定されると `{ n }` ( `n` はメモリビューの要素数 = バイト数)という長さ 1 の `shape` が設定され、それ以外の場合は `NULL` になります。どちらも 1 次元配列を意味します。
+- **`RUBY_MEMORY_VIEW_STRIDES`** が指定されると `{ 1 }` という `strides` が設定され、それ以外の場合は `NULL` になります。どちらも contiguous な(連続配置の)配列を意味します。また、このフラグは `RUBY_MEMORY_VIEW_MULTI_DIMENSIONAL` も含み、指定されると `shape` も設定されます。

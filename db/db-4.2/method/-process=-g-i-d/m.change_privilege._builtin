@@ -1,0 +1,27 @@
+names=change_privilege
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/Process__GID.md
+since_by_name=
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","("],["c","Integer"],["t"," group) -> "],["c","Integer"]],"params":["group"],"arity":[1,1]}]}
+
+### module_function def change_privilege(id)    -> Integer
+
+実グループ ID・実効グループ ID・保存グループ ID のすべてを指定された id に変更します。
+成功したら id を返します。主に root 権限を完全に放棄するために使います。
+
+利用できるかはプラットフォームに依存します。
+
+- **param** `id` -- グループ ID を整数で指定します。
+
+- **raise** `ArgumentError` -- 変更できないグループ ID があった場合に発生します。例外の発生時にこのメソッドを呼び出す前の各グループ ID の値が保存されているかどうかは保証されません。
+
+- **raise** `NotImplementedError` -- メソッドが現在のプラットフォームで実装されていない場合に発生します。
+
+```ruby
+p [Process.gid, Process.egid]        # => [0, 0]
+p Process::GID.change_privilege(33)  # => 33
+p [Process.gid, Process.egid]        # => [33, 33]
+```
+

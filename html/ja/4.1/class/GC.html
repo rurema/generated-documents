@@ -31,6 +31,10 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
+<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.11.1-1/ruby-4.1.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
 </head>
 <body>
 
@@ -110,18 +114,26 @@ Ruby 2.1ではRGenGCと呼ばれる新たなGCメカニズムが導入されま�
 </p>
 <h3 id='tuning_gc'>チューニングのための環境変数</h3>
 <ul>
-<li>RUBY_GC_HEAP_INIT_SLOTS (default: 10000) - 最初に確保されるスロット数。</li>
+<li>RUBY_GC_HEAP_INIT_BYTES (default: 2621440 = 2560KB) - main <a href="../class/Ractor.html">Ractor</a> の各サイズプールに最初に確保する大きさ(バイト数)。
+末尾に <code>k</code>、<code>m</code>、<code>g</code>(大文字の <code>K</code>、<code>M</code>、<code>G</code> でもよい)を付けると、それぞれ 1024 倍、1024 * 1024 倍、1024 * 1024 * 1024 倍の値になる。たとえば <code>4M</code> や <code>4m</code> は <code>4194304</code> と同じ。
+Ruby 4.1 で <code>RUBY_GC_HEAP_INIT_SLOTS</code> と <code>RUBY_GC_HEAP_n_INIT_SLOTS</code>(<code>RUBY_GC_HEAP_0_INIT_SLOTS</code> から <code>RUBY_GC_HEAP_4_INIT_SLOTS</code> まで)はこの変数に置き換えられ、指定しても無視される。</li>
+<li>RUBY_GC_RACTOR_HEAP_INIT_BYTES (default: 262144 = 256KB) - main 以外の <a href="../class/Ractor.html">Ractor</a> の各サイズプールの初期の大きさ(バイト数)。
+末尾に <code>k</code>、<code>m</code>、<code>g</code>(大文字の <code>K</code>、<code>M</code>、<code>G</code> でもよい)を付けると、それぞれ 1024 倍、1024 * 1024 倍、1024 * 1024 * 1024 倍の値になる。たとえば <code>4M</code> や <code>4m</code> は <code>4194304</code> と同じ。
+この値は Ractor が存続する間の下限でもある。下回っているサイズプールは GC を実行せずに拡張され、GC もこの大きさに相当する空きは解放せずに再利用のために残す。
+少数の長寿命な Ractor を使うプログラムでは、大きくする(たとえば <code>RUBY_GC_RACTOR_HEAP_INIT_BYTES=4M</code> で 4MB にする)とよい。
+ただし main 以外のすべての Ractor のすべてのサイズプールに適用されるため、メモリ使用量は増える。</li>
 <li>RUBY_GC_HEAP_FREE_SLOTS (default: 4096) - GC後、必ずこの数の空きスロット数が確保される。
 つまりGC後に空きスロットが足りなければ新たなページを確保し、空きスロット数を増やす。</li>
 <li>RUBY_GC_HEAP_GROWTH_FACTOR (default: 1.8) - Rubyではスロットを増やすための
 メモリ確保をするたびに確保するサイズをこの係数で大きくする。
 つまり全スロット数は指数的に増大する。これは動かしているRubyプログラムが
 必要とするスロット数に速やかに到達するための仕組みである。</li>
-<li>RUBY_GC_HEAP_GROWTH_MAX_SLOTS (default: 0) -
+<li>RUBY_GC_HEAP_GROWTH_MAX_BYTES (default: 0) -
 RUBY_GC_HEAP_GROWTH_FACTORで説明したようにRubyではスロットのためのメモリ確保のサイズを
-指数的に大きくしていくが、その上限を決める値。0は上限なしを意味する。
-この値を指定すると、スロット数が特定の値を越えると指数的ではなく線形的に
-スロット数が増大する。</li>
+指数的に大きくしていくが、サイズプールごとに一度に増やす大きさの上限をバイト数で決める値。0は上限なしを意味する。
+この値を指定すると、増やす大きさが上限に達したあとは指数的ではなく線形的に
+スロット数が増大する。
+Ruby 4.1 で <code>RUBY_GC_HEAP_GROWTH_MAX_SLOTS</code> はこの変数に置き換えられ、指定しても無視される。</li>
 <li>RUBY_GC_HEAP_FREE_SLOTS_MIN_RATIO (Ruby 2.4 以降、default: 0.20) -
 GC後の空きスロット割合の下限。
 つまり空きスロット数の全スロット数に対する割合がこの値より小さいときは新たな
@@ -162,7 +174,7 @@ old_objects) の RUBY_GC_HEAP_OLDOBJECT_LIMIT_FACTOR 倍となる。
 </p>
 <ul>
 <li>RUBY_FREE_MIN       -&gt; RUBY_GC_HEAP_FREE_SLOTS</li>
-<li>RUBY_HEAP_MIN_SLOTS -&gt; RUBY_GC_HEAP_INIT_SLOTS</li>
+<li>RUBY_HEAP_MIN_SLOTS -&gt; RUBY_GC_HEAP_INIT_BYTES</li>
 </ul>
 <h3 >RUBY_GC_HEAP_GROWTH_FACTOR と RUBY_GC_HEAP_FREE_SLOTS_GOAL_RATIO に関する補足説明</h3>
 <p>
@@ -178,7 +190,7 @@ RUBY_GC_HEAP_GROWTH_FACTOR で決まるスロット数と
 RUBY_GC_HEAP_FREE_SLOTS_GOAL_RATIO で決まるスロット数の大きいほうが採用される。</li>
 </ul>
 <p>
-当然、RUBY_GC_HEAP_GROWTH_MAX_SLOTS はこれらより優先度が高いことに注意。
+当然、RUBY_GC_HEAP_GROWTH_MAX_BYTES はこれらより優先度が高いことに注意。
 </p>
 <h3 >malloc閾値についての説明</h3>
 <p>
@@ -240,7 +252,8 @@ oldmalloc_increase_bytes_limits が RUBY_GC_OLDMALLOC_LIMIT_GROWTH_FACTOR 倍さ
 </li>
 <li><a class="external" href="https://web.archive.org/web/20250908211051/http://tmm1.net/ruby21-rgengc/">https://web.archive.org/web/20250908211051/http://tmm1.net/ruby21-rgengc/</a> には
 RUBY_GC_HEAP_INIT_SLOTS や RUBY_GC_HEAP_FREE_SLOTS
-のチューニングに関する簡単な指針が書いてあって参考になる</li>
+のチューニングに関する簡単な指針が書いてあって参考になる
+(ただし <code>RUBY_GC_HEAP_INIT_SLOTS</code> は現在の Ruby では使えない)</li>
 <li>結局の所トライ&amp;エラーで調整する必要がある。</li>
 </ul>
 <h3 >この設定を理解するための用語集</h3>
@@ -425,7 +438,7 @@ true を設定するとフルGCのタイミングでヒープをコンパクシ�
 <dt class="method-heading" id="S_CONFIG"><code>config -&gt; {Symbol =&gt; object}</code><span class="method-since-badge">Ruby 3.4 から</span><span class="permalink">[<a href="../method/GC/s/config.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/GC.html#method-c-config">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
 <dt class="method-heading"><code>config(hash) -&gt; {Symbol =&gt; object}</code></dt>
 <dt class="rbs-signature"><code>() &rarr; <a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]</code></dt>
-<dt class="rbs-signature"><code>(<a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]) &rarr; <a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]</code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]?) &rarr; <a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]</code></dt>
 <dd class="method-description">
 <p>
 GC の設定を取得、変更します。
@@ -497,7 +510,7 @@ hash が <a href="../class/Hash.html">Hash</a> でない場合に発生します
 false)。
 </p>
 <p>
-Ruby 4.1 から、デフォルトの GC は <a href="../class/Ractor.html">Ractor</a> ごとに動作し、このメソッドによる禁止状態も Ractor ごとに保持されます。ある Ractor で <a href="../method/GC/s/enable.html">GC.enable</a> を呼び出しても、別の Ractor が行った禁止は上書きされません。
+Ruby 4.1 から、デフォルトの GC は <a href="../class/Ractor.html">Ractor</a> ごとに動作し、このメソッドによる禁止状態も Ractor ごとに保持されます。返り値も呼び出した Ractor の禁止状態です。どれかの Ractor が禁止している間は、全 Ractor の自動 GC が止まります。禁止したすべての Ractor が <a href="../method/GC/s/enable.html">GC.enable</a> を呼び出すまで、自動 GC は再開しません。ただし、禁止したまま終了した Ractor の分は解除されます。ある Ractor で <a href="../method/GC/s/enable.html">GC.enable</a> を呼び出しても、別の Ractor が行った禁止は上書きされません。
 </p>
 <span class="caption">例</span>
 <pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">disable</span> <span class="c1"># =&gt; false
@@ -520,7 +533,7 @@ Ruby 4.1 から、デフォルトの GC は <a href="../class/Ractor.html">Racto
 false)。
 </p>
 <p>
-Ruby 4.1 から、デフォルトの GC は <a href="../class/Ractor.html">Ractor</a> ごとに動作し、禁止状態も Ractor ごとに保持されます。このメソッドは呼び出した Ractor の禁止だけを解除し、別の Ractor が <a href="../method/GC/s/disable.html">GC.disable</a> で行った禁止は上書きしません。
+Ruby 4.1 から、デフォルトの GC は <a href="../class/Ractor.html">Ractor</a> ごとに動作し、禁止状態も Ractor ごとに保持されます。このメソッドは呼び出した Ractor の禁止だけを解除し、別の Ractor が <a href="../method/GC/s/disable.html">GC.disable</a> で行った禁止は上書きしません。そのため、別の Ractor が禁止している間は、このメソッドを呼び出しても自動 GC は再開しません。
 </p>
 <p>
 [SEE_ALSO] <a href="../method/GC/s/disable.html">GC.disable</a>
@@ -636,7 +649,7 @@ nil または false を指定すると計測を無効にします。それ以外
 
 
 <dt class="method-heading" id="S_START"><code>start(full_mark: true, immediate_mark: true, immediate_sweep: true, global: true) -&gt; nil</code><span class="permalink">[<a href="../method/GC/s/start.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/GC.html#method-c-start">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
-<dt class="rbs-signature"><code>(?immediate_sweep: boolish, ?immediate_mark: boolish, ?full_mark: boolish) &rarr; nil</code></dt>
+<dt class="rbs-signature"><code>(?immediate_sweep: boolish, ?immediate_mark: boolish, ?full_mark: boolish, ?global: boolish) &rarr; nil</code></dt>
 <dd class="method-description">
 <p>
 ガーベージコレクトを開始します。
@@ -686,6 +699,8 @@ sweep を遅らせる(Lazy Sweep を行う)場合は false
 <dt class="method-heading"><code>stat(key, process: false) -&gt; Numeric</code></dt>
 <dt class="rbs-signature"><code>(?<a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]? hash) &rarr; <a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]</code></dt>
 <dt class="rbs-signature"><code>(<a href="../class/Symbol.html">Symbol</a> key) &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dt class="rbs-signature"><code>(?<a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]? hash, process: boolish) &rarr; <a href="../class/Hash.html">Hash</a>[<a href="../class/Symbol.html">Symbol</a>, untyped]</code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Symbol.html">Symbol</a> key, process: boolish) &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
 <dd class="method-description">
 <p>
 GC 内部の統計情報を <a href="../class/Hash.html">Hash</a> で返します。
@@ -831,10 +846,10 @@ nil を指定すると、すべてのサイズプールが対象になります�
 </dd>
 </dl>
 <pre class="highlight ruby"><code><span class="c1"># サイズプールごとの統計情報を返す
-</span><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">stat_heap</span><span class="p">.</span><span class="nf">keys</span> <span class="c1"># =&gt; [0, 1, 2, 3, 4]
+</span><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">stat_heap</span><span class="p">.</span><span class="nf">keys</span> <span class="c1"># =&gt; [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
 </span>
 <span class="c1"># サイズプール 0 が扱うオブジェクトの大きさ (バイト)
-</span><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">stat_heap</span><span class="p">(</span><span class="mi">0</span>, <span class="ss">:slot_size</span><span class="p">)</span> <span class="c1"># =&gt; 40
+</span><span class="nb">p</span> <span class="no">GC</span><span class="p">.</span><span class="nf">stat_heap</span><span class="p">(</span><span class="mi">0</span>, <span class="ss">:slot_size</span><span class="p">)</span> <span class="c1"># =&gt; 32
 </span></code></pre>
 <p>
 戻り値のハッシュは処理系に依存します。これは将来変更になるかもしれません。
@@ -999,7 +1014,7 @@ GC 内部の一貫性を検証します。
 <dl>
 
 <dt class="method-heading" id="I_GARBAGE_COLLECT"><code>garbage_collect(full_mark: true, immediate_mark: true, immediate_sweep: true, global: true) -&gt; nil</code><span class="permalink">[<a href="../method/GC/i/garbage_collect.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/GC.html#method-i-garbage_collect">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/GC.md">edit</a>]</span></dt>
-<dt class="rbs-signature"><code>(?immediate_sweep: boolish immediate_sweep, ?immediate_mark: boolish immediate_mark, ?full_mark: boolish full_mark) &rarr; nil</code></dt>
+<dt class="rbs-signature"><code>(?immediate_sweep: boolish immediate_sweep, ?immediate_mark: boolish immediate_mark, ?full_mark: boolish full_mark, ?global: boolish global) &rarr; nil</code></dt>
 <dd class="method-description">
 <p>
 ガーベージコレクトを開始します。

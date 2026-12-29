@@ -31,7 +31,7 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
-<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.9.3-2.9.4-1/ruby-3.4.wasm">
+<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.11.1-1/ruby-3.4.wasm">
 <meta name="rurema-run-help" content="../doc/help.html#run">
 <script type="module" src="../js/run.js"></script>
 
@@ -208,6 +208,10 @@ config <span class="o">=</span> parent<span class="p">.</span><span class="nf">n
 <li><a href="#I_INHERITED--3F">inherited?</a></li>
 
 <li><a href="#I_LOAD_DEFAULTS">load_defaults</a></li>
+
+<li><a href="#I_MAX_RESPONSE_SIZE">max_response_size</a></li>
+
+<li><a href="#I_MAX_RESPONSE_SIZE--3D">max_response_size=</a></li>
 
 <li><a href="#I_NEW">new</a></li>
 
@@ -616,6 +620,58 @@ config<span class="p">.</span><span class="nf">load_defaults</span><span class="
 </span><span class="nb">p</span> config<span class="p">.</span><span class="nf">debug</span>                              <span class="c1"># =&gt; true
 </span><span class="nb">p</span> config<span class="p">.</span><span class="nf">inherited?</span><span class="p">(</span><span class="ss">:enforce_logindisabled</span><span class="p">)</span> <span class="c1"># =&gt; false
 </span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_MAX_RESPONSE_SIZE"><code>max_response_size -&gt; Integer | nil</code><span class="method-since-badge">Ruby 3.4 から</span><span class="permalink">[<a href="../method/Net=3a=3aIMAP=3a=3aConfig/i/max_response_size.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.4/Net/IMAP/Config.html#method-i-max_response_size">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+サーバの応答 1 つの大きさの上限(バイト数)を返します。
+</p>
+<p>
+nil は上限がないことを表します。応答の大きさが上限に達するか、リテラルを読むと上限を超えるときは、<a href="../class/Net=3a=3aIMAP=3a=3aResponseTooLargeError.html">Net::IMAP::ResponseTooLargeError</a> が発生して接続を閉じます。この上限は応答 1 つごとのもので、応答の数や、記録される未処理の応答の量は制限しません。既定値は 536870912(512 MiB)で、信頼できないサーバに接続するときはもっと小さい値にするべきです。版ごとの既定値は、<code>0.4</code> 以前が nil、<code>0.5</code> 以降が 536870912 です。
+Ruby 3.4.4 以降に付属する net-imap 0.5.8 以降で使えます。
+</p>
+<p>
+値を変えてもすぐには反映されないことがあります。受信スレッドが前の値で次の応答を待っていることがあるためで、<a href="../method/Net=3a=3aIMAP/i/noop.html">Net::IMAP#noop</a> などで応答を受け取ると新しい値が使われます。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Net=3a=3aIMAP=3a=3aConfig/i/max_response_size=3d.html">Net::IMAP::Config#max_response_size=</a>, <a href="../method/Net=3a=3aIMAP/i/max_response_size.html">Net::IMAP#max_response_size</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_MAX_RESPONSE_SIZE--3D"><code>max_response_size=(val)</code><span class="method-since-badge">Ruby 3.4 から</span><span class="permalink">[<a href="../method/Net=3a=3aIMAP=3a=3aConfig/i/max_response_size=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.4/Net/IMAP/Config.html#method-i-max_response_size-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+サーバの応答 1 つの大きさの上限(バイト数)を設定します。
+</p>
+<p>
+<code>val</code> は nil でなければ <a href="../method/Kernel/m/Integer.html">Kernel.#Integer</a> で整数に変換します。
+Ruby 3.4.4 以降に付属する net-imap 0.5.8 以降で使えます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>val</code>:</dt>
+<dd>
+上限のバイト数。nil で上限をなくします。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+整数に変換できない文字列を指定した場合に発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'net/imap'</span>
+
+config <span class="o">=</span> <span class="no">Net</span><span class="o">::</span><span class="no">IMAP</span><span class="o">::</span><span class="no">Config</span><span class="p">.</span><span class="nf">new</span>
+config<span class="p">.</span><span class="nf">max_response_size</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">1024</span><span class="s2">"</span>
+<span class="nb">p</span> config<span class="p">.</span><span class="nf">max_response_size</span> <span class="c1"># =&gt; 1024
+</span>config<span class="p">.</span><span class="nf">max_response_size</span> <span class="o">=</span> <span class="k">nil</span>
+<span class="nb">p</span> config<span class="p">.</span><span class="nf">max_response_size</span> <span class="c1"># =&gt; nil
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Net=3a=3aIMAP=3a=3aConfig/i/max_response_size.html">Net::IMAP::Config#max_response_size</a>, <a href="../method/Net=3a=3aIMAP/i/max_response_size=3d.html">Net::IMAP#max_response_size=</a>
+</p>
 </dd>
 
 

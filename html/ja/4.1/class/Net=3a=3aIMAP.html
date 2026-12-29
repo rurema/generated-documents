@@ -31,6 +31,10 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
+<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.11.1-1/ruby-4.1.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
 </head>
 <body>
 
@@ -124,8 +128,6 @@ IMAP 接続を表現するクラスです。
 <dt>特異メソッド</dt>
 <dd>
 <ul class="class-toc">
-
-<li><a href="#S_ADD_AUTHENTICATOR">add_authenticator</a></li>
 
 <li><a href="#S_CONFIG">config</a></li>
 
@@ -316,31 +318,6 @@ IMAP 接続を表現するクラスです。
 
 <h2>特異メソッド</h2>
 <dl>
-
-<dt class="method-heading" id="S_ADD_AUTHENTICATOR"><code>add_authenticator(auth_type, authenticator) -&gt; ()</code><span class="permalink">[<a href="../method/Net=3a=3aIMAP/s/add_authenticator.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Net/IMAP.html#method-c-add_authenticator">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
-<dd class="method-description">
-<p>
-<a href="../method/Net=3a=3aIMAP/i/authenticate.html">Net::IMAP#authenticate</a> で使う認証用クラスを設定します。
-</p>
-<p>
-imap ライブラリに新たな認証方式を追加するために用います。
-</p>
-<p>
-通常は使う必要はないでしょう。もしこれを用いて認証方式を追加する場合は net/imap.rb の
-Net::IMAP::LoginAuthenticator などを参考にしてください。
-</p>
-<dl>
-<dt class='method-param'>[PARAM] <code>auth_type</code>:</dt>
-<dd>
-認証の種類(文字列)
-</dd>
-<dt class='method-param'>[PARAM] <code>authenticator</code>:</dt>
-<dd>
-認証クラス(Class オブジェクト)
-</dd>
-</dl>
-</dd>
-
 
 <dt class="method-heading" id="S_CONFIG"><code>config -&gt; Net::IMAP::Config</code><span class="method-since-badge">Ruby 3.4 から</span><span class="permalink">[<a href="../method/Net=3a=3aIMAP/s/config.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Net/IMAP.html#method-c-config">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
 <dd class="method-description">
@@ -693,6 +670,9 @@ AUTHENTICATE コマンドを送り、クライアントを認証します。
 <code>&quot;XOAUTH2&quot;</code> は非標準で <code>&quot;OAUTHBEARER&quot;</code> に置き換えられたものですが、広く使われています。
 </p>
 <p>
+認証方式を追加するには <code>Net::IMAP::SASL.add_authenticator</code> を使います。
+</p>
+<p>
 サーバが SASL-IR 拡張(<a class="external" href="https://tools.ietf.org/html/rfc4959">[RFC4959]</a>)と指定した認証方式に対応していて、認証方式がクライアントから先に応答するものであれば、<code>sasl_ir</code> が真のときは最初の応答を AUTHENTICATE コマンドの引数として送り、往復を 1 回省きます。
 </p>
 <p>
@@ -981,31 +961,33 @@ GETACL コマンドは <a class="external" href="https://tools.ietf.org/html/rfc
 </dd>
 
 
-<dt class="method-heading" id="I_GETQUOTA"><code>getquota(mailbox) -&gt; [Net::IMAP::MailboxQuota]</code><span class="permalink">[<a href="../method/Net=3a=3aIMAP/i/getquota.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Net/IMAP.html#method-i-getquota">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_GETQUOTA"><code>getquota(quota_root) -&gt; [Net::IMAP::QuotaData]</code><span class="permalink">[<a href="../method/Net=3a=3aIMAP/i/getquota.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Net/IMAP.html#method-i-getquota">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
-GETQUOTA コマンドを送って指定したメールボックスの quota の情報を返します。
+GETQUOTA コマンドを送って指定した quota root の quota の情報を返します。
 </p>
 <p>
-quota の情報は <a href="../class/Net=3a=3aIMAP=3a=3aMailboxQuota.html">Net::IMAP::MailboxQuota</a> オブジェクトの配列で得られます。
+引数はメールボックス名ではなく quota root 名です。メールボックスに適用される quota root の名前は <a href="../method/Net=3a=3aIMAP/i/getquotaroot.html">Net::IMAP#getquotaroot</a> で調べられます。
+quota の情報は <a href="../class/Net=3a=3aIMAP=3a=3aQuotaData.html">Net::IMAP::QuotaData</a> オブジェクトの配列で得られます。
+<a href="../method/Net=3a=3aIMAP=3a=3aConfig/i/use_deprecated_mailbox_quota.html">Net::IMAP::Config#use_deprecated_mailbox_quota</a> が false でない場合は <a href="../class/Net=3a=3aIMAP=3a=3aMailboxQuota.html">Net::IMAP::MailboxQuota</a> オブジェクトの配列になります。
 </p>
 <p>
-詳しくは <a class="external" href="https://tools.ietf.org/html/rfc2087">[RFC2087]</a> を見てください。このコマンドは <a href="../method/Net=3a=3aIMAP/i/capability.html">Net::IMAP#capability</a> の返り値を見ることで利用可能かどうか判断できます。
+詳しくは <a class="external" href="https://tools.ietf.org/html/rfc2087">[RFC2087]</a> と <a class="external" href="https://tools.ietf.org/html/rfc9208">[RFC9208]</a> を見てください。このコマンドは <a href="../method/Net=3a=3aIMAP/i/capability.html">Net::IMAP#capability</a> の返り値を見ることで利用可能かどうか判断できます。
 </p>
 <dl>
-<dt class='method-param'>[PARAM] <code>mailbox</code>:</dt>
+<dt class='method-param'>[PARAM] <code>quota_root</code>:</dt>
 <dd>
-quota 情報を得たいメールボックス名
+quota 情報を得たい quota root 名(文字列)
 </dd>
 <dt>[EXCEPTION] <code>Net::IMAP::NoResponseError</code>:</dt>
 <dd>
-指定したメールボックスが quota root でない場合に発生します
+指定した quota root がない場合に発生します
 </dd>
 </dl>
 </dd>
 
 
-<dt class="method-heading" id="I_GETQUOTAROOT"><code>getquotaroot(mailbox) -&gt; [Net::IMAP::MailboxQuotaRoot | Net::IMAP::MailboxQuota]</code><span class="permalink">[<a href="../method/Net=3a=3aIMAP/i/getquotaroot.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Net/IMAP.html#method-i-getquotaroot">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_GETQUOTAROOT"><code>getquotaroot(mailbox) -&gt; [Net::IMAP::MailboxQuotaRoot | Net::IMAP::QuotaData]</code><span class="permalink">[<a href="../method/Net=3a=3aIMAP/i/getquotaroot.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Net/IMAP.html#method-i-getquotaroot">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 GETQUOTAROOT コマンドを送って指定したメールボックスの quota root の一覧と、関連する quota の情報を返します。
@@ -1013,7 +995,8 @@ GETQUOTAROOT コマンドを送って指定したメールボックスの quota 
 <p>
 quota root の情報は <a href="../class/Net=3a=3aIMAP=3a=3aMailboxQuotaRoot.html">Net::IMAP::MailboxQuotaRoot</a> のオブジェクトで、返り値の配列の中に唯一含まれています。
 quota の情報はメールボックスに関連付けられた quota root ごとに
-<a href="../class/Net=3a=3aIMAP=3a=3aMailboxQuota.html">Net::IMAP::MailboxQuota</a> オブジェクトで得られます。
+<a href="../class/Net=3a=3aIMAP=3a=3aQuotaData.html">Net::IMAP::QuotaData</a> オブジェクトで得られます。
+<a href="../method/Net=3a=3aIMAP=3a=3aConfig/i/use_deprecated_mailbox_quota.html">Net::IMAP::Config#use_deprecated_mailbox_quota</a> が false でない場合は <a href="../class/Net=3a=3aIMAP=3a=3aMailboxQuota.html">Net::IMAP::MailboxQuota</a> オブジェクトになります。
 </p>
 <p>
 詳しくは <a class="external" href="https://tools.ietf.org/html/rfc2087">[RFC2087]</a> を見てください。このコマンドは <a href="../method/Net=3a=3aIMAP/i/capability.html">Net::IMAP#capability</a> の返り値を見ることで利用可能かどうか判断できます。
@@ -1185,7 +1168,7 @@ LIST コマンドを送り、active/subscribed なメールボックス名の集
 </dd>
 
 
-<dt class="method-heading" id="I_MAX_RESPONSE_SIZE"><code>max_response_size -&gt; Integer | nil</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/Net=3a=3aIMAP/i/max_response_size.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Net/IMAP.html#method-i-max_response_size">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_MAX_RESPONSE_SIZE"><code>max_response_size -&gt; Integer | nil</code><span class="method-since-badge">Ruby 3.2 から</span><span class="permalink">[<a href="../method/Net=3a=3aIMAP/i/max_response_size.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Net/IMAP.html#method-i-max_response_size">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 サーバの応答 1 つの大きさの上限(バイト数)を返します。
@@ -1200,7 +1183,7 @@ nil は上限がないことを表します。
 </dd>
 
 
-<dt class="method-heading" id="I_MAX_RESPONSE_SIZE--3D"><code>max_response_size=(val)</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/Net=3a=3aIMAP/i/max_response_size=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Net/IMAP.html#method-i-max_response_size-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_MAX_RESPONSE_SIZE--3D"><code>max_response_size=(val)</code><span class="method-since-badge">Ruby 3.2 から</span><span class="permalink">[<a href="../method/Net=3a=3aIMAP/i/max_response_size=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Net/IMAP.html#method-i-max_response_size-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 サーバの応答 1 つの大きさの上限(バイト数)を設定します。
@@ -1460,32 +1443,60 @@ rights に nil を渡すと、空文字列を指定したのと同様、つま�
 </dd>
 
 
-<dt class="method-heading" id="I_SETQUOTA"><code>setquota(mailbox, quota) -&gt; Net::IMAP::TaggedResponse</code><span class="permalink">[<a href="../method/Net=3a=3aIMAP/i/setquota.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Net/IMAP.html#method-i-setquota">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_SETQUOTA"><code>setquota(quota_root_or_data, limits) -&gt; Net::IMAP::TaggedResponse</code><span class="permalink">[<a href="../method/Net=3a=3aIMAP/i/setquota.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Net/IMAP.html#method-i-setquota">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
-SETQUOTA コマンドを送り、指定したメールボックスに
-quota を設定します。
+SETQUOTA コマンドを送り、指定した quota root に上限を設定します。
 </p>
 <p>
-quota が nil ならば、mailbox の quota を破棄します。
-quota が整数なら STORAGE をその値に変更します。
+quota root はメールボックスの集まりに上限を適用する単位で、その名前はメールボックス名と同じとは限りません。指定しなかったリソースの上限は破棄されます。
 </p>
 <p>
-詳しくは <a class="external" href="https://tools.ietf.org/html/rfc2087">[RFC2087]</a> を見てください。このコマンドは <a href="../method/Net=3a=3aIMAP/i/capability.html">Net::IMAP#capability</a> の返り値を見ることで利用可能かどうか判断できます。
+<code>limits</code> には次のいずれかを指定します。
 </p>
+<ul>
+<li>nil: すべてのリソースの上限を破棄します。</li>
+<li>整数: STORAGE の上限を設定し、ほかのリソースの上限は破棄します。</li>
+<li>ハッシュ: リソース名と上限の組を指定します。シンボルのリソース名の <code>_</code> は <code>-</code> に変換するので、<code>:annotation_storage</code> は ANNOTATION-STORAGE になります。値が nil のリソースは指定しなかったものとみなします。</li>
+<li>配列: <code>[[:storage, 1024], [:message, 100]]</code> や <code>[:storage, 1024, :message, 100]</code> のように、リソース名と上限を並べて指定します。</li>
+</ul>
+<p>
+第 1 引数には quota root 名のかわりに <a href="../class/Net=3a=3aIMAP=3a=3aQuotaData.html">Net::IMAP::QuotaData</a> オブジェクトも指定できます。この場合は quota root 名をそのオブジェクトから取り、そのオブジェクトが持つ上限に <code>limits</code> を上書きした内容を設定します。
+<code>limits</code> はハッシュでなければならず、値に nil を指定したリソースの上限は破棄されます。
+</p>
+<p>
+詳しくは <a class="external" href="https://tools.ietf.org/html/rfc2087">[RFC2087]</a> と <a class="external" href="https://tools.ietf.org/html/rfc9208">[RFC9208]</a> を見てください。このコマンドは <a href="../method/Net=3a=3aIMAP/i/capability.html">Net::IMAP#capability</a> の返り値を見ることで利用可能かどうか判断できます。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>imap<span class="p">.</span><span class="nf">setquota</span><span class="p">(</span><span class="s2">"</span><span class="s2">#user/alice</span><span class="s2">"</span>, <span class="ss">storage:</span> <span class="mi">1024</span>, <span class="ss">message:</span> <span class="mi">100</span><span class="p">)</span>
+quota <span class="o">=</span> imap<span class="p">.</span><span class="nf">getquota</span><span class="p">(</span><span class="s2">"</span><span class="s2">#user/alice</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">first</span>
+<span class="c1"># STORAGE の上限はそのままで、MESSAGE の上限を破棄する
+</span>imap<span class="p">.</span><span class="nf">setquota</span><span class="p">(</span>quota, <span class="ss">message:</span> <span class="k">nil</span><span class="p">)</span>
+</code></pre>
 <dl>
-<dt class='method-param'>[PARAM] <code>mailbox</code>:</dt>
+<dt class='method-param'>[PARAM] <code>quota_root_or_data</code>:</dt>
 <dd>
-quota を設定するメールボックス名(文字列)
+quota root 名(文字列)か <a href="../class/Net=3a=3aIMAP=3a=3aQuotaData.html">Net::IMAP::QuotaData</a> オブジェクト
 </dd>
-<dt class='method-param'>[PARAM] <code>quota</code>:</dt>
+<dt class='method-param'>[PARAM] <code>limits</code>:</dt>
 <dd>
-quotaの値(ストレージのサイズ、もしくは nil)
+設定する上限(nil、整数、ハッシュ、配列)
 </dd>
 <dt>[EXCEPTION] <code>Net::IMAP::NoResponseError</code>:</dt>
 <dd>
-指定したメールボックスが quota root
-でない場合、もしくは権限が存在しない場合に発生します。
+指定した quota root がない場合や、権限がない場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>TypeError</code>:</dt>
+<dd>
+<a href="../class/Net=3a=3aIMAP=3a=3aQuotaData.html">Net::IMAP::QuotaData</a> オブジェクトと一緒にハッシュでない <code>limits</code> を指定した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+配列の要素の形式が正しくない場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>Net::IMAP::DataFormatError</code>:</dt>
+<dd>
+上限の値を 0 以上の整数として解釈できない場合に発生します。
 </dd>
 </dl>
 </dd>

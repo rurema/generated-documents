@@ -1,0 +1,41 @@
+names=singleton_method_undefined
+visibility=private
+kind=defined
+source_location=manual/api/_builtin/BasicObject.private_methods_from_Object.md
+since_by_name=singleton_method_undefined=1.9.3
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","("],["c","Symbol"],["t"," name) -> nil"]],"params":["name"],"arity":[1,1]}]}
+
+### def singleton_method_undefined(name) -> object
+
+特異メソッドが [m:Module#undef_method] または
+undef により未定義にされた時にインタプリタから呼び出されます。
+
+通常のメソッドの未定義に対するフックには
+[m:Module#method_undefined] を使います。
+
+- **param** `name` -- 未定義にされたメソッド名が [c:Symbol] で渡されます。
+
+```ruby title="例"
+class Foo
+  def singleton_method_undefined(name)
+    puts "singleton method \"#{name}\" was undefined"
+  end
+end
+
+obj = Foo.new
+def obj.foo
+end
+def obj.bar
+end
+
+class << obj
+  undef_method :foo
+end
+obj.instance_eval {undef bar}
+
+# => singleton method "foo" was undefined
+#   singleton method "bar" was undefined
+```
+
+- **SEE** [m:Module#method_undefined],[m:BasicObject#singleton_method_added],[m:BasicObject#singleton_method_removed] , [ref:d:spec/def#undef]

@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/class/Regexp.html">
+
+<title>class Regexp (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="正規表現（regular expression）を表すクラスです。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/_builtin.html","name":"組み込みライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/Regexp.html","name":"Regexpクラス","position":4}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../library/_builtin.html">組み込みライブラリ</a>
+      </li>
+      <li>
+        Regexpクラス
+      </li>
+    </ol>
+  </nav>
+
+<h1>class Regexp</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+  <nav>
+    クラス・モジュールの継承リスト:
+    <ol class="inline-ancestors-list">
+      
+        <li>
+          <a href="../class/BasicObject.html">BasicObject</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Kernel.html">Kernel</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Object.html">Object</a>
+        </li>
+        
+      
+      <li>
+        Regexp
+      </li>
+    </ol>
+  </nav>
+
+
+
+
+
+
+
+
+
+
+
+<h2>要約</h2>
+<p>
+正規表現（regular expression）を表すクラスです。
+</p>
+<p>
+正規表現のリテラルはスラッシュで囲んだ形式で記述します。
+</p>
+<pre class="highlight ruby"><code><span class="sr">/^this is regexp/</span>
+</code></pre>
+<p>
+<code>Regexp.new(string)</code> を使って正規表現オブジェクトを動的に生成することもできます。
+</p>
+<pre class="highlight ruby"><code>str <span class="o">=</span> <span class="s2">"</span><span class="s2">this is regexp</span><span class="s2">"</span>
+rp1 <span class="o">=</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"</span><span class="s2">^this is regexp</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">p</span> rp1 <span class="o">=~</span> str           <span class="c1"># =&gt; 0
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">last_match</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="c1"># =&gt; &quot;this is regexp&quot;
+</span></code></pre>
+<p>
+Ruby 3.0 から正規表現リテラルは freeze されるようになりました。
+</p>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="sr">/abc/</span><span class="p">.</span><span class="nf">frozen?</span>
+<span class="c1"># =&gt; true
+</span><span class="nb">p</span> <span class="sr">/a<span class="si">#{</span><span class="mi">42</span><span class="si">}</span>bc/</span><span class="p">.</span><span class="nf">frozen?</span>
+<span class="c1"># =&gt; true
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s1">'abc'</span><span class="p">)</span><span class="p">.</span><span class="nf">frozen?</span>
+<span class="c1"># =&gt; true
+</span></code></pre>
+<p>
+Ruby 4.1 からは <a href="../method/Regexp/s/new.html">Regexp.new</a> や <a href="../method/Regexp/s/union.html">Regexp.union</a> で生成したものを含め、<a href="../class/Regexp.html">Regexp</a> のすべてのインスタンスが freeze されます。互換性のため <a href="../class/Regexp.html">Regexp</a> のサブクラスのインスタンスは freeze されません。<a class="external" href="https://bugs.ruby-lang.org/issues/8948">[feature#8948]</a>
+</p>
+<p>
+<a href="../doc/spec=2fregexp.html">正規表現</a> や <a href="../doc/spec=2fliteral.html#regexp">リテラル/正規表現リテラル</a> も参照してください。
+</p>
+
+
+
+<h2>目次</h2>
+<dl>
+
+<dt>特異メソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#S_COMPILE">compile</a></li>
+
+<li><a href="#S_ESCAPE">escape</a></li>
+
+<li><a href="#S_LAST_MATCH">last_match</a></li>
+
+<li><a href="#S_LINEAR_TIME--3F">linear_time?</a></li>
+
+<li><a href="#S_COMPILE">new</a></li>
+
+<li><a href="#S_ESCAPE">quote</a></li>
+
+<li><a href="#S_TIMEOUT">timeout</a></li>
+
+<li><a href="#S_TIMEOUT--3D">timeout=</a></li>
+
+<li><a href="#S_TRY_CONVERT">try_convert</a></li>
+
+<li><a href="#S_UNION">union</a></li>
+
+</ul>
+</dd>
+
+<dt>インスタンスメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#I_--3D--3D">==</a></li>
+
+<li><a href="#I_--3D--3D--3D">===</a></li>
+
+<li><a href="#I_--3D--7E">=~</a></li>
+
+<li><a href="#I_--7E">~</a></li>
+
+<li><a href="#I_CASEFOLD--3F">casefold?</a></li>
+
+<li><a href="#I_ENCODING">encoding</a></li>
+
+<li><a href="#I_--3D--3D">eql?</a></li>
+
+<li><a href="#I_FIXED_ENCODING--3F">fixed_encoding?</a></li>
+
+<li><a href="#I_HASH">hash</a></li>
+
+<li><a href="#I_INSPECT">inspect</a></li>
+
+<li><a href="#I_MATCH">match</a></li>
+
+<li><a href="#I_MATCH--3F">match?</a></li>
+
+<li><a href="#I_NAMED_CAPTURES">named_captures</a></li>
+
+<li><a href="#I_NAMES">names</a></li>
+
+<li><a href="#I_OPTIONS">options</a></li>
+
+<li><a href="#I_SOURCE">source</a></li>
+
+<li><a href="#I_TIMEOUT">timeout</a></li>
+
+<li><a href="#I_TO_S">to_s</a></li>
+
+</ul>
+</dd>
+
+<dt>定数</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#C_-E-X-T-E-N-D-E-D">EXTENDED</a></li>
+
+<li><a href="#C_-F-I-X-E-D-E-N-C-O-D-I-N-G">FIXEDENCODING</a></li>
+
+<li><a href="#C_-I-G-N-O-R-E-C-A-S-E">IGNORECASE</a></li>
+
+<li><a href="#C_-M-U-L-T-I-L-I-N-E">MULTILINE</a></li>
+
+<li><a href="#C_-N-O-E-N-C-O-D-I-N-G">NOENCODING</a></li>
+
+</ul>
+</dd>
+
+</dl>
+
+
+
+
+  <h2>継承しているメソッド</h2>
+
+
+
+<p class="ancestor-hint">このほか <a href="../class/Object.html">Object</a> / <a href="../class/Kernel.html">Kernel</a> / <a href="../class/BasicObject.html">BasicObject</a> で定義されたメソッドも使えます。</p>
+
+
+
+
+
+
+<h2>特異メソッド</h2>
+<dl>
+
+<dt class="method-heading" id="S_COMPILE"><code>compile(string, option = nil) -&gt; Regexp</code><span class="permalink">[<a href="../method/Regexp/s/compile.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-c-compile">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>new(string, option = nil) -&gt; Regexp</code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Regexp.html">Regexp</a> regexp, ?timeout: _ToF?) &rarr; void</code></dt>
+<dt class="rbs-signature"><code>(string pattern, ?int | string | bool | nil options, ?timeout: _ToF?) &rarr; void</code></dt>
+<dd class="method-description">
+<p>
+文字列 <code>string</code> をコンパイルして正規表現オブジェクトを生成して返します。
+</p>
+<p>
+第一引数が正規表現オブジェクトであればそれを複製して返します。その場合、第二引数は警告の上無視されます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>string</code>:</dt>
+<dd>
+正規表現を文字列として与えます。
+</dd>
+<dt class='method-param'>[PARAM] <code>option</code>:</dt>
+<dd>
+<a href="../method/Regexp/c/IGNORECASE.html">Regexp::IGNORECASE</a>, <a href="../method/Regexp/c/MULTILINE.html">Regexp::MULTILINE</a>,
+<a href="../method/Regexp/c/EXTENDED.html">Regexp::EXTENDED</a>
+の論理和を指定します。
+<a href="../class/String.html">String</a> であれば <code>&quot;i&quot;</code>（IGNORECASE）、<code>&quot;m&quot;</code>（MULTILINE）、<code>&quot;x&quot;</code>（EXTENDED）を並べたオプション文字列として解釈します。それ以外の文字を含む文字列を与えると <a href="../class/ArgumentError.html">ArgumentError</a> が発生します。
+<a href="../class/Integer.html">Integer</a> でも <a href="../class/String.html">String</a> でもなければ真偽値の指定とみなされ、真なら <a href="../method/Regexp/c/IGNORECASE.html">Regexp::IGNORECASE</a> の指定と同じになります。
+</dd>
+<dt>[EXCEPTION] <code>RegexpError</code>:</dt>
+<dd>
+正規表現のコンパイルに失敗した場合発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>str <span class="o">=</span> <span class="s2">"</span><span class="s2">This is Regexp</span><span class="s2">"</span>
+t1 <span class="o">=</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">compile</span><span class="p">(</span><span class="s2">"</span><span class="s2">this is regexp</span><span class="s2">"</span>, <span class="no">Regexp</span><span class="o">::</span><span class="no">IGNORECASE</span><span class="p">)</span>
+t1<span class="p">.</span><span class="nf">match</span><span class="p">(</span>str<span class="p">)</span>
+<span class="nb">p</span> <span class="vg">$~</span> <span class="c1"># =&gt; &quot;This is Regexp&quot;
+</span>
+t2 <span class="o">=</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">compile</span><span class="p">(</span><span class="s1">'
+this         # ここは使用されない
+\ is
+\ regexp     # ここも使用されない
+'</span>, <span class="no">Regexp</span><span class="o">::</span><span class="no">EXTENDED</span> <span class="o">|</span> <span class="no">Regexp</span><span class="o">::</span><span class="no">IGNORECASE</span><span class="p">)</span>
+t2<span class="p">.</span><span class="nf">match</span><span class="p">(</span>str<span class="p">)</span>
+<span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">last_match</span> <span class="c1"># =&gt; &quot;This is Regexp&quot;
+</span>
+str <span class="o">=</span> <span class="s2">"</span><span class="s2">ふるいけや\nかわずとびこむ\nみずのおと</span><span class="s2">"</span>
+t2 <span class="o">=</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">compile</span><span class="p">(</span><span class="s2">"</span><span class="s2">ふる.*?と</span><span class="s2">"</span>, <span class="no">Regexp</span><span class="o">::</span><span class="no">MULTILINE</span><span class="p">)</span>
+<span class="nb">p</span> t2<span class="p">.</span><span class="nf">match</span><span class="p">(</span>str<span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># =&gt; &quot;ふるいけや\nかわずと&quot;
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="S_ESCAPE"><code>escape(string) -&gt; String</code><span class="permalink">[<a href="../method/Regexp/s/escape.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-c-escape">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>quote(string) -&gt; String</code></dt>
+<dt class="rbs-signature"><code>(interned str) &rarr; <a href="../class/String.html">String</a></code></dt>
+<dd class="method-description">
+<p>
+<code>string</code> の中で正規表現において特別な意味を持つ文字の直前にエスケープ文字（バックスラッシュ）を挿入した文字列を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>string</code>:</dt>
+<dd>
+正規表現において特別な意味をもつ文字をもつ文字列を指定します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>rp <span class="o">=</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">escape</span><span class="p">(</span><span class="s2">"</span><span class="s2">$bc^</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">p</span> rp <span class="c1"># =&gt; &quot;\\$bc\\^&quot;
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="S_LAST_MATCH"><code>last_match -&gt; MatchData | nil</code><span class="permalink">[<a href="../method/Regexp/s/last_match.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-c-last_match">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/MatchData.html">MatchData</a>?</code></dt>
+<dd class="method-description">
+<p>
+カレントスコープで最後に行った正規表現マッチの <a href="../class/MatchData.html">MatchData</a> オブジェクトを返します。このメソッドの呼び出しは <a href="../method/Kernel/v/=7e.html">$~</a>
+の参照と同じです。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="sr">/(.)(.)/</span> <span class="o">=~</span> <span class="s2">"</span><span class="s2">ab</span><span class="s2">"</span>
+<span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">last_match</span>      <span class="c1"># =&gt; #&lt;MatchData &quot;ab&quot; 1:&quot;a&quot; 2:&quot;b&quot;&gt;
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">last_match</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>   <span class="c1"># =&gt; &quot;ab&quot;
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">last_match</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>   <span class="c1"># =&gt; &quot;a&quot;
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">last_match</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>   <span class="c1"># =&gt; &quot;b&quot;
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">last_match</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>   <span class="c1"># =&gt; nil
+</span></code></pre>
+</dd>
+<dt class="method-heading" id="S_LAST_MATCH"><code>last_match(nth) -&gt; String | nil</code><span class="permalink">[<a href="../method/Regexp/s/last_match.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-c-last_match">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(MatchData::capture capture) &rarr; <a href="../class/String.html">String</a>?</code></dt>
+<dd class="method-description">
+<p>
+整数 <code>nth</code> が <code>0</code> の場合、マッチした文字列を返します（<a href="../method/Kernel/v/=26.html">$&amp;</a>）。それ以外では、<code>nth</code> 番目の括弧にマッチした部分文字列を返します（<a href="../method/Kernel/v/1.html">$1</a>, <a href="../method/Kernel/v/2.html">$2</a>, ...）。対応する括弧がない場合やマッチしなかった場合には <code>nil</code> を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="sr">/(.)(.)/</span> <span class="o">=~</span> <span class="s2">"</span><span class="s2">ab</span><span class="s2">"</span>
+<span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">last_match</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>   <span class="c1"># =&gt; &quot;ab&quot;
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">last_match</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>   <span class="c1"># =&gt; &quot;a&quot;
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">last_match</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>   <span class="c1"># =&gt; &quot;b&quot;
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">last_match</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>   <span class="c1"># =&gt; nil
+</span></code></pre>
+<p>
+正規表現全体がマッチしなかった場合、引数なしの
+<code>Regexp.last_match</code> は <code>nil</code> を返すため、
+<code>last_match[1]</code> の形式では例外 <a href="../class/NoMethodError.html">NoMethodError</a> が発生します。対して、<code>last_match(1)</code> は <code>nil</code> を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>str <span class="o">=</span> <span class="s2">"</span><span class="s2">This is Regexp</span><span class="s2">"</span>
+<span class="sr">/That is Regexp/</span> <span class="o">=~</span> str
+<span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">last_match</span> <span class="c1"># =&gt; nil
+</span><span class="k">begin</span>
+  <span class="no">Regexp</span><span class="p">.</span><span class="nf">last_match</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="c1"># ~&gt; NoMethodError
+</span><span class="k">rescue</span>
+  <span class="nb">puts</span> <span class="vg">$!</span> <span class="c1"># =&gt; undefined method '[]' for nil:NilClass
+</span><span class="k">end</span>
+<span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">last_match</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="c1"># =&gt; nil
+</span></code></pre>
+<dl>
+<dt class='method-param'>[PARAM] <code>nth</code>:</dt>
+<dd>
+整数を指定します。整数 <code>nth</code> が <code>0</code> の場合、マッチした文字列を返します。それ以外では、<code>nth</code> 番目の括弧にマッチした部分文字列を返します。
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="S_LINEAR_TIME--3F"><code>linear_time?(re) -&gt; bool</code><span class="method-since-badge">Ruby 3.2 から</span><span class="permalink">[<a href="../method/Regexp/s/linear_time=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-c-linear_time-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>linear_time?(string, options = 0) -&gt; bool</code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Regexp.html">Regexp</a> regex, ?nil, ?timeout: untyped) &rarr; bool</code></dt>
+<dt class="rbs-signature"><code>(string regex, ?int | string | bool | nil options, ?timeout: untyped) &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+正規表現 <code>re</code> が入力文字列の長さに対して線形時間でマッチできる場合に <code>true</code> を、そうでない場合に <code>false</code> を返します。
+</p>
+<p>
+これは Ruby の処理系の性質であって、正規表現そのものの性質ではありません。同じ正規表現でも Ruby のビルドや実装によって結果が変わることがあり、返り値について前方互換性も後方互換性も保証されません。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>re</code>:</dt>
+<dd>
+判定したい正規表現を指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>string</code>:</dt>
+<dd>
+正規表現を文字列で指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>options</code>:</dt>
+<dd>
+正規表現のオプションを指定します。
+</dd>
+</dl>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">linear_time?</span><span class="p">(</span><span class="sr">/re/</span><span class="p">)</span>          <span class="c1"># =&gt; true
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">linear_time?</span><span class="p">(</span><span class="sr">/^((a|a)+)\1$/</span><span class="p">)</span> <span class="c1"># =&gt; false （後方参照があるため）
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Regexp/s/timeout=3d.html">Regexp.timeout=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_TIMEOUT"><code>timeout -&gt; Float | nil</code><span class="method-since-badge">Ruby 3.2 から</span><span class="permalink">[<a href="../method/Regexp/s/timeout.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-c-timeout">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Float.html">Float</a>?</code></dt>
+<dd class="method-description">
+<p>
+正規表現のマッチにかける時間の上限を秒数で返します。
+</p>
+<p>
+上限が設定されていない場合は <code>nil</code> を返します。既定値は <code>nil</code> です。
+</p>
+<p>
+この設定はプロセス全体で共有されます。個々の正規表現オブジェクトに設定された上限（<a href="../method/Regexp/i/timeout.html">Regexp#timeout</a>）がある場合、そちらが優先されます。
+</p>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">timeout</span> <span class="c1"># =&gt; nil
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Regexp/s/timeout=3d.html">Regexp.timeout=</a>, <a href="../method/Regexp/i/timeout.html">Regexp#timeout</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_TIMEOUT--3D"><code>timeout=(seconds)</code><span class="method-since-badge">Ruby 3.2 から</span><span class="permalink">[<a href="../method/Regexp/s/timeout=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-c-timeout-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>[T &lt; _ToF] (T timeout) &rarr; T</code></dt>
+<dd class="method-description">
+<p>
+正規表現のマッチにかける時間の上限を秒数で設定します。
+</p>
+<p>
+<code>nil</code> を指定すると上限を設定しない状態に戻します。
+</p>
+<p>
+この設定はプロセス全体に影響します。個々の正規表現オブジェクトごとに設定したい場合は
+<a href="../method/Regexp/s/new.html">Regexp.new</a> の <code>timeout</code> キーワード引数を使用してください。
+</p>
+<p>
+上限を超えた場合は <a href="../class/Regexp=3a=3aTimeoutError.html">Regexp::TimeoutError</a> が発生します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>seconds</code>:</dt>
+<dd>
+上限の秒数を数値で指定します。<code>nil</code> を指定すると上限なしになります。
+</dd>
+</dl>
+<pre class="highlight ruby"><code><span class="no">Regexp</span><span class="p">.</span><span class="nf">timeout</span> <span class="o">=</span> <span class="mf">0.5</span>
+<span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">timeout</span> <span class="c1"># =&gt; 0.5
+</span>
+<span class="c1"># バックトラックが多く発生し、線形時間で処理できない正規表現の例
+</span><span class="sr">/^((a|a)+)\1$/</span> <span class="o">=~</span> <span class="p">(</span><span class="s2">"</span><span class="s2">a</span><span class="s2">"</span> <span class="o">*</span> <span class="mi">30</span> <span class="o">+</span> <span class="s2">"</span><span class="s2">x</span><span class="s2">"</span><span class="p">)</span> <span class="c1"># ~&gt; Regexp::TimeoutError
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Regexp/s/timeout.html">Regexp.timeout</a>, <a href="../method/Regexp/i/timeout.html">Regexp#timeout</a>, <a href="../class/Regexp=3a=3aTimeoutError.html">Regexp::TimeoutError</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_TRY_CONVERT"><code>try_convert(obj) -&gt; Regexp | nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Regexp/s/try_convert.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-c-try_convert">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Regexp.html">Regexp</a> | _ToRegexp regexp_like) &rarr; <a href="../class/Regexp.html">Regexp</a></code></dt>
+<dt class="rbs-signature"><code>(untyped other) &rarr; <a href="../class/Regexp.html">Regexp</a>?</code></dt>
+<dd class="method-description">
+<p>
+<code>obj</code> を正規表現オブジェクトに変換するためのメソッドです。
+</p>
+<p>
+<code>obj</code> が正規表現オブジェクトならそのまま <code>obj</code> を返します。
+</p>
+<p>
+<code>obj</code> が正規表現オブジェクトでないとき、<code>to_regexp</code> メソッドに応答するなら <code>obj.to_regexp</code> の結果を返し、応答しないなら <code>nil</code> を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">try_convert</span><span class="p">(</span><span class="sr">/re/</span><span class="p">)</span>    <span class="c1"># =&gt; /re/
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">try_convert</span><span class="p">(</span><span class="s2">"</span><span class="s2">re</span><span class="s2">"</span><span class="p">)</span>    <span class="c1"># =&gt; nil
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="S_UNION"><code>union(*pattern) -&gt; Regexp</code><span class="permalink">[<a href="../method/Regexp/s/union.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-c-union">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(*<a href="../class/Regexp.html">Regexp</a> | _ToRegexp | string patterns) &rarr; <a href="../class/Regexp.html">Regexp</a></code></dt>
+<dt class="rbs-signature"><code>(array[<a href="../class/Regexp.html">Regexp</a> | _ToRegexp | string] patterns) &rarr; <a href="../class/Regexp.html">Regexp</a></code></dt>
+<dt class="rbs-signature"><code>(<a href="../class/Symbol.html">Symbol</a> | [ <a href="../class/Symbol.html">Symbol</a> ] symbol_pattern) &rarr; <a href="../class/Regexp.html">Regexp</a></code></dt>
+<dd class="method-description">
+<p>
+引数として与えた <code>pattern</code> を選択 <code>|</code> で連結し、正規表現オブジェクトとして返します。返り値は与えた <code>pattern</code> のどれかにマッチする場合にマッチするものになります。
+</p>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">union</span><span class="p">(</span><span class="sr">/a/</span>, <span class="sr">/b/</span>, <span class="sr">/c/</span><span class="p">)</span> <span class="c1"># =&gt; /(?-mix:a)|(?-mix:b)|(?-mix:c)/
+</span></code></pre>
+<p>
+引数を一つだけ与える場合は、<a href="../class/Array.html">Array</a> を与えても正規表現オブジェクトを生成します。つまり、以下のように書くことができます。
+</p>
+<pre class="highlight ruby"><code>arr <span class="o">=</span> <span class="p">[</span><span class="sr">/a/</span>, <span class="sr">/b/</span>, <span class="sr">/c/</span><span class="p">]</span>
+<span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">union</span><span class="p">(</span>arr<span class="p">)</span>  <span class="c1"># =&gt; /(?-mix:a)|(?-mix:b)|(?-mix:c)/
+</span><span class="c1"># Ruby 1.8.7 より前は、以下のように書く必要があった
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">union</span><span class="p">(</span><span class="o">*</span>arr<span class="p">)</span> <span class="c1"># =&gt; /(?-mix:a)|(?-mix:b)|(?-mix:c)/
+</span></code></pre>
+<p>
+<code>pattern</code> は <code>Regexp</code> または <code>String</code> で与えます。
+<code>String</code> で与えた場合、それ自身と等しい文字列にマッチするものと解釈され、エスケープされて結果の正規表現オブジェクトに組み込まれます。
+</p>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">union</span><span class="p">(</span><span class="s2">"</span><span class="s2">a</span><span class="s2">"</span>, <span class="s2">"</span><span class="s2">?</span><span class="s2">"</span>, <span class="s2">"</span><span class="s2">b</span><span class="s2">"</span><span class="p">)</span> <span class="c1"># =&gt; /a|\?|b/
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">union</span><span class="p">(</span><span class="sr">/a/</span>, <span class="s2">"</span><span class="s2">*</span><span class="s2">"</span><span class="p">)</span> <span class="c1"># =&gt; /(?-mix:a)|\*/
+</span></code></pre>
+<p>
+引数をひとつも与えなかった場合、決してマッチしない正規表現オブジェクトを返します。
+</p>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">union</span><span class="p">(</span><span class="p">)</span> <span class="c1"># =&gt; /(?!)/
+</span></code></pre>
+<p>
+返り値が対応する文字コードは引数として与えた正規表現オブジェクトが扱う文字コードに一致します。固定コードに対してコンパイルされている正規表現オブジェクトを複数与える場合、それらのコードは一致していなければなりません。異なる固定コードに対してコンパイルされている正規表現オブジェクトが存在する場合、<a href="../class/ArgumentError.html">ArgumentError</a> が発生します。
+</p>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">union</span><span class="p">(</span><span class="sr">/a/e</span>, <span class="sr">/b/e</span><span class="p">)</span> <span class="c1"># =&gt; /(?-mix:a)|(?-mix:b)/e
+</span><span class="no">Regexp</span><span class="p">.</span><span class="nf">union</span><span class="p">(</span><span class="sr">/a/e</span>, <span class="sr">/b/s</span><span class="p">)</span>   <span class="c1"># ~&gt; ArgumentError
+</span></code></pre>
+<p>
+コードが固定されている正規表現オブジェクトとコードが固定されていない正規表現オブジェクトを混ぜた場合、返り値は固定されているコードに対応するものになります。
+</p>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">union</span><span class="p">(</span><span class="sr">/a/e</span>, <span class="sr">/b/</span><span class="p">)</span> <span class="c1"># =&gt; /(?-mix:a)|(?-mix:b)/e
+</span></code></pre>
+<dl>
+<dt class='method-param'>[PARAM] <code>pattern</code>:</dt>
+<dd>
+<code>|</code> で連結したい正規表現を指定します
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="c1"># オプションは合成されない
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">union</span><span class="p">(</span><span class="sr">/foo/i</span>, <span class="sr">/bar/x</span>, <span class="sr">/hoge/m</span><span class="p">)</span> <span class="c1"># =&gt; /(?i-mx:foo)|(?x-mi:bar)|(?m-ix:hoge)/
+</span>
+<span class="c1"># 文字列そのものにマッチする
+</span>rep1 <span class="o">=</span> <span class="p">[</span> <span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span>, <span class="s2">"</span><span class="s2">bar</span><span class="s2">"</span>, <span class="s2">"</span><span class="s2">hoge</span><span class="s2">"</span><span class="p">]</span>
+<span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">union</span><span class="p">(</span><span class="o">*</span>rep1<span class="p">)</span> <span class="c1"># =&gt; /foo|bar|hoge/
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">union</span><span class="p">(</span>rep1<span class="p">)</span>  <span class="c1"># =&gt; /foo|bar|hoge/
+</span>
+<span class="c1"># 下記の場合オプションがつくのは最初だけ
+</span>rep2 <span class="o">=</span> <span class="p">[</span> <span class="sr">/foo/x</span>, <span class="s2">"</span><span class="s2">bar</span><span class="s2">"</span>, <span class="s2">"</span><span class="s2">hoge</span><span class="s2">"</span><span class="p">]</span>
+<span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">union</span><span class="p">(</span><span class="o">*</span>rep2<span class="p">)</span> <span class="c1"># =&gt; /(?x-mi:foo)|bar|hoge/
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">union</span><span class="p">(</span>rep2<span class="p">)</span>  <span class="c1"># =&gt; /(?x-mi:foo)|bar|hoge/
+</span></code></pre>
+</dd>
+
+
+</dl>
+
+<h2>インスタンスメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="I_--3D--3D"><code>self == other -&gt; bool</code><span class="permalink">[<a href="../method/Regexp/i/=3d=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-i-3D-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>eql?(other) -&gt; bool</code></dt>
+<dt class="rbs-signature"><code>(untyped other) &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> が <code>other</code> と同じパターン、オプション、文字コードの正規表現オブジェクトであったら <code>true</code> を、そうでなければ <code>false</code> を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>other</code>:</dt>
+<dd>
+比較対象の正規表現オブジェクト
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="sr">/^eee$/</span>   <span class="o">==</span> <span class="sr">/~eee$/x</span>   <span class="c1"># =&gt; false
+</span><span class="nb">p</span> <span class="sr">/^eee$/</span>   <span class="o">==</span> <span class="sr">/~eee$/i</span>   <span class="c1"># =&gt; false
+</span><span class="nb">p</span> <span class="sr">/^eee$/e</span>  <span class="o">==</span> <span class="sr">/~eee$/u</span>   <span class="c1"># =&gt; false
+</span><span class="nb">p</span> <span class="sr">/^eee$/</span> <span class="o">==</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"</span><span class="s2">^eee$</span><span class="s2">"</span><span class="p">)</span> <span class="c1"># =&gt; true
+</span><span class="nb">p</span> <span class="sr">/^eee$/</span><span class="p">.</span><span class="nf">eql?</span><span class="p">(</span><span class="sr">/^eee$/</span><span class="p">)</span>          <span class="c1"># =&gt; true
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_--3D--3D--3D"><code>self === string -&gt; bool</code><span class="permalink">[<a href="../method/Regexp/i/=3d=3d=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-i-3D-3D-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(untyped other) &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+文字列 <code>string</code> との正規表現マッチを行います。マッチした場合は真を返します。
+</p>
+<p>
+<code>string</code> が文字列でもシンボルでもない場合には <code>false</code> を返します。
+</p>
+<p>
+このメソッドは主に <code>case</code> 式での比較に用いられます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>string</code>:</dt>
+<dd>
+マッチ対象文字列
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>a <span class="o">=</span> <span class="s2">"</span><span class="s2">HELLO</span><span class="s2">"</span>
+<span class="k">case</span> a
+<span class="k">when</span> <span class="sr">/\A[a-z]*\z/</span>; <span class="nb">puts</span> <span class="s2">"</span><span class="s2">Lower case</span><span class="s2">"</span>
+<span class="k">when</span> <span class="sr">/\A[A-Z]*\z/</span>; <span class="nb">puts</span> <span class="s2">"</span><span class="s2">Upper case</span><span class="s2">"</span>
+<span class="k">else</span>;              <span class="nb">puts</span> <span class="s2">"</span><span class="s2">Mixed case</span><span class="s2">"</span>
+<span class="k">end</span>
+<span class="c1"># =&gt; Upper case
+</span>
+<span class="nb">p</span> <span class="sr">/\A[a-z]*\z/</span> <span class="o">===</span> <span class="s2">"</span><span class="s2">HELLO</span><span class="s2">"</span> <span class="c1"># =&gt; false
+</span><span class="nb">p</span> <span class="sr">/\A[A-Z]*\z/</span> <span class="o">===</span> <span class="s2">"</span><span class="s2">HELLO</span><span class="s2">"</span> <span class="c1"># =&gt; true
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Enumerable/i/grep.html">Enumerable#grep</a>, <a href="../method/Object/i/=3d=3d=3d.html">Object#===</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_--3D--7E"><code>self =~ string -&gt; Integer | nil</code><span class="permalink">[<a href="../method/Regexp/i/=3d=7e.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-i-3D-7E">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(interned? string) &rarr; <a href="../class/Integer.html">Integer</a>?</code></dt>
+<dt class="rbs-signature"><code>(nil) &rarr; nil</code></dt>
+<dd class="method-description">
+<p>
+文字列 <code>string</code> との正規表現マッチを行います。マッチした場合、マッチした位置のインデックスを返します（先頭は <code>0</code>）。マッチしなかった場合、あるいは <code>string</code> が <code>nil</code> の場合には <code>nil</code> を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="sr">/foo/</span> <span class="o">=~</span> <span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span>  <span class="c1"># =&gt; 0
+</span><span class="nb">p</span> <span class="sr">/foo/</span> <span class="o">=~</span> <span class="s2">"</span><span class="s2">afoo</span><span class="s2">"</span> <span class="c1"># =&gt; 1
+</span><span class="nb">p</span> <span class="sr">/foo/</span> <span class="o">=~</span> <span class="s2">"</span><span class="s2">bar</span><span class="s2">"</span>  <span class="c1"># =&gt; nil
+</span></code></pre>
+<p>
+組み込み変数 <a href="../method/Kernel/v/=7e.html">$~</a> もしくは <a href="../method/Regexp/s/last_match.html">Regexp.last_match</a> にマッチに関する情報 <a href="../class/MatchData.html">MatchData</a> が設定されます。
+</p>
+<p>
+文字列のかわりに<a href="../class/Symbol.html">Symbol</a>をマッチさせることができます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>string</code>:</dt>
+<dd>
+マッチ対象文字列
+</dd>
+<dt>[EXCEPTION] <code>TypeError</code>:</dt>
+<dd>
+<code>string</code> が <code>nil</code> でも <a href="../class/String.html">String</a> オブジェクトでも <a href="../class/Symbol.html">Symbol</a> でもない場合発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="sr">/foo/</span> <span class="o">=~</span> <span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span>        <span class="c1"># =&gt; 0
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">last_match</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># =&gt; &quot;foo&quot;
+</span><span class="nb">p</span> <span class="sr">/foo/</span> <span class="o">=~</span> <span class="s2">"</span><span class="s2">afoo</span><span class="s2">"</span>       <span class="c1"># =&gt; 1
+</span><span class="nb">p</span> <span class="vg">$~</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>                 <span class="c1"># =&gt; &quot;foo&quot;
+</span><span class="nb">p</span> <span class="sr">/foo/</span> <span class="o">=~</span> <span class="s2">"</span><span class="s2">bar</span><span class="s2">"</span>        <span class="c1"># =&gt; nil
+</span>
+<span class="k">unless</span> <span class="sr">/foo/</span> <span class="o">===</span> <span class="s2">"</span><span class="s2">bar</span><span class="s2">"</span>
+  <span class="nb">puts</span> <span class="s2">"</span><span class="s2">not match </span><span class="s2">"</span> <span class="c1"># =&gt; not match
+</span><span class="k">end</span>
+
+str <span class="o">=</span> <span class="p">[</span><span class="p">]</span>
+<span class="k">begin</span>
+  <span class="sr">/ugo/</span> <span class="o">=~</span> str
+<span class="k">rescue</span> <span class="no">TypeError</span>
+  <span class="nb">printf</span> <span class="s2">"</span><span class="s2">! %s\t%s\n</span><span class="s2">"</span>, <span class="vg">$!</span>, <span class="vg">$@</span> <span class="c1"># =&gt; ! can't convert Array into String       r5.rb:15
+</span><span class="k">end</span>
+</code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_CASEFOLD--3F"><code>casefold? -&gt; bool</code><span class="permalink">[<a href="../method/Regexp/i/casefold=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-i-casefold-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> が大文字小文字の判定をしないようにコンパイルされていれば <code>true</code> を、そうでなければ <code>false</code> を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>reg <span class="o">=</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"</span><span class="s2">foobar</span><span class="s2">"</span>, <span class="no">Regexp</span><span class="o">::</span><span class="no">IGNORECASE</span><span class="p">)</span>
+<span class="nb">p</span> reg<span class="p">.</span><span class="nf">casefold?</span> <span class="c1"># =&gt; true
+</span>
+reg <span class="o">=</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"</span><span class="s2">hogehoge</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">p</span> reg<span class="p">.</span><span class="nf">casefold?</span> <span class="c1"># =&gt; false
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_ENCODING"><code>encoding -&gt; Encoding</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Regexp/i/encoding.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-i-encoding">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Encoding.html">Encoding</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> のエンコーディングを表す <a href="../class/Encoding.html">Encoding</a> オブジェクトを返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../doc/spec=2fregexp.html#encoding">正規表現/エンコーディング</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_FIXED_ENCODING--3F"><code>fixed_encoding? -&gt; bool</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Regexp/i/fixed_encoding=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-i-fixed_encoding-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> が任意の ASCII 互換エンコーディングとマッチ可能なら <code>false</code> を、そうでないなら <code>true</code> を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>r <span class="o">=</span> <span class="sr">/a/</span>
+<span class="nb">p</span> r<span class="p">.</span><span class="nf">fixed_encoding?</span>                             <span class="c1"># =&gt; false
+</span><span class="nb">p</span> r<span class="p">.</span><span class="nf">encoding</span>                                    <span class="c1"># =&gt; #&lt;Encoding:US-ASCII&gt;
+</span><span class="nb">p</span> r <span class="o">=~</span> <span class="s2">"</span><span class="s2">\u{6666} a</span><span class="s2">"</span>                             <span class="c1"># =&gt; 2
+</span><span class="nb">p</span> r <span class="o">=~</span> <span class="s2">"</span><span class="s2">\xa1\xa2 a</span><span class="s2">"</span><span class="p">.</span><span class="nf">force_encoding</span><span class="p">(</span><span class="s2">"</span><span class="s2">euc-jp</span><span class="s2">"</span><span class="p">)</span>    <span class="c1"># =&gt; 2
+</span><span class="nb">p</span> r <span class="o">=~</span> <span class="s2">"</span><span class="s2">abc</span><span class="s2">"</span><span class="p">.</span><span class="nf">force_encoding</span><span class="p">(</span><span class="s2">"</span><span class="s2">euc-jp</span><span class="s2">"</span><span class="p">)</span>           <span class="c1"># =&gt; 0
+</span>
+r <span class="o">=</span> <span class="sr">/a/u</span>
+<span class="nb">p</span> r<span class="p">.</span><span class="nf">fixed_encoding?</span>                             <span class="c1"># =&gt; true
+</span><span class="nb">p</span> r<span class="p">.</span><span class="nf">encoding</span>                                    <span class="c1"># =&gt; #&lt;Encoding:UTF-8&gt;
+</span><span class="nb">p</span> r <span class="o">=~</span> <span class="s2">"</span><span class="s2">\u{6666} a</span><span class="s2">"</span>                             <span class="c1"># =&gt; 2
+</span><span class="k">begin</span>
+  r <span class="o">=~</span> <span class="s2">"</span><span class="s2">\xa1\xa2</span><span class="s2">"</span><span class="p">.</span><span class="nf">force_encoding</span><span class="p">(</span><span class="s2">"</span><span class="s2">euc-jp</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">rescue</span> <span class="o">=&gt;</span> e
+  e<span class="p">.</span><span class="nf">class</span>                                       <span class="c1"># =&gt; Encoding::CompatibilityError
+</span><span class="k">end</span>
+<span class="nb">p</span> r <span class="o">=~</span> <span class="s2">"</span><span class="s2">abc</span><span class="s2">"</span><span class="p">.</span><span class="nf">force_encoding</span><span class="p">(</span><span class="s2">"</span><span class="s2">euc-jp</span><span class="s2">"</span><span class="p">)</span>           <span class="c1"># =&gt; 0
+</span>
+r <span class="o">=</span> <span class="sr">/\u{6666}/</span>
+<span class="nb">p</span> r<span class="p">.</span><span class="nf">fixed_encoding?</span>                             <span class="c1"># =&gt; true
+</span><span class="nb">p</span> r<span class="p">.</span><span class="nf">encoding</span>                                    <span class="c1"># =&gt; #&lt;Encoding:UTF-8&gt;
+</span><span class="nb">p</span> r <span class="o">=~</span> <span class="s2">"</span><span class="s2">\u{6666} a</span><span class="s2">"</span>                             <span class="c1"># =&gt; 0
+</span><span class="k">begin</span>
+  r <span class="o">=~</span> <span class="s2">"</span><span class="s2">\xa1\xa2</span><span class="s2">"</span><span class="p">.</span><span class="nf">force_encoding</span><span class="p">(</span><span class="s2">"</span><span class="s2">euc-jp</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">rescue</span> <span class="o">=&gt;</span> e
+  e<span class="p">.</span><span class="nf">class</span>                                       <span class="c1"># =&gt; Encoding::CompatibilityError
+</span><span class="k">end</span>
+<span class="nb">p</span> r <span class="o">=~</span> <span class="s2">"</span><span class="s2">abc</span><span class="s2">"</span><span class="p">.</span><span class="nf">force_encoding</span><span class="p">(</span><span class="s2">"</span><span class="s2">euc-jp</span><span class="s2">"</span><span class="p">)</span>           <span class="c1"># =&gt; nil
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_HASH"><code>hash -&gt; Integer</code><span class="permalink">[<a href="../method/Regexp/i/hash.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-i-hash">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> のオプションやテキストに基づいたハッシュ値を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="sr">/abc/i</span><span class="p">.</span><span class="nf">hash</span> <span class="c1"># =&gt; 4893115
+</span><span class="nb">p</span> <span class="sr">/abc/</span><span class="p">.</span><span class="nf">hash</span>  <span class="c1"># =&gt; 4856055
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_INSPECT"><code>inspect -&gt; String</code><span class="permalink">[<a href="../method/Regexp/i/inspect.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-i-inspect">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/String.html">String</a></code></dt>
+<dd class="method-description">
+<p>
+<a href="../method/Regexp/i/to_s.html">Regexp#to_s</a> より自然な文字列を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="sr">/^ugou.*?/i</span><span class="p">.</span><span class="nf">to_s</span>    <span class="c1"># =&gt; &quot;(?i-mx:^ugou.*?)&quot;
+</span><span class="nb">p</span> <span class="sr">/^ugou.*?/i</span><span class="p">.</span><span class="nf">inspect</span> <span class="c1"># =&gt; &quot;/^ugou.*?/i&quot;
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Regexp/i/to_s.html">Regexp#to_s</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_MATCH"><code>match(str, pos = 0) -&gt; MatchData | nil</code><span class="permalink">[<a href="../method/Regexp/i/match.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-i-match">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>match(str, pos = 0) {|m| ... } -&gt; object | nil</code></dt>
+<dt class="rbs-signature"><code>(interned? str, ?int offset) &rarr; <a href="../class/MatchData.html">MatchData</a>?</code></dt>
+<dt class="rbs-signature"><code>[T] (interned? str, ?int offset) { (<a href="../class/MatchData.html">MatchData</a> matchdata) &rarr; T } &rarr; T?</code></dt>
+<dt class="rbs-signature"><code>(nil, ?int offset) ?{ (<a href="../class/MatchData.html">MatchData</a> matchdata) &rarr; void } &rarr; nil</code></dt>
+<dd class="method-description">
+<p>
+指定された文字列 <code>str</code> に対して位置 <code>pos</code> から <code>self</code> が表す正規表現によるマッチングを行います。マッチした場合には結果を <a href="../class/MatchData.html">MatchData</a> オブジェクトで返します。マッチしなかった場合 <code>nil</code> を返します。
+</p>
+<p>
+省略可能な第二引数 <code>pos</code> を指定すると、マッチの開始位置を <code>pos</code> から行うよう制御できます（<code>pos</code> のデフォルト値は <code>0</code>）。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span><span class="p">(</span><span class="sr">/(.).(.)/</span><span class="p">.</span><span class="nf">match</span><span class="p">(</span><span class="s2">"</span><span class="s2">foobar</span><span class="s2">"</span>, <span class="mi">3</span><span class="p">)</span><span class="p">.</span><span class="nf">captures</span><span class="p">)</span>   <span class="c1"># =&gt; [&quot;b&quot;, &quot;r&quot;]
+</span><span class="nb">p</span><span class="p">(</span><span class="sr">/(.).(.)/</span><span class="p">.</span><span class="nf">match</span><span class="p">(</span><span class="s2">"</span><span class="s2">foobar</span><span class="s2">"</span>, <span class="o">-</span><span class="mi">3</span><span class="p">)</span><span class="p">.</span><span class="nf">captures</span><span class="p">)</span>  <span class="c1"># =&gt; [&quot;b&quot;, &quot;r&quot;]
+</span></code></pre>
+<p>
+<code>pos</code> を指定しても <a href="../method/MatchData/i/offset.html">MatchData#offset</a> 等の結果には影響しません。つまり、
+</p>
+<pre class="highlight ruby"><code>re<span class="p">.</span><span class="nf">match</span><span class="p">(</span>str<span class="p">[</span>pos<span class="o">..</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="p">)</span>
+</code></pre>
+<p>
+と
+</p>
+<pre class="highlight ruby"><code>re<span class="p">.</span><span class="nf">match</span><span class="p">(</span>str, pos<span class="p">)</span>
+</code></pre>
+<p>
+は異なります。
+</p>
+<p>
+ブロックを渡すと、マッチした場合に限り <a href="../class/MatchData.html">MatchData</a> オブジェクトがブロック引数に渡されて実行されます。マッチした場合はブロックの値を返し、マッチしなかった場合は <code>nil</code> を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>results <span class="o">=</span> <span class="p">[</span><span class="p">]</span>
+<span class="nb">p</span> <span class="sr">/((.)\2)/</span><span class="p">.</span><span class="nf">match</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span><span class="p">)</span> <span class="p">{</span><span class="o">|</span>m<span class="o">|</span> results <span class="o">&lt;&lt;</span> m<span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="p">}</span> <span class="c1"># =&gt; [&quot;oo&quot;]
+</span><span class="nb">p</span> <span class="sr">/((.)\2)/</span><span class="p">.</span><span class="nf">match</span><span class="p">(</span><span class="s2">"</span><span class="s2">bar</span><span class="s2">"</span><span class="p">)</span> <span class="p">{</span><span class="o">|</span>m<span class="o">|</span> results <span class="o">&lt;&lt;</span> m<span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="p">}</span> <span class="c1"># =&gt; nil
+</span><span class="nb">p</span> results <span class="c1"># =&gt; [&quot;oo&quot;]
+</span></code></pre>
+<dl>
+<dt class='method-param'>[PARAM] <code>str</code>:</dt>
+<dd>
+文字列を指定します。<code>str</code> との正規表現マッチを行います。
+</dd>
+<dt class='method-param'>[PARAM] <code>pos</code>:</dt>
+<dd>
+整数を指定します。マッチの開始位置を <code>pos</code> から行うよう制御できます（<code>pos</code> のデフォルト値は <code>0</code>）。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>reg <span class="o">=</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="k">if</span> reg<span class="p">.</span><span class="nf">match</span><span class="p">(</span><span class="s2">"</span><span class="s2">foobar</span><span class="s2">"</span><span class="p">)</span>
+  <span class="nb">puts</span> <span class="s2">"</span><span class="s2">match</span><span class="s2">"</span>
+<span class="k">end</span>
+<span class="c1"># =&gt; match
+</span>
+<span class="nb">p</span> reg<span class="p">.</span><span class="nf">match</span><span class="p">(</span><span class="s2">"</span><span class="s2">foobar</span><span class="s2">"</span><span class="p">)</span> <span class="c1"># =&gt; #&lt;MatchData &quot;foo&quot;&gt;
+</span><span class="nb">p</span> reg<span class="p">.</span><span class="nf">match</span><span class="p">(</span><span class="s2">"</span><span class="s2">bar</span><span class="s2">"</span><span class="p">)</span>    <span class="c1"># =&gt; nil
+</span>
+<span class="nb">p</span> <span class="sr">/(foo)(bar)(baz)/</span><span class="p">.</span><span class="nf">match</span><span class="p">(</span><span class="s2">"</span><span class="s2">foobarbaz</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">to_a</span><span class="p">.</span><span class="nf">values_at</span><span class="p">(</span><span class="mi">1</span>,<span class="mi">2</span>,<span class="mi">3</span><span class="p">)</span> <span class="c1"># =&gt; [&quot;foo&quot;, &quot;bar&quot;, &quot;baz&quot;]
+</span></code></pre>
+<h3 >便利な使いかた</h3>
+<p>
+正規表現にマッチした部分文字列だけが必要な場合に、
+</p>
+<pre class="highlight ruby"><code>bar <span class="o">=</span> <span class="sr">/foo(.*)baz/</span><span class="p">.</span><span class="nf">match</span><span class="p">(</span><span class="s2">"</span><span class="s2">foobarbaz</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">to_a</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+
+foo, bar, baz <span class="o">=</span> <span class="sr">/(foo)(bar)(baz)/</span><span class="p">.</span><span class="nf">match</span><span class="p">(</span><span class="s2">"</span><span class="s2">foobarbaz</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">to_a</span><span class="p">.</span><span class="nf">values_at</span><span class="p">(</span><span class="mi">1</span>,<span class="mi">2</span>,<span class="mi">3</span><span class="p">)</span>
+</code></pre>
+<p>
+のように使用できます。（<code>to_a</code> は、マッチに失敗した場合を考慮しています。）
+</p>
+<p>
+多重代入の規則では右辺が配列でない一つのオブジェクトで <code>to_a</code> メソッドを持つ場合、右辺に <code>*</code> を付けることで <code>to_a</code> の結果を利用できます。つまり、上記は以下のように書くことができます。（ここでの <code>_</code> は、<a href="../method/Kernel/v/=26.html">$&amp;</a> を捨てるために適当に選んだ変数名）
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>_, foo, bar, baz <span class="o">=</span> <span class="o">*</span><span class="sr">/(foo)(bar)(baz)/</span><span class="p">.</span><span class="nf">match</span><span class="p">(</span><span class="s2">"</span><span class="s2">foobarbaz</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">p</span> <span class="p">[</span>foo, bar, baz<span class="p">]</span>
+
+<span class="c1"># =&gt; [&quot;foo&quot;, &quot;bar&quot;, &quot;baz&quot;]
+</span></code></pre>
+<p>
+このような用途に <a href="../method/MatchData/i/captures.html">MatchData#captures</a> が使えると考えるかも知れませんが、<code>captures</code> では、マッチに失敗した場合、
+<code>nil.captures</code> を呼び出そうとして例外 <a href="../class/NoMethodError.html">NoMethodError</a> が発生してしまいます。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>foo, bar, baz <span class="o">=</span> <span class="sr">/(foo)(bar)(baz)/</span><span class="p">.</span><span class="nf">match</span><span class="p">(</span><span class="s2">"</span><span class="s2">foobar</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">captures</span>
+
+<span class="c1"># =&gt; -:1: undefined method 'captures' for nil:NilClass (NoMethodError)
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Regexp/i/match=3f.html">Regexp#match?</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_MATCH--3F"><code>match?(str, pos = 0) -&gt; bool</code><span class="method-since-badge">Ruby 2.4.0 から</span><span class="permalink">[<a href="../method/Regexp/i/match=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-i-match-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(interned str, ?int offset) &rarr; bool</code></dt>
+<dt class="rbs-signature"><code>(nil, ?int offset) &rarr; false</code></dt>
+<dd class="method-description">
+<p>
+指定された文字列 <code>str</code> に対して位置 <code>pos</code> から <code>self</code> が表す正規表現によるマッチングを行います。マッチした場合 <code>true</code> を返し、マッチしない場合には <code>false</code> を返します。また、<a href="../method/Kernel/v/=7e.html">$~</a> など正規表現のマッチに関する組み込み変数の値は変更されません。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="sr">/R.../</span><span class="p">.</span><span class="nf">match?</span><span class="p">(</span><span class="s2">"</span><span class="s2">Ruby</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># =&gt; true
+</span><span class="nb">p</span> <span class="sr">/R.../</span><span class="p">.</span><span class="nf">match?</span><span class="p">(</span><span class="s2">"</span><span class="s2">Ruby</span><span class="s2">"</span>, <span class="mi">1</span><span class="p">)</span> <span class="c1"># =&gt; false
+</span><span class="nb">p</span> <span class="sr">/P.../</span><span class="p">.</span><span class="nf">match?</span><span class="p">(</span><span class="s2">"</span><span class="s2">Ruby</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># =&gt; false
+</span><span class="nb">p</span> <span class="vg">$&amp;</span>                     <span class="c1"># =&gt; nil
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Regexp/i/match.html">Regexp#match</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_NAMED_CAPTURES"><code>named_captures -&gt; { String =&gt; [Integer] }</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Regexp/i/named_captures.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-i-named_captures">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Hash.html">Hash</a>[<a href="../class/String.html">String</a>, <a href="../class/Array.html">Array</a>[<a href="../class/Integer.html">Integer</a>]]</code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> に含まれる名前付きキャプチャ（named capture）の情報を <a href="../class/Hash.html">Hash</a> で返します。
+</p>
+<p>
+<code>Hash</code> のキーは名前付きキャプチャの名前で、値はその名前に関連付けられたキャプチャの index のリストを返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="sr">/(?&lt;foo&gt;.)(?&lt;bar&gt;.)/</span><span class="p">.</span><span class="nf">named_captures</span>
+<span class="c1"># =&gt; {&quot;foo&quot; =&gt; [1], &quot;bar&quot; =&gt; [2]}
+</span>
+<span class="nb">p</span> <span class="sr">/(?&lt;foo&gt;.)(?&lt;foo&gt;.)/</span><span class="p">.</span><span class="nf">named_captures</span>
+<span class="c1"># =&gt; {&quot;foo&quot; =&gt; [1, 2]}
+</span>
+<span class="c1"># 名前付きキャプチャを持たないときは空の Hash を返します。
+</span><span class="nb">p</span> <span class="sr">/(.)(.)/</span><span class="p">.</span><span class="nf">named_captures</span>
+<span class="c1"># =&gt; {}
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_NAMES"><code>names -&gt; [String]</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Regexp/i/names.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-i-names">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Array.html">Array</a>[<a href="../class/String.html">String</a>]</code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> に含まれる名前付きキャプチャ（named capture）の名前を文字列の配列で返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="sr">/(?&lt;foo&gt;.)(?&lt;bar&gt;.)(?&lt;baz&gt;.)/</span><span class="p">.</span><span class="nf">names</span>
+
+<span class="c1"># =&gt; [&quot;foo&quot;, &quot;bar&quot;, &quot;baz&quot;]
+</span>   <span class="nb">p</span> <span class="sr">/(?&lt;foo&gt;.)(?&lt;foo&gt;.)/</span><span class="p">.</span><span class="nf">names</span>
+<span class="c1"># =&gt; [&quot;foo&quot;]
+</span>
+<span class="nb">p</span> <span class="sr">/(.)(.)/</span><span class="p">.</span><span class="nf">names</span>
+<span class="c1"># =&gt; []
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_OPTIONS"><code>options -&gt; Integer</code><span class="permalink">[<a href="../method/Regexp/i/options.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-i-options">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> の生成時に指定されたオプションを返します。戻り値は、
+<a href="../method/Regexp/c/EXTENDED.html">Regexp::EXTENDED</a>, <a href="../method/Regexp/c/IGNORECASE.html">Regexp::IGNORECASE</a>,
+<a href="../method/Regexp/c/MULTILINE.html">Regexp::MULTILINE</a>,
+<a href="../method/Regexp/c/FIXEDENCODING.html">Regexp::FIXEDENCODING</a>,
+<a href="../method/Regexp/c/NOENCODING.html">Regexp::NOENCODING</a>,
+の論理和です。
+</p>
+<p>
+これで得られるオプションには生成時に指定したもの以外のオプションを含んでいる場合があります。これらのビットは内部的に用いられているもので、<a href="../method/Regexp/s/new.html">Regexp.new</a> にこれらを渡しても無視されます。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Regexp</span><span class="o">::</span><span class="no">IGNORECASE</span> <span class="c1"># =&gt; 1
+</span><span class="nb">p</span> <span class="sr">//i</span><span class="p">.</span><span class="nf">options</span>        <span class="c1"># =&gt; 1
+</span>
+<span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span>, <span class="no">Regexp</span><span class="o">::</span><span class="no">IGNORECASE</span> <span class="p">)</span><span class="p">.</span><span class="nf">options</span> <span class="c1"># =&gt; 1
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span>, <span class="no">Regexp</span><span class="o">::</span><span class="no">EXTENDED</span><span class="p">)</span><span class="p">.</span><span class="nf">options</span>    <span class="c1"># =&gt; 2
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span>, <span class="no">Regexp</span><span class="o">::</span><span class="no">IGNORECASE</span> <span class="o">|</span> <span class="no">Regexp</span><span class="o">::</span><span class="no">EXTENDED</span><span class="p">)</span><span class="p">.</span><span class="nf">options</span> <span class="c1"># =&gt; 3
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span>, <span class="no">Regexp</span><span class="o">::</span><span class="no">MULTILINE</span><span class="p">)</span><span class="p">.</span><span class="nf">options</span> <span class="c1"># =&gt; 4
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span>, <span class="no">Regexp</span><span class="o">::</span><span class="no">IGNORECASE</span> <span class="o">|</span> <span class="no">Regexp</span><span class="o">::</span><span class="no">MULTILINE</span> <span class="p">)</span><span class="p">.</span><span class="nf">options</span> <span class="c1"># =&gt; 5
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span>, <span class="no">Regexp</span><span class="o">::</span><span class="no">MULTILINE</span> <span class="o">|</span> <span class="no">Regexp</span><span class="o">::</span><span class="no">EXTENDED</span><span class="p">)</span><span class="p">.</span><span class="nf">options</span> <span class="c1"># =&gt;6
+</span><span class="nb">p</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span>, <span class="no">Regexp</span><span class="o">::</span><span class="no">IGNORECASE</span> <span class="o">|</span> <span class="no">Regexp</span><span class="o">::</span><span class="no">MULTILINE</span> <span class="o">|</span> <span class="no">Regexp</span><span class="o">::</span><span class="no">EXTENDED</span><span class="p">)</span><span class="p">.</span><span class="nf">options</span> <span class="c1"># =&gt; 7
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_SOURCE"><code>source -&gt; String</code><span class="permalink">[<a href="../method/Regexp/i/source.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-i-source">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/String.html">String</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> のもととなった文字列表現を生成して返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>re <span class="o">=</span> <span class="sr">/foo|bar|baz/i</span>
+<span class="nb">p</span> re<span class="p">.</span><span class="nf">source</span>     <span class="c1"># =&gt; &quot;foo|bar|baz&quot;
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_TIMEOUT"><code>timeout -&gt; Float | nil</code><span class="method-since-badge">Ruby 3.2 から</span><span class="permalink">[<a href="../method/Regexp/i/timeout.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-i-timeout">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Float.html">Float</a>?</code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> のマッチにかける時間の上限を秒数で返します。
+</p>
+<p>
+上限が設定されていない場合は <code>nil</code> を返します。
+</p>
+<p>
+この設定は正規表現オブジェクトごとのもので、<a href="../method/Regexp/s/new.html">Regexp.new</a> の <code>timeout</code> キーワード引数で指定します。設定されている場合、<a href="../method/Regexp/s/timeout.html">Regexp.timeout</a> によるプロセス全体の設定よりも優先されます。
+</p>
+<pre class="highlight ruby"><code>re <span class="o">=</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s2">"</span><span class="s2">^(a|a)*$</span><span class="s2">"</span>, <span class="ss">timeout:</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="nb">p</span> re<span class="p">.</span><span class="nf">timeout</span>      <span class="c1"># =&gt; 0.5
+</span>
+<span class="nb">p</span> <span class="sr">/^(a|a)*$/</span><span class="p">.</span><span class="nf">timeout</span> <span class="c1"># =&gt; nil
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Regexp/s/timeout.html">Regexp.timeout</a>, <a href="../method/Regexp/s/timeout=3d.html">Regexp.timeout=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_TO_S"><code>to_s -&gt; String</code><span class="permalink">[<a href="../method/Regexp/i/to_s.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-i-to_s">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/String.html">String</a></code></dt>
+<dd class="method-description">
+<p>
+<code>self</code> の文字列表現を生成して返します。返される文字列は他の正規表現に埋め込んでもその意味が保持されるようになっています。
+</p>
+<pre class="highlight ruby"><code>re <span class="o">=</span> <span class="sr">/foo|bar|baz/i</span>
+<span class="nb">p</span> re<span class="p">.</span><span class="nf">to_s</span>       <span class="c1"># =&gt; &quot;(?i-mx:foo|bar|baz)&quot;
+</span><span class="nb">p</span> <span class="sr">/<span class="si">#{</span><span class="n">re</span><span class="si">}</span>+/o</span>     <span class="c1"># =&gt; /(?i-mx:foo|bar|baz)+/
+</span></code></pre>
+<p>
+ただし、後方参照を含む正規表現は意図通りにはならない場合があります。この場合は名前付きキャプチャを使用すると影響を受けにくくなります。
+</p>
+<pre class="highlight ruby"><code>re <span class="o">=</span> <span class="sr">/(foo|bar)\1/</span>      <span class="c1"># \1 は、foo か bar
+</span><span class="nb">p</span> <span class="sr">/(baz)<span class="si">#{</span><span class="n">re</span><span class="si">}</span>/</span>          <span class="c1"># \1 は、baz
+</span>
+<span class="c1"># =&gt; /(baz)(?-mix:(foo|bar)\1)/
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Regexp/i/inspect.html">Regexp#inspect</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_--7E"><code>~ self -&gt; Integer | nil</code><span class="permalink">[<a href="../method/Regexp/i/=7e.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-i-7E">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a>?</code></dt>
+<dd class="method-description">
+<p>
+変数 <a href="../method/Kernel/v/_.html">$_</a> の値との間でのマッチをとります。
+</p>
+<p>
+ちょうど以下と同じ意味です。
+</p>
+<pre class="highlight ruby"><code><span class="nc">self</span> <span class="o">=~</span> <span class="vg">$_</span>
+</code></pre>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="vg">$_</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">hogehoge</span><span class="s2">"</span>
+
+<span class="k">if</span>  <span class="sr">/foo/</span>
+  <span class="nb">puts</span> <span class="s2">"</span><span class="s2">match</span><span class="s2">"</span>
+<span class="k">else</span>
+  <span class="nb">puts</span> <span class="s2">"</span><span class="s2">no match</span><span class="s2">"</span>
+<span class="k">end</span>
+<span class="c1"># =&gt; no match
+</span><span class="c1"># ただし、警告がでる。warning: regex literal in condition
+</span>
+reg <span class="o">=</span> <span class="no">Regexp</span><span class="p">.</span><span class="nf">compile</span><span class="p">(</span><span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="o">~</span> reg
+  <span class="nb">puts</span> <span class="s2">"</span><span class="s2">match</span><span class="s2">"</span>
+<span class="k">else</span>
+  <span class="nb">puts</span> <span class="s2">"</span><span class="s2">no match</span><span class="s2">"</span>
+<span class="k">end</span>
+<span class="c1"># =&gt; no match
+</span>
+<span class="k">if</span> reg
+  <span class="nb">puts</span> <span class="s2">"</span><span class="s2">match</span><span class="s2">"</span>
+<span class="k">else</span>
+  <span class="nb">puts</span> <span class="s2">"</span><span class="s2">no match</span><span class="s2">"</span>
+<span class="k">end</span>
+<span class="c1"># =&gt; match
+</span><span class="c1"># reg は nil でも false でも無いので常にtrue
+</span></code></pre>
+</dd>
+
+
+</dl>
+
+<h2>定数</h2>
+<dl>
+
+<dt class="method-heading" id="C_-E-X-T-E-N-D-E-D"><code>EXTENDED -&gt; Integer</code><span class="permalink">[<a href="../method/Regexp/c/EXTENDED.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-c-EXTENDED">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+バックスラッシュでエスケープされていない空白と <code>#</code> から改行までを無視します。正規表現リテラルの <code>x</code> オプションと同じです。空白を入れる場合は <code>\</code> でエスケープして <code>\␣</code> とします（<code>␣</code> は実際にはスペース）。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-F-I-X-E-D-E-N-C-O-D-I-N-G"><code>FIXEDENCODING -&gt; Integer</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Regexp/c/FIXEDENCODING.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-c-FIXEDENCODING">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+正規表現が特定のエンコーディングの文字列にしかマッチしないことを意味します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Regexp/i/fixed_encoding=3f.html">Regexp#fixed_encoding?</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-I-G-N-O-R-E-C-A-S-E"><code>IGNORECASE -&gt; Integer</code><span class="permalink">[<a href="../method/Regexp/c/IGNORECASE.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-c-IGNORECASE">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+文字の大小の違いを無視します。正規表現リテラルの <code>i</code> オプションと同じです。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-M-U-L-T-I-L-I-N-E"><code>MULTILINE -&gt; Integer</code><span class="permalink">[<a href="../method/Regexp/c/MULTILINE.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-c-MULTILINE">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+複数行モード。正規表現 <code>.</code> が改行にマッチするようになります。正規表現リテラルの <code>m</code> オプションと同じです。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-N-O-E-N-C-O-D-I-N-G"><code>NOENCODING -&gt; Integer</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Regexp/c/NOENCODING.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Regexp.html#method-c-NOENCODING">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+正規表現のマッチ時に文字列のエンコーディングを無視し、バイト列としてマッチすることを意味します。
+</p>
+<p>
+正規表現リテラルの <code>n</code> オプションに対応します。
+</p>
+</dd>
+
+
+</dl>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Regexp.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

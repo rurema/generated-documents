@@ -31,6 +31,10 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
+<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.11.1-1/ruby-4.1.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
 </head>
 <body>
 
@@ -182,6 +186,8 @@ soc<span class="p">.</span><span class="nf">close</span>
 
 <li><a href="#I_ACCEPT_NONBLOCK">accept_nonblock</a></li>
 
+<li><a href="#I_ADD_CERTIFICATE">add_certificate</a></li>
+
 <li><a href="#I_ALPN_PROTOCOL">alpn_protocol</a></li>
 
 <li><a href="#I_CERT">cert</a></li>
@@ -204,11 +210,17 @@ soc<span class="p">.</span><span class="nf">close</span>
 
 <li><a href="#I_FINISHED_MESSAGE">finished_message</a></li>
 
+<li><a href="#I_GROUP">group</a></li>
+
 <li><a href="#I_HOSTNAME">hostname</a></li>
 
 <li><a href="#I_HOSTNAME--3D">hostname=</a></li>
 
 <li><a href="#I_IO">io</a></li>
+
+<li><a href="#I_MAX_VERSION--3D">max_version=</a></li>
+
+<li><a href="#I_MIN_VERSION--3D">min_version=</a></li>
 
 <li><a href="#I_NPN_PROTOCOL">npn_protocol</a></li>
 
@@ -217,6 +229,8 @@ soc<span class="p">.</span><span class="nf">close</span>
 <li><a href="#I_PEER_CERT_CHAIN">peer_cert_chain</a></li>
 
 <li><a href="#I_PEER_FINISHED_MESSAGE">peer_finished_message</a></li>
+
+<li><a href="#I_PEER_SIGALG">peer_sigalg</a></li>
 
 <li><a href="#I_PENDING">pending</a></li>
 
@@ -227,6 +241,10 @@ soc<span class="p">.</span><span class="nf">close</span>
 <li><a href="#I_SESSION--3D">session=</a></li>
 
 <li><a href="#I_SESSION_REUSED--3F">session_reused?</a></li>
+
+<li><a href="#I_SIGALG">sigalg</a></li>
+
+<li><a href="#I_SSL_SHUTDOWN">ssl_shutdown</a></li>
 
 <li><a href="#I_SSL_VERSION">ssl_version</a></li>
 
@@ -241,6 +259,10 @@ soc<span class="p">.</span><span class="nf">close</span>
 <li><a href="#I_SYSREAD">sysread</a></li>
 
 <li><a href="#I_SYSWRITE">syswrite</a></li>
+
+<li><a href="#I_TIMEOUT">timeout</a></li>
+
+<li><a href="#I_TIMEOUT">timeout=</a></li>
 
 <li><a href="#I_TMP_KEY">tmp_key</a></li>
 
@@ -493,12 +515,6 @@ soc<span class="p">.</span><span class="nf">close</span>
       <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/setsockopt.html">setsockopt</a></li>
       
     
-      <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/timeout.html">timeout</a></li>
-      
-    
-      <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/timeout.html">timeout=</a></li>
-      
-    
       <li><a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/wait.html">wait</a></li>
       
     
@@ -527,6 +543,9 @@ soc<span class="p">.</span><span class="nf">close</span>
       <li><a href="../method/OpenSSL=3a=3aBuffering/i/each_byte.html">each_byte</a></li>
       
     
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/each_char.html">each_char</a></li>
+      
+    
       <li><a href="../method/OpenSSL=3a=3aBuffering/i/each.html">each_line</a></li>
       
     
@@ -552,6 +571,9 @@ soc<span class="p">.</span><span class="nf">close</span>
       
     
       <li><a href="../method/OpenSSL=3a=3aBuffering/i/printf.html">printf</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/putc.html">putc</a></li>
       
     
       <li><a href="../method/OpenSSL=3a=3aBuffering/i/puts.html">puts</a></li>
@@ -582,6 +604,9 @@ soc<span class="p">.</span><span class="nf">close</span>
       
     
       <li><a href="../method/OpenSSL=3a=3aBuffering/i/sync=3d.html">sync=</a></li>
+      
+    
+      <li><a href="../method/OpenSSL=3a=3aBuffering/i/ungetbyte.html">ungetbyte</a></li>
       
     
       <li><a href="../method/OpenSSL=3a=3aBuffering/i/ungetc.html">ungetc</a></li>
@@ -623,6 +648,9 @@ context には SSL の設定情報を所持している
 <p>
 context を省略した場合は <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/s/new.html">OpenSSL::SSL::SSLContext.new</a> で新たにコンテキストを生成してそれを用います。
 </p>
+<p>
+socket には <a href="../class/TCPSocket.html">TCPSocket</a> などのソケット以外にも、<code>write_nonblock</code>・<code>read_nonblock</code>・<code>wait_readable</code>・<code>wait_writable</code>・<code>close</code>・<code>closed?</code> の各メソッドを持ち、<a href="../class/IO.html">IO</a> の同名のメソッドと同じように振る舞うオブジェクトを指定できます。今後のバージョンでは、<a href="../class/IO.html">IO</a> の他のメソッドも必要になる可能性があります。
+</p>
 <dl>
 <dt class='method-param'>[PARAM] <code>socket</code>:</dt>
 <dd>
@@ -653,7 +681,7 @@ TLS/SSL 通信をサーバモードとして開始し、クライアントから
 <p>
 <code>timeout</code> 秒以内にハンドシェイクが完了しない場合は例外 <a href="../class/IO=3a=3aTimeoutError.html">IO::TimeoutError</a> が発生します。
 <code>timeout</code> を省略した場合はラップされているソケットのタイムアウト
-(<a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/timeout.html">OpenSSL::SSL::SocketForwarder#timeout</a>)を使います。
+(<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/timeout.html">OpenSSL::SSL::SSLSocket#timeout</a>)を使います。
 </p>
 <dl>
 <dt class='method-param'>[PARAM] <code>timeout</code>:</dt>
@@ -709,6 +737,39 @@ false を指定すると、読み込み待ち・書き込み待ちの場合に�
 [SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/connect_nonblock.html">OpenSSL::SSL::SSLSocket#connect_nonblock</a>,
 <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/accept.html">OpenSSL::SSL::SSLSocket#accept</a>
 </p>
+</dd>
+
+
+<dt class="method-heading" id="I_ADD_CERTIFICATE"><code>add_certificate(certificate, pkey, extra_certs = nil) -&gt; self</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/add_certificate.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/OpenSSL/SSL/SSLSocket.html#method-i-add_certificate">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+この接続で使う証明書とその秘密鍵を追加します。
+</p>
+<p>
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/add_certificate.html">OpenSSL::SSL::SSLContext#add_certificate</a> と違い、この接続にだけ適用されます。引数の意味は同じです。ハンドシェイクを行う前に呼び出してください。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>certificate</code>:</dt>
+<dd>
+追加する証明書(<a href="../class/OpenSSL=3a=3aX509=3a=3aCertificate.html">OpenSSL::X509::Certificate</a> のインスタンス)
+</dd>
+<dt class='method-param'>[PARAM] <code>pkey</code>:</dt>
+<dd>
+<code>certificate</code> に対応する秘密鍵(<a href="../class/OpenSSL=3a=3aPKey=3a=3aPKey.html">OpenSSL::PKey::PKey</a> のインスタンス)
+</dd>
+<dt class='method-param'>[PARAM] <code>extra_certs</code>:</dt>
+<dd>
+<code>certificate</code> に続けて送信する証明書チェイン(<a href="../class/OpenSSL=3a=3aX509=3a=3aCertificate.html">OpenSSL::X509::Certificate</a> の配列)
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>certificate</code> が公開鍵を含んでいない場合や、<code>pkey</code> が <code>certificate</code> の公開鍵と一致しない場合に発生します
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+証明書や秘密鍵の設定に失敗した場合に発生します
+</dd>
+</dl>
 </dd>
 
 
@@ -815,7 +876,7 @@ TLS/SSl 通信をクライアントモードとして開始し、サーバとの
 <p>
 <code>timeout</code> 秒以内にハンドシェイクが完了しない場合は例外 <a href="../class/IO=3a=3aTimeoutError.html">IO::TimeoutError</a> が発生します。
 <code>timeout</code> を省略した場合はラップされているソケットのタイムアウト
-(<a href="../method/OpenSSL=3a=3aSSL=3a=3aSocketForwarder/i/timeout.html">OpenSSL::SSL::SocketForwarder#timeout</a>)を使います。
+(<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/timeout.html">OpenSSL::SSL::SSLSocket#timeout</a>)を使います。
 </p>
 <dl>
 <dt class='method-param'>[PARAM] <code>timeout</code>:</dt>
@@ -924,6 +985,23 @@ TLS のマスターシークレットから <code>label</code>(と、指定し�
 </dd>
 
 
+<dt class="method-heading" id="I_GROUP"><code>group -&gt; String | nil</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/group.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/OpenSSL/SSL/SSLSocket.html#method-i-group">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+現在の TLS セッションを確立する際の鍵共有に使われたグループの名前を返します。
+</p>
+<p>
+例えば <code>&quot;x25519&quot;</code> のような文字列を返します。
+</p>
+<p>
+OpenSSL 3.2 以降が必要です。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/groups=3d.html">OpenSSL::SSL::SSLContext#groups=</a>
+</p>
+</dd>
+
+
 <dt class="method-heading" id="I_HOSTNAME"><code>hostname -&gt; String | nil</code><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/hostname.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/OpenSSL/SSL/SSLSocket.html#method-i-hostname">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
@@ -980,6 +1058,62 @@ SSLSocket オブジェクトを生成する時に渡されたソケットを返�
 </p>
 <p>
 [SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/s/new.html">OpenSSL::SSL::SSLSocket.new</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_MAX_VERSION--3D"><code>max_version=(version)</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/max_version=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/OpenSSL/SSL/SSLSocket.html#method-i-max_version-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+この接続で使う SSL/TLS プロトコルバージョンの上限を設定します。
+</p>
+<p>
+指定できる値などは <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/min_version=3d.html">OpenSSL::SSL::SSLSocket#min_version=</a> と同様です。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>version</code>:</dt>
+<dd>
+設定するプロトコルバージョンの上限(整数の定数、シンボル、もしくは nil)
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+バージョンの設定に失敗した場合に発生します
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>version</code> が認識できない値の場合に発生します
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/min_version=3d.html">OpenSSL::SSL::SSLSocket#min_version=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_MIN_VERSION--3D"><code>min_version=(version)</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/min_version=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/OpenSSL/SSL/SSLSocket.html#method-i-min_version-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+この接続で使う SSL/TLS プロトコルバージョンの下限を設定します。
+</p>
+<p>
+<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/min_version=3d.html">OpenSSL::SSL::SSLContext#min_version=</a> と違い、この接続にだけ適用されます。指定できる値は同じです。ハンドシェイクを行う前に呼び出してください。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>version</code>:</dt>
+<dd>
+設定するプロトコルバージョンの下限(整数の定数、シンボル、もしくは nil)
+</dd>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+バージョンの設定に失敗した場合に発生します
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>version</code> が認識できない値の場合に発生します
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/max_version=3d.html">OpenSSL::SSL::SSLSocket#max_version=</a>
 </p>
 </dd>
 
@@ -1043,6 +1177,23 @@ NPN が使われなかった場合や、まだハンドシェイクが行われ�
 </p>
 <p>
 [SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/finished_message.html">OpenSSL::SSL::SSLSocket#finished_message</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_PEER_SIGALG"><code>peer_sigalg -&gt; String | nil</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/peer_sigalg.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/OpenSSL/SSL/SSLSocket.html#method-i-peer_sigalg">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+TLS ハンドシェイクで接続相手が署名に使った署名アルゴリズムの名前を返します。
+</p>
+<p>
+<code>&quot;rsa_pss_rsae_sha256&quot;</code> のような、IANA に登録されている署名スキームの名前を返します。接続相手が署名していない場合(クライアント証明書を使わないクライアントと接続したサーバなど)は nil を返します。
+</p>
+<p>
+OpenSSL 3.5 以降が必要です。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/sigalg.html">OpenSSL::SSL::SSLSocket#sigalg</a>, <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/sigalgs=3d.html">OpenSSL::SSL::SSLContext#sigalgs=</a>
 </p>
 </dd>
 
@@ -1136,6 +1287,53 @@ CA が証明書に署名してそれが失効していないことしか確認�
 <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/session.html">OpenSSL::SSL::SSLSocket#session</a>,
 <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/session=3d.html">OpenSSL::SSL::SSLSocket#session=</a>
 </p>
+</dd>
+
+
+<dt class="method-heading" id="I_SIGALG"><code>sigalg -&gt; String | nil</code><span class="method-since-badge">Ruby 4.0 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/sigalg.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/OpenSSL/SSL/SSLSocket.html#method-i-sigalg">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+TLS ハンドシェイクで自分側が署名に使った署名アルゴリズムの名前を返します。
+</p>
+<p>
+<code>&quot;rsa_pss_rsae_sha256&quot;</code> のような、IANA に登録されている署名スキームの名前を返します。自分側が署名していない場合(クライアント証明書を使わないクライアントなど)は nil を返します。
+</p>
+<p>
+OpenSSL 3.5 以降が必要です。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/peer_sigalg.html">OpenSSL::SSL::SSLSocket#peer_sigalg</a>, <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLContext/i/sigalgs=3d.html">OpenSSL::SSL::SSLContext#sigalgs=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_SSL_SHUTDOWN"><code>ssl_shutdown -&gt; 0 | 1 | :wait_readable | :wait_writable</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/ssl_shutdown.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/OpenSSL/SSL/SSLSocket.html#method-i-ssl_shutdown">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+OpenSSL の <code>SSL_shutdown</code> 関数を 1 回呼び出します。
+</p>
+<p>
+<a href="../method/OpenSSL=3a=3aBuffering/i/close.html">OpenSSL::Buffering#close</a> や <a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/close_write.html">OpenSSL::SSL::SSLSocket#close_write</a> が内部で使う低水準のメソッドです。ソケットは閉じず、<a href="../class/OpenSSL=3a=3aBuffering.html">OpenSSL::Buffering</a> の書き込みバッファも書き出しません。
+</p>
+<p>
+最初の呼び出しでは相手に close_notify アラートを送ります。送信しただけで相手の close_notify をまだ受信していなければ 0 を、受信も済んでいれば 1 を返します。もう一度呼び出すと相手の close_notify の受信を試み、受信できれば 1 を返します。
+</p>
+<p>
+このメソッドはブロックしません。ソケットの準備ができていない場合は <code>:wait_readable</code> または <code>:wait_writable</code> を返します。
+</p>
+<p>
+ほとんどの場合、このメソッドはアラートの送信にだけ使えば十分です。相手のアラートは、終端に達するまでソケットから読み込めば受け取れます。
+</p>
+<dl>
+<dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
+<dd>
+ハンドシェイクを開始する前に呼び出した場合や、回復できないエラーが起きた場合に発生します
+</dd>
+<dt>[EXCEPTION] <code>SystemCallError</code>:</dt>
+<dd>
+ソケットへの入出力でエラーが起きた場合に発生します
+</dd>
+</dl>
 </dd>
 
 
@@ -1260,6 +1458,24 @@ bufに文字列を指定するとその文字列のメモリ領域にデータ�
 <dt>[EXCEPTION] <code>OpenSSL::SSL::SSLError</code>:</dt>
 <dd>
 書き込みに失敗した場合に発生します
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="I_TIMEOUT"><code>timeout -&gt; Numeric | nil</code><span class="method-since-badge">Ruby 3.4.0 から</span><span class="permalink">[<a href="../method/OpenSSL=3a=3aSSL=3a=3aSSLSocket/i/timeout.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/OpenSSL/SSL/SSLSocket.html#method-i-timeout">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/openssl/OpenSSL__SSL__SSLSocket.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>timeout=(numeric)</code></dt>
+<dd class="method-description">
+<p>
+ラップされているソケットに設定されている入出力のタイムアウトを秒単位で取得・設定します。
+</p>
+<p>
+<a href="../method/IO/i/timeout.html">IO#timeout</a>, <a href="../method/IO/i/timeout=3d.html">IO#timeout=</a> と同様です。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>numeric</code>:</dt>
+<dd>
+タイムアウトの秒数。nil を指定するとタイムアウトを解除します
 </dd>
 </dl>
 </dd>

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/class/Thread=3a=3aQueue.html">
+
+<title>class Thread::Queue (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="Queue はスレッド間の FIFO(first in first out) の通信路です。スレッドが空のキューを読み出そうとすると停止します。キューになんらかの情報が書き込まれると実行は再開されます。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/_builtin.html","name":"組み込みライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/Thread=3a=3aQueue.html","name":"Thread::Queueクラス","position":4}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../library/_builtin.html">組み込みライブラリ</a>
+      </li>
+      <li>
+        Thread::Queueクラス
+      </li>
+    </ol>
+  </nav>
+
+<h1>class Thread::Queue</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/thread/Queue.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+  <nav>
+    クラス・モジュールの継承リスト:
+    <ol class="inline-ancestors-list">
+      
+        <li>
+          <a href="../class/BasicObject.html">BasicObject</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Kernel.html">Kernel</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Object.html">Object</a>
+        </li>
+        
+      
+      <li>
+        Thread::Queue
+      </li>
+    </ol>
+  </nav>
+
+
+
+
+
+<p>
+  aliases: Queue
+</p>
+
+
+
+
+
+
+
+<h2>要約</h2>
+<p>
+Queue はスレッド間の FIFO(first in first out) の通信路です。スレッドが空のキューを読み出そうとすると停止します。キューになんらかの情報が書き込まれると実行は再開されます。
+</p>
+<p>
+最大サイズが指定できる Queue のサブクラス <a href="../class/Thread=3a=3aSizedQueue.html">Thread::SizedQueue</a> も提供されています。
+</p>
+<h2 id='example'>例</h2>
+<pre class="highlight ruby"><code>q <span class="o">=</span> <span class="no">Thread</span><span class="o">::</span><span class="no">Queue</span><span class="p">.</span><span class="nf">new</span>
+
+th1 <span class="o">=</span> <span class="no">Thread</span><span class="p">.</span><span class="nf">start</span> <span class="k">do</span>
+  <span class="k">while</span> resource <span class="o">=</span> q<span class="p">.</span><span class="nf">pop</span>
+    <span class="nb">puts</span> resource
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="p">[</span><span class="ss">:resource1</span>, <span class="ss">:resource2</span>, <span class="ss">:resource3</span>, <span class="k">nil</span><span class="p">]</span><span class="p">.</span><span class="nf">each</span><span class="p">{</span><span class="o">|</span>r<span class="o">|</span>
+  q<span class="p">.</span><span class="nf">push</span><span class="p">(</span>r<span class="p">)</span>
+<span class="p">}</span>
+
+th1<span class="p">.</span><span class="nf">join</span>
+</code></pre>
+<p>
+実行すると以下のように出力します。
+</p>
+<pre class="highlight console"><code><span class="gp">$</span><span class="w"> </span>ruby que.rb
+<span class="go">resource1
+resource2
+resource3
+</span></code></pre>
+
+
+
+<h2>目次</h2>
+<dl>
+
+<dt>特異メソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#S_NEW">new</a></li>
+
+</ul>
+</dd>
+
+<dt>インスタンスメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#I_--3C--3C">&lt;&lt;</a></li>
+
+<li><a href="#I_CLEAR">clear</a></li>
+
+<li><a href="#I_CLOSE">close</a></li>
+
+<li><a href="#I_CLOSED--3F">closed?</a></li>
+
+<li><a href="#I_DEQ">deq</a></li>
+
+<li><a href="#I_EMPTY--3F">empty?</a></li>
+
+<li><a href="#I_--3C--3C">enq</a></li>
+
+<li><a href="#I_LENGTH">length</a></li>
+
+<li><a href="#I_NUM_WAITING">num_waiting</a></li>
+
+<li><a href="#I_DEQ">pop</a></li>
+
+<li><a href="#I_--3C--3C">push</a></li>
+
+<li><a href="#I_DEQ">shift</a></li>
+
+<li><a href="#I_LENGTH">size</a></li>
+
+</ul>
+</dd>
+
+</dl>
+
+
+
+
+  <h2>継承しているメソッド</h2>
+
+
+
+<p class="ancestor-hint">このほか <a href="../class/Object.html">Object</a> / <a href="../class/Kernel.html">Kernel</a> / <a href="../class/BasicObject.html">BasicObject</a> で定義されたメソッドも使えます。</p>
+
+
+
+
+
+
+<h2>特異メソッド</h2>
+<dl>
+
+<dt class="method-heading" id="S_NEW"><code>new -&gt; Thread::Queue</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/Thread=3a=3aQueue/s/new.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Thread/Queue.html#method-c-new">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/thread/Queue.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>new(items) -&gt; Thread::Queue</code></dt>
+<dd class="method-description">
+<p>
+新しいキューオブジェクトを生成します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>items</code>:</dt>
+<dd>
+初期値を Enumerable で指定します。
+</dd>
+</dl>
+<pre class="highlight ruby"><code>q <span class="o">=</span> <span class="no">Thread</span><span class="o">::</span><span class="no">Queue</span><span class="p">.</span><span class="nf">new</span>
+q <span class="o">=</span> <span class="no">Thread</span><span class="o">::</span><span class="no">Queue</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="p">[</span>a, b, c<span class="p">]</span><span class="p">)</span>
+q <span class="o">=</span> <span class="no">Thread</span><span class="o">::</span><span class="no">Queue</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>items<span class="p">)</span>
+</code></pre>
+</dd>
+
+
+</dl>
+
+<h2>インスタンスメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="I_--3C--3C"><code>push(value) -&gt; ()</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/Thread=3a=3aQueue/i/=3c=3c.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Thread/Queue.html#method-i-3C-3C">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/thread/Queue.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>self &lt;&lt; value -&gt; ()</code></dt>
+<dt class="method-heading"><code>enq(value) -&gt; ()</code></dt>
+<dt class="rbs-signature"><code>(E obj) &rarr; void</code></dt>
+<dd class="method-description">
+<p>
+キューの値を追加します。待っているスレッドがいれば実行を再開させます。返り値は不定です。
+</p>
+<p>
+使用例は <a href="../class/Thread=3a=3aQueue.html#example">Thread::Queue/例</a> を参照してください。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_CLEAR"><code>clear -&gt; ()</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/Thread=3a=3aQueue/i/clear.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Thread/Queue.html#method-i-clear">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/thread/Queue.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; void</code></dt>
+<dd class="method-description">
+<p>
+キューを空にします。返り値は不定です。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>q <span class="o">=</span> <span class="no">Thread</span><span class="o">::</span><span class="no">Queue</span><span class="p">.</span><span class="nf">new</span>
+
+<span class="p">[</span><span class="ss">:resource1</span>, <span class="ss">:resource2</span>, <span class="ss">:resource3</span>, <span class="k">nil</span><span class="p">]</span><span class="p">.</span><span class="nf">each</span> <span class="p">{</span> <span class="o">|</span>r<span class="o">|</span> q<span class="p">.</span><span class="nf">push</span><span class="p">(</span>r<span class="p">)</span> <span class="p">}</span>
+
+<span class="nb">p</span> q<span class="p">.</span><span class="nf">length</span> <span class="c1"># =&gt; 4
+</span>q<span class="p">.</span><span class="nf">clear</span>
+<span class="nb">p</span> q<span class="p">.</span><span class="nf">length</span> <span class="c1"># =&gt; 0
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_CLOSE"><code>close -&gt; self</code><span class="method-since-badge">Ruby 2.3.0 から</span><span class="permalink">[<a href="../method/Thread=3a=3aQueue/i/close.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Thread/Queue.html#method-i-close">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/thread/Queue.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; self</code></dt>
+<dd class="method-description">
+<p>
+キューを close します。close 済みのキューを再度 open することはできません。
+</p>
+<p>
+close 後は以下のように動作します。
+</p>
+<ul>
+<li><a href="../method/Thread=3a=3aQueue/i/closed=3f.html">Thread::Queue#closed?</a> は true を返します</li>
+<li><a href="../method/Thread=3a=3aQueue/i/close.html">Thread::Queue#close</a> は無視されます</li>
+<li><a href="../method/Thread=3a=3aQueue/i/enq.html">Thread::Queue#enq</a>/push/&lt;&lt; は <a href="../class/ClosedQueueError.html">ClosedQueueError</a> を発生します</li>
+<li><a href="../method/Thread=3a=3aQueue/i/empty=3f.html">Thread::Queue#empty?</a> が false を返す場合は <a href="../method/Thread=3a=3aQueue/i/deq.html">Thread::Queue#deq</a>/pop/shift は通常通りオブジェクトを返します</li>
+</ul>
+<p>
+また、<a href="../class/ClosedQueueError.html">ClosedQueueError</a> は <a href="../class/StopIteration.html">StopIteration</a> を継承しているため、
+close する事でループから脱出する事もできます。
+</p>
+<p>
+例:
+</p>
+<pre class="highlight ruby"><code>q <span class="o">=</span> <span class="no">Thread</span><span class="o">::</span><span class="no">Queue</span><span class="p">.</span><span class="nf">new</span>
+<span class="no">Thread</span><span class="p">.</span><span class="nf">new</span><span class="p">{</span>
+  <span class="k">while</span> e <span class="o">=</span> q<span class="p">.</span><span class="nf">deq</span> <span class="c1"># wait for nil to break loop
+</span>    <span class="c1"># ...
+</span>  <span class="k">end</span>
+<span class="p">}</span>
+q<span class="p">.</span><span class="nf">close</span>
+</code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_CLOSED--3F"><code>closed? -&gt; bool</code><span class="method-since-badge">Ruby 2.3.0 から</span><span class="permalink">[<a href="../method/Thread=3a=3aQueue/i/closed=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Thread/Queue.html#method-i-closed-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/thread/Queue.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+キューが close されている時に true を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>q <span class="o">=</span> <span class="no">Thread</span><span class="o">::</span><span class="no">Queue</span><span class="p">.</span><span class="nf">new</span>
+
+<span class="p">[</span><span class="ss">:resource1</span>, <span class="ss">:resource2</span>, <span class="ss">:resource3</span>, <span class="k">nil</span><span class="p">]</span><span class="p">.</span><span class="nf">each</span> <span class="p">{</span> <span class="o">|</span>r<span class="o">|</span> q<span class="p">.</span><span class="nf">push</span><span class="p">(</span>r<span class="p">)</span> <span class="p">}</span>
+
+<span class="nb">p</span> q<span class="p">.</span><span class="nf">closed?</span> <span class="c1"># =&gt; false
+</span>q<span class="p">.</span><span class="nf">close</span>
+<span class="nb">p</span> q<span class="p">.</span><span class="nf">closed?</span> <span class="c1"># =&gt; true
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_DEQ"><code>pop(non_block = false, timeout: nil) -&gt; object | nil</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/Thread=3a=3aQueue/i/deq.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Thread/Queue.html#method-i-deq">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/thread/Queue.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>shift(non_block = false, timeout: nil) -&gt; object | nil</code></dt>
+<dt class="method-heading"><code>deq(non_block = false, timeout: nil) -&gt; object | nil</code></dt>
+<dt class="rbs-signature"><code>(?boolish non_block, ?timeout: _ToF?) &rarr; E?</code></dt>
+<dd class="method-description">
+<p>
+キューからひとつ値を取り出します。キューが空の時、呼出元のスレッドは停止します。
+</p>
+<p>
+<code>timeout</code> を指定した場合は、その秒数が経過してもキューが空のままであれば、停止をやめて <code>nil</code> を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>non_block</code>:</dt>
+<dd>
+true を与えると、キューが空の時に例外 <a href="../class/ThreadError.html">ThreadError</a> が発生します。
+</dd>
+<dt class='method-param'>[PARAM] <code>timeout</code>:</dt>
+<dd>
+待つ秒数を数値で指定します。<code>nil</code> の場合は無期限に待ちます。<code>non_block</code> が真のときに指定することはできません。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>non_block</code> が真のときに <code>timeout</code> を指定した場合に発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>q <span class="o">=</span> <span class="no">Thread</span><span class="o">::</span><span class="no">Queue</span><span class="p">.</span><span class="nf">new</span>
+
+th1 <span class="o">=</span> <span class="no">Thread</span><span class="p">.</span><span class="nf">start</span> <span class="k">do</span>
+  <span class="k">while</span> resource <span class="o">=</span> q<span class="p">.</span><span class="nf">pop</span>
+    <span class="nb">puts</span> resource
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="p">[</span><span class="ss">:resource1</span>, <span class="ss">:resource2</span>, <span class="ss">:resource3</span>, <span class="k">nil</span><span class="p">]</span><span class="p">.</span><span class="nf">each</span> <span class="p">{</span> <span class="o">|</span>r<span class="o">|</span>
+  q<span class="p">.</span><span class="nf">push</span><span class="p">(</span>r<span class="p">)</span>
+<span class="p">}</span>
+
+th1<span class="p">.</span><span class="nf">join</span>
+</code></pre>
+<span class="caption">例: nonblock = true</span>
+<pre class="highlight ruby"><code>q <span class="o">=</span> <span class="no">Thread</span><span class="o">::</span><span class="no">Queue</span><span class="p">.</span><span class="nf">new</span>
+
+th1 <span class="o">=</span> <span class="no">Thread</span><span class="p">.</span><span class="nf">start</span> <span class="k">do</span>
+  <span class="k">while</span> resource <span class="o">=</span> q<span class="p">.</span><span class="nf">pop</span>
+    <span class="nb">puts</span> resource
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="p">[</span><span class="ss">:resource1</span>, <span class="ss">:resource2</span>, <span class="ss">:resource3</span>, <span class="k">nil</span><span class="p">]</span><span class="p">.</span><span class="nf">each</span> <span class="p">{</span> <span class="o">|</span>r<span class="o">|</span>
+  q<span class="p">.</span><span class="nf">push</span><span class="p">(</span>r<span class="p">)</span>
+<span class="p">}</span>
+
+<span class="k">begin</span>
+  th1<span class="p">.</span><span class="nf">join</span>
+  q<span class="p">.</span><span class="nf">pop</span><span class="p">(</span><span class="k">true</span><span class="p">)</span>
+<span class="k">rescue</span> <span class="o">=&gt;</span> e
+  <span class="nb">p</span> e
+  <span class="nb">p</span> e<span class="p">.</span><span class="nf">message</span>
+<span class="k">end</span>
+
+<span class="c1"># =&gt; resource1
+</span><span class="c1"># resource2
+</span><span class="c1"># resource3
+</span><span class="c1"># =&gt; #&lt;ThreadError: queue empty&gt;
+</span><span class="c1"># =&gt; &quot;queue empty&quot;
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_EMPTY--3F"><code>empty? -&gt; bool</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/Thread=3a=3aQueue/i/empty=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Thread/Queue.html#method-i-empty-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/thread/Queue.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+キューが空の時、真を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>q <span class="o">=</span> <span class="no">Thread</span><span class="o">::</span><span class="no">Queue</span><span class="p">.</span><span class="nf">new</span>
+<span class="nb">p</span> q<span class="p">.</span><span class="nf">empty?</span> <span class="c1"># =&gt; true
+</span>q<span class="p">.</span><span class="nf">push</span><span class="p">(</span><span class="ss">:resource</span><span class="p">)</span>
+<span class="nb">p</span> q<span class="p">.</span><span class="nf">empty?</span> <span class="c1"># =&gt; false
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_LENGTH"><code>length -&gt; Integer</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/Thread=3a=3aQueue/i/length.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Thread/Queue.html#method-i-length">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/thread/Queue.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>size -&gt; Integer</code></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+キューの長さを返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>q <span class="o">=</span> <span class="no">Thread</span><span class="o">::</span><span class="no">Queue</span><span class="p">.</span><span class="nf">new</span>
+
+<span class="p">[</span><span class="ss">:resource1</span>, <span class="ss">:resource2</span>, <span class="ss">:resource3</span>, <span class="k">nil</span><span class="p">]</span><span class="p">.</span><span class="nf">each</span> <span class="p">{</span> <span class="o">|</span>r<span class="o">|</span> q<span class="p">.</span><span class="nf">push</span><span class="p">(</span>r<span class="p">)</span> <span class="p">}</span>
+
+<span class="nb">p</span> q<span class="p">.</span><span class="nf">length</span> <span class="c1"># =&gt; 4
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="I_NUM_WAITING"><code>num_waiting -&gt; Integer</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/Thread=3a=3aQueue/i/num_waiting.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Thread/Queue.html#method-i-num_waiting">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/thread/Queue.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+キューを待っているスレッドの数を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>q <span class="o">=</span> <span class="no">Thread</span><span class="o">::</span><span class="no">SizedQueue</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+q<span class="p">.</span><span class="nf">push</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+t <span class="o">=</span> <span class="no">Thread</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> q<span class="p">.</span><span class="nf">push</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="p">}</span>
+<span class="nb">sleep</span> <span class="mf">0.05</span> <span class="k">until</span> t<span class="p">.</span><span class="nf">stop?</span>
+<span class="nb">p</span> q<span class="p">.</span><span class="nf">num_waiting</span> <span class="c1"># =&gt; 1
+</span>
+q<span class="p">.</span><span class="nf">pop</span>
+t<span class="p">.</span><span class="nf">join</span>
+</code></pre>
+</dd>
+
+
+</dl>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/thread/Queue.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

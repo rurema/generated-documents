@@ -4,7 +4,7 @@ kind=defined
 source_location=manual/api/_builtin/Ractor.md
 since_by_name=select=3.0
 until_by_name=
-rbs_sig={"overloads":[{"segments":[["t","(?) -> "],["c","Array"],["t","[untyped]"]]}]}
+rbs_sig={"overloads":[{"segments":[["t","(*"],["c","Ractor"],["t"," | "],["c","Port"],["t","[untyped] ports) -> [ "],["c","Ractor"],["t"," | "],["c","Port"],["t","[untyped], untyped ]"]],"params":["ports"],"arity":[0,null]},{"segments":[["t","(*"],["c","Ractor"],["t"," | "],["c","Port"],["t","[untyped] ports, timeout: Time::_Timeout?) -> [ "],["c","Ractor"],["t"," | "],["c","Port"],["t","[untyped], untyped ]?"]],"params":["ports","timeout"],"arity":[0,null]}]}
 
 ### def Ractor.select(*ports, timeout: nil) -> [object, object] | nil
 
@@ -15,10 +15,20 @@ rbs_sig={"overloads":[{"segments":[["t","(?) -> "],["c","Array"],["t","[untyped]
 - **param** `ports` -- 待つ対象の [c:Ractor] または [c:Ractor::Port] を指定します。
 - **param** `timeout` -- 待つ秒数を数値で指定します。nil の場合は、受信可能になるまで待ち続けます。
 - **raise** `ArgumentError` -- `timeout` が負の場合や、待つ対象を 1 つも指定しなかった場合に発生します。
+- **raise** `Ractor::ClosedError` -- 指定したポートのどれかが閉じられていて、受信できるメッセージが残っていない場合に発生します。他のポートにメッセージが届いていても発生します。待っている間に閉じられた場合も同様です。届いているメッセージは失われず、後で受信できます。
 
 ```ruby title="例: timeout を指定"
 port = Ractor::Port.new
 p Ractor.select(port, timeout: 0.1) # => nil
+```
+
+```ruby title="例: 閉じたポートを含む"
+a = Ractor::Port.new
+b = Ractor::Port.new
+a << 1
+b.close
+Ractor.select(a, b) # ~> Ractor::ClosedError
+p a.receive         # => 1
 ```
 
 

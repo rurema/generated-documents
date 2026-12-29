@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/class/Process=3a=3aStatus.html">
+
+<title>class Process::Status (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="プロセスの終了ステータスを表すクラスです。メソッド Process?.wait2 などの返り値として使われます。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/_builtin.html","name":"組み込みライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/Process=3a=3aStatus.html","name":"Process::Statusクラス","position":4}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../library/_builtin.html">組み込みライブラリ</a>
+      </li>
+      <li>
+        Process::Statusクラス
+      </li>
+    </ol>
+  </nav>
+
+<h1>class Process::Status</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Process__Status.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+  <nav>
+    クラス・モジュールの継承リスト:
+    <ol class="inline-ancestors-list">
+      
+        <li>
+          <a href="../class/BasicObject.html">BasicObject</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Kernel.html">Kernel</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Object.html">Object</a>
+        </li>
+        
+      
+      <li>
+        Process::Status
+      </li>
+    </ol>
+  </nav>
+
+
+
+
+
+
+
+
+
+
+
+<h2>要約</h2>
+<p>
+プロセスの終了ステータスを表すクラスです。メソッド <a href="../method/Process/m/wait2.html">Process?.wait2</a> などの返り値として使われます。
+</p>
+<h2 >使用例</h2>
+<span class="caption">wait を使用した例</span>
+<pre class="highlight ruby"><code><span class="nb">fork</span> <span class="p">{</span> <span class="nb">exit</span> <span class="p">}</span>
+<span class="no">Process</span><span class="p">.</span><span class="nf">wait</span>
+<span class="k">case</span>
+<span class="k">when</span> <span class="vg">$?</span><span class="p">.</span><span class="nf">signaled?</span>
+  <span class="nb">p</span> <span class="s2">"</span><span class="s2">child </span><span class="si">#{</span><span class="vg">$?</span><span class="p">.</span><span class="nf">pid</span><span class="si">}</span><span class="s2"> was killed by signal </span><span class="si">#{</span><span class="vg">$?</span><span class="p">.</span><span class="nf">termsig</span><span class="si">}</span><span class="s2">"</span>
+  <span class="k">if</span> <span class="vg">$?</span><span class="p">.</span><span class="nf">coredump?</span>   <span class="c1"># システムがこのステータスをサポートしてなければ常にfalse
+</span>    <span class="nb">p</span> <span class="s2">"</span><span class="s2">child </span><span class="si">#{</span><span class="vg">$?</span><span class="p">.</span><span class="nf">pid</span><span class="si">}</span><span class="s2"> dumped core.</span><span class="s2">"</span>
+  <span class="k">end</span>
+<span class="k">when</span> <span class="vg">$?</span><span class="p">.</span><span class="nf">stopped?</span>
+  <span class="c1"># 実際には Process.wait を使用しているので、ここに来ることはない
+</span>  <span class="nb">p</span> <span class="s2">"</span><span class="s2">child </span><span class="si">#{</span><span class="vg">$?</span><span class="p">.</span><span class="nf">pid</span><span class="si">}</span><span class="s2"> was stopped by signal </span><span class="si">#{</span><span class="vg">$?</span><span class="p">.</span><span class="nf">stopsig</span><span class="si">}</span><span class="s2">"</span>
+<span class="k">when</span> <span class="vg">$?</span><span class="p">.</span><span class="nf">exited?</span>
+  <span class="nb">p</span> <span class="s2">"</span><span class="s2">child </span><span class="si">#{</span><span class="vg">$?</span><span class="p">.</span><span class="nf">pid</span><span class="si">}</span><span class="s2"> exited normally. status=</span><span class="si">#{</span><span class="vg">$?</span><span class="p">.</span><span class="nf">exitstatus</span><span class="si">}</span><span class="s2">"</span>
+<span class="k">else</span>
+  <span class="nb">p</span> <span class="s2">"</span><span class="s2">unknown status %#x</span><span class="s2">"</span> <span class="o">%</span> <span class="vg">$?</span><span class="p">.</span><span class="nf">to_i</span>
+<span class="k">end</span>
+</code></pre>
+<span class="caption">SIGCHLD を trap する例</span>
+<pre class="highlight text"><code>trap(:SIGCHLD) {|sig|
+
+  puts "interrupted by signal #{sig} at #{caller[1]}"
+  # 複数の子プロセスの終了に対して1つの SIGCHLD しか届かない
+  # 場合があるのでループさせる必要があります
+
+  while Process.waitpid(-1, Process::WNOHANG|Process::WUNTRACED)
+    case
+    when $?.signaled?
+      puts "   child #{$?.pid} was killed by signal #{$?.termsig}"
+      if $?.coredump?
+        puts "   child #{$?.pid} dumped core."
+      end
+    when $?.stopped?
+      puts "   child #{$?.pid} was stopped by signal #{$?.stopsig}"
+    when $?.exited?
+      puts "   child #{$?.pid} exited normally. status=#{$?.exitstatus}"
+    else
+      p "unknown status %#x" % $?.to_i
+    end
+  end
+}
+
+p pid1 = fork { sleep 1; exit }
+p pid2 = fork { loop { sleep } } # signal を待つための sleep
+begin
+   Process.kill :STOP, pid2
+   sleep                      # SIGCHLD を待つための sleep
+   Process.kill :CONT, pid2
+   Process.kill :TERM, pid2
+   loop { sleep }             # SIGCHLD を待つための sleep
+rescue Errno::ECHILD
+  puts "done"
+end
+
+=&gt; 12964
+   12965
+   interrupted by signal 17 at -:27:in 'Kernel#sleep'
+      child 12965 was stopped by signal 19
+   interrupted by signal 17 at -:30:in 'Kernel#sleep'
+      child 12965 was killed by signal 15
+   interrupted by signal 17 at -:30:in 'Kernel#sleep'
+      child 12964 exited normally. status=0
+   done
+</code></pre>
+
+
+
+<h2>目次</h2>
+<dl>
+
+<dt>特異メソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#S_WAIT">wait</a></li>
+
+</ul>
+</dd>
+
+<dt>インスタンスメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#I_--3D--3D">==</a></li>
+
+<li><a href="#I_COREDUMP--3F">coredump?</a></li>
+
+<li><a href="#I_EXITED--3F">exited?</a></li>
+
+<li><a href="#I_EXITSTATUS">exitstatus</a></li>
+
+<li><a href="#I_INSPECT">inspect</a></li>
+
+<li><a href="#I_PID">pid</a></li>
+
+<li><a href="#I_SIGNALED--3F">signaled?</a></li>
+
+<li><a href="#I_STOPPED--3F">stopped?</a></li>
+
+<li><a href="#I_STOPSIG">stopsig</a></li>
+
+<li><a href="#I_SUCCESS--3F">success?</a></li>
+
+<li><a href="#I_TERMSIG">termsig</a></li>
+
+<li><a href="#I_TO_I">to_i</a></li>
+
+<li><a href="#I_TO_S">to_s</a></li>
+
+</ul>
+</dd>
+
+</dl>
+
+
+
+
+  <h2>継承しているメソッド</h2>
+
+
+
+<p class="ancestor-hint">このほか <a href="../class/Object.html">Object</a> / <a href="../class/Kernel.html">Kernel</a> / <a href="../class/BasicObject.html">BasicObject</a> で定義されたメソッドも使えます。</p>
+
+
+
+
+
+
+<h2>特異メソッド</h2>
+<dl>
+
+<dt class="method-heading" id="S_WAIT"><code>wait(pid = -1, flags = 0) -&gt; Process::Status | nil</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Process=3a=3aStatus/s/wait.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Process/Status.html#method-c-wait">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Process__Status.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(?int pid) &rarr; <a href="../class/Process=3a=3aStatus.html">Process::Status</a></code></dt>
+<dt class="rbs-signature"><code>(int pid, int flags) &rarr; <a href="../class/Process=3a=3aStatus.html">Process::Status</a>?</code></dt>
+<dd class="method-description">
+<p>
+<a href="../method/Process/m/wait.html">Process?.wait</a> と同じですが、プロセス ID ではなく
+<a href="../class/Process=3a=3aStatus.html">Process::Status</a> を返します。
+</p>
+<p>
+pid と flags の意味は <a href="../method/Process/m/wait.html">Process?.wait</a> と同じです。
+</p>
+<p>
+子プロセスがない場合は、実在しないプロセスを表す「空の」
+<a href="../class/Process=3a=3aStatus.html">Process::Status</a> を返します。この場合 <a href="../method/Process=3a=3aStatus/i/pid.html">Process::Status#pid</a> は -1 になります。
+</p>
+<p>
+<a href="../method/Process/m/wait.html">Process?.wait</a> と異なり、<a href="../method/Kernel/v/=3f.html">$?</a> は更新されません。
+</p>
+<p>
+すべてのプラットフォームで使えるわけではありません。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>pid</code>:</dt>
+<dd>
+待機する子プロセスのプロセス ID を指定します。指定できる値は <a href="../method/Process/m/wait.html">Process?.wait</a> と同じです。
+</dd>
+<dt class='method-param'>[PARAM] <code>flags</code>:</dt>
+<dd>
+<a href="../method/Process/c/WNOHANG.html">Process::WNOHANG</a> などを指定します。指定できる値は <a href="../method/Process/m/wait.html">Process?.wait</a> と同じです。
+</dd>
+<dt>[RETURN]</dt>
+<dd>
+flags に <a href="../method/Process/c/WNOHANG.html">Process::WNOHANG</a> を指定していて、子プロセスがまだ終了していない場合は nil を返します。
+</dd>
+</dl>
+<pre class="highlight ruby"><code>pid <span class="o">=</span> <span class="nb">fork</span> <span class="p">{</span> <span class="nb">exit</span> <span class="mi">1</span> <span class="p">}</span>
+
+status <span class="o">=</span> <span class="no">Process</span><span class="o">::</span><span class="no">Status</span><span class="p">.</span><span class="nf">wait</span><span class="p">(</span>pid<span class="p">)</span>
+<span class="nb">p</span> status<span class="p">.</span><span class="nf">class</span>      <span class="c1"># =&gt; Process::Status
+</span><span class="nb">p</span> status<span class="p">.</span><span class="nf">exitstatus</span> <span class="c1"># =&gt; 1
+</span>
+<span class="c1"># Process.wait と違い $? は更新されない
+</span><span class="nb">p</span> <span class="vg">$?</span>                <span class="c1"># =&gt; nil
+</span></code></pre>
+<span class="caption">例: 子プロセスがない場合</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Process</span><span class="o">::</span><span class="no">Status</span><span class="p">.</span><span class="nf">wait</span> <span class="c1"># =&gt; #&lt;Process::Status: pid -1 exit 0&gt;
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Process/m/wait.html">Process?.wait</a>, <a href="../method/Process/m/wait2.html">Process?.wait2</a>
+</p>
+</dd>
+
+
+</dl>
+
+<h2>インスタンスメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="I_--3D--3D"><code>self == other -&gt; bool</code><span class="permalink">[<a href="../method/Process=3a=3aStatus/i/=3d=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Process/Status.html#method-i-3D-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Process__Status.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(untyped other) &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+同じステータスの場合に真を返します。
+</p>
+<p>
+other が数値の場合、self.to_i との比較が行われます。これは後方互換性のためです。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>other</code>:</dt>
+<dd>
+自身と比較したいオブジェクトを指定します。
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="I_COREDUMP--3F"><code>coredump? -&gt; bool</code><span class="permalink">[<a href="../method/Process=3a=3aStatus/i/coredump=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Process/Status.html#method-i-coredump-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Process__Status.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+終了時にコアダンプしていたら真を返します。
+</p>
+<p>
+このメソッドは signaled? が真のときにしか意味を持ちません。
+</p>
+<p>
+このメソッドはシステムに依存します。サポートしないプラットフォームでは常に false を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_EXITED--3F"><code>exited? -&gt; bool</code><span class="permalink">[<a href="../method/Process=3a=3aStatus/i/exited=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Process/Status.html#method-i-exited-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Process__Status.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+プロセスが <a class="external" href="http://www.opengroup.org/onlinepubs/009695399/functions/exit.html">exit(2)</a> などにより正常に終了した場合に、真を返します。そうでない場合に false を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_EXITSTATUS"><code>exitstatus -&gt; Integer | nil</code><span class="permalink">[<a href="../method/Process=3a=3aStatus/i/exitstatus.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Process/Status.html#method-i-exitstatus">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Process__Status.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a>?</code></dt>
+<dd class="method-description">
+<p>
+exited? が真の場合プロセスが返した終了ステータスの整数を、そうでない場合は nil を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_INSPECT"><code>inspect -&gt; String</code><span class="permalink">[<a href="../method/Process=3a=3aStatus/i/inspect.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Process/Status.html#method-i-inspect">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Process__Status.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/String.html">String</a></code></dt>
+<dd class="method-description">
+<p>
+自身を人間が読みやすい形の文字列表現にして返します。
+</p>
+<p>
+プロセスの状態を以下のフォーマットで返します。
+</p>
+<dl>
+<dt>正常終了のとき</dt>
+<dd>
+<p>
+#&lt;Process::Status: pid=18262,exited(nnn)&gt;
+</p>
+</dd>
+<dt>シグナルによる停止のとき</dt>
+<dd>
+<p>
+#&lt;Process::Status: pid=18262,stopped(SIGxxx=nnn)&gt;
+</p>
+</dd>
+<dt>シグナルによる終了のとき</dt>
+<dd>
+<p>
+#&lt;Process::Status: pid=18262,signaled(SIGxxx=nnn)&gt;
+</p>
+</dd>
+<dt>コアダンプしたとき(このステータスの表示はシステムに依存します)</dt>
+<dd>
+<p>
+#&lt;Process::Status: pid=18262,coredumped&gt;
+</p>
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="I_PID"><code>pid -&gt; Integer</code><span class="permalink">[<a href="../method/Process=3a=3aStatus/i/pid.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Process/Status.html#method-i-pid">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Process__Status.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+終了したプロセスのプロセス ID を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_SIGNALED--3F"><code>signaled? -&gt; bool</code><span class="permalink">[<a href="../method/Process=3a=3aStatus/i/signaled=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Process/Status.html#method-i-signaled-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Process__Status.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+プロセスがハンドラを定義していないシグナルを受けて終了した場合に真を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_STOPPED--3F"><code>stopped? -&gt; bool</code><span class="permalink">[<a href="../method/Process=3a=3aStatus/i/stopped=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Process/Status.html#method-i-stopped-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Process__Status.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+プロセスが現在停止(終了ではない)している場合に真を返します。
+<a href="../method/Process/m/waitpid.html">Process?.waitpid</a> に <a href="../method/Process/c/WUNTRACED.html">Process::WUNTRACED</a> フラグを設定した場合にだけ真になりえます。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_STOPSIG"><code>stopsig -&gt; Integer | nil</code><span class="permalink">[<a href="../method/Process=3a=3aStatus/i/stopsig.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Process/Status.html#method-i-stopsig">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Process__Status.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a>?</code></dt>
+<dd class="method-description">
+<p>
+stopped? が真の場合そのシグナルの番号を、そうでない場合は
+nil を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_SUCCESS--3F"><code>success? -&gt; bool</code><span class="permalink">[<a href="../method/Process=3a=3aStatus/i/success=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Process/Status.html#method-i-success-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Process__Status.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool?</code></dt>
+<dd class="method-description">
+<p>
+プロセスの終了状態が成功である場合に true を返します。そうでない場合に false を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_TERMSIG"><code>termsig -&gt; Integer | nil</code><span class="permalink">[<a href="../method/Process=3a=3aStatus/i/termsig.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Process/Status.html#method-i-termsig">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Process__Status.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a>?</code></dt>
+<dd class="method-description">
+<p>
+signaled? が真の場合プロセスを終了させたシグナル番号を、そうでない場合は nil を返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_TO_I"><code>to_i -&gt; Integer</code><span class="permalink">[<a href="../method/Process=3a=3aStatus/i/to_i.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Process/Status.html#method-i-to_i">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Process__Status.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+C 言語での終了ステータス表現の整数を返します。
+</p>
+<p>
+多くのシステムの実装では、この値の上位 8 bit に <a class="external" href="http://www.opengroup.org/onlinepubs/009695399/functions/exit.html">exit(2)</a>
+に渡した終了ステータスが、下位 8 bit にシグナル等で終了した等の情報が入っています。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_TO_S"><code>to_s -&gt; String</code><span class="permalink">[<a href="../method/Process=3a=3aStatus/i/to_s.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Process/Status.html#method-i-to_s">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Process__Status.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/String.html">String</a></code></dt>
+<dd class="method-description">
+<p>
+to_i.to_s と同じです。
+</p>
+</dd>
+
+
+</dl>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Process__Status.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

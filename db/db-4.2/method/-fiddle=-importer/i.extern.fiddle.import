@@ -1,0 +1,38 @@
+names=extern
+visibility=public
+kind=defined
+source_location=manual/api/fiddle/2.0/Fiddle__Importer.md
+since_by_name=extern=2.0.0
+until_by_name=
+rbs_sig=(uninitialized)
+
+### def extern(signature, *opts) -> Fiddle::Function
+
+[m:Fiddle::Importer#dlload] で取り込んだライブラリから
+C の関数をインポートします。
+
+インポートした関数はそのモジュールにモジュール関数として定義されます。
+
+signature で関数の名前とシグネチャを指定します。例えば
+"int strcmp(char*, char*)" のように指定できます。
+
+opts には :stdcall もしくは :cdecl を渡すことができ、呼出規約を明示できます。
+
+- **return** -- インポートした関数を表す [c:Fiddle::Function] オブジェクトを返します。
+
+- **param** `signature` -- 関数の名前とシグネチャ
+- **param** `opts` -- オプション
+
+```ruby title="例"
+require 'fiddle/import'
+  
+module M
+  extern Fiddle::Importer
+  dlload "libc.so.6"
+  extern "int strcmp(char*, char*)"
+end
+   
+p M.strcmp("abc", "abc") # => 0
+p M.strcmp("abc", "abd") # => -1
+```
+

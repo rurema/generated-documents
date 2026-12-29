@@ -1,0 +1,47 @@
+names=constants
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/Module.md
+since_by_name=
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","(?boolish inherit) -> "],["c","Array"],["t","["],["c","Symbol"],["t","]"]],"params":["inherit"],"arity":[0,1]}]}
+
+### def constants(inherit = true) -> [Symbol]
+
+そのモジュール(またはクラス)で定義されている定数名の配列を返します。
+
+inherit に真を指定するとスーパークラスやインクルードしているモジュールの定数も含みます。
+[c:Object] のサブクラスの場合、Objectやそのスーパークラスで定義されている定数は含まれません。 Object.constants とすると Object クラスで定義された定数の配列が得られます。
+
+得られる定数の順序は保証されません。
+
+- **param** `inherit` -- true を指定するとスーパークラスや include したモジュールで定義された定数が対象にはなります。false を指定した場合 対象にはなりません。
+
+- **SEE** [m:Module.constants], [m:Kernel?.local_variables], [m:Kernel?.global_variables], [m:Object#instance_variables], [m:Module#class_variables]
+
+```ruby title="Module.constants と Module#constants の違い"
+# 出力の簡略化のため起動時の定数一覧を取得して後で差し引く
+$clist = Module.constants
+
+class Circle
+  PI = 3.14
+end
+class Shape
+  SIDES = 4
+
+  # Shape は SIDES を含む
+  p constants                         # => [:SIDES]
+  # 出力に PI は含まれない
+  p Module.constants - $clist         # => [:SIDES, :Circle, :Shape]
+  class Square
+    # Square は定数を含まない
+    p constants                       # => []
+
+    # ネストしたクラスでは、外側のクラスで定義した定数は
+    # 参照可能なので、SIDES は、Module.constants には含まれる
+    # (クラス Square も Shape の定数なので同様)
+    p Module.constants - $clist       # => [:Square, :SIDES, :Circle, :Shape]
+  end
+end
+```
+

@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/library/irb.html">
+
+<title>library irb (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="irb は Interactive Ruby の略です。 irb を使うと、Ruby の式を標準入力から簡単に入力・実行できます。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/irb.html","name":"irbライブラリ","position":3}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        irbライブラリ
+      </li>
+    </ol>
+  </nav>
+
+<h1>library irb</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/irb.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+<h2>要約</h2>
+<p>
+irb は Interactive Ruby の略です。
+irb を使うと、Ruby の式を標準入力から簡単に入力・実行できます。
+</p>
+<h2 >irb の使い方</h2>
+<p>
+Ruby さえ知っていれば irb を使うのは簡単です。
+irb コマンドを実行すると、以下のようなプロンプトが表れます。
+</p>
+<pre class="highlight console"><code><span class="gp">$</span><span class="w"> </span>irb
+<span class="gp">irb(main):001:0&gt;</span><span class="w">
+</span></code></pre>
+<p>
+あとは Ruby の式を入力するだけで、その式が実行され、結果が表示されます。
+</p>
+<pre class="highlight irb"><code><span class="gp">irb(main):001:0&gt;</span><span class="w"> </span><span class="mi">1</span><span class="o">+</span><span class="mi">2</span>
+<span class="go">3
+</span><span class="gp">irb(main):002:0&gt;</span><span class="w"> </span><span class="k">class</span> <span class="nc">Foo</span>
+<span class="gp">irb(main):003:1&gt;</span><span class="w">   </span><span class="k">def</span> <span class="nf">foo</span>
+<span class="gp">irb(main):004:2&gt;</span><span class="w">     </span><span class="nb">print</span> <span class="mi">1</span>
+<span class="gp">irb(main):005:2&gt;</span><span class="w">   </span><span class="k">end</span>
+<span class="gp">irb(main):006:1&gt;</span><span class="w"> </span><span class="k">end</span>
+<span class="go">:foo
+</span><span class="gp">irb(main):007:0&gt;</span><span class="w">
+</span></code></pre>
+<p>
+また irb コマンドは <a href="../library/readline.html">readline</a> ライブラリにも対応しています。
+readline ライブラリがインストールされている時には自動的にコマンドライン編集や履歴の機能が使えるようになります。
+</p>
+<h2 >irb のコマンドラインオプション</h2>
+<pre class="highlight console"><code><span class="go">irb [options] file_name opts
+options:
+-f                ~/.irbrc を読み込まない
+</span><span class="gp">-d                $</span>DEBUG を <span class="nb">true </span>にする <span class="o">(</span>ruby <span class="nt">-d</span> と同じ<span class="o">)</span>
+<span class="go">-w                ruby -w と同じ
+-W[level=2]       ruby -W と同じ
+-r library        ruby -r と同じ
+-I                ruby -I と同じ
+-U                ruby -U と同じ
+-E enc            ruby -E と同じ
+--verbose         これから実行する行を表示する
+--noverbose       これから実行する行を表示しない (デフォルト)
+--echo            実行結果を表示する (デフォルト)
+--noecho          実行結果を表示しない
+--echo-on-assignment
+                  代入式の結果を表示する
+--noecho-on-assignment
+                  代入式の結果を表示しない
+--truncate-echo-on-assignment
+                  代入式の結果を切り詰めて表示する (デフォルト)
+--inspect         結果出力にinspectを用いる
+--noinspect       結果出力にinspectを用いない
+--no-pager        ページャを使わない
+--multiline       マルチラインエディタを利用する
+--nomultiline     マルチラインエディタを利用しない
+--singleline      シングルラインエディタを利用する
+--nosingleline    シングルラインエディタを利用しない
+--colorize        色付けを利用する
+--nocolorize      色付けを利用しない
+--autocomplete    オートコンプリートを利用する
+--noautocomplete  オートコンプリートを利用しない
+--regexp-completor
+                  補完に正規表現を利用する
+--type-completor  補完に型情報を利用する
+--readline        readlineライブラリを利用する
+--noreadline      readlineライブラリを利用しない。デフォルトでは
+                  inf-ruby-mode 以外で readline ライブラリを利用する。
+--prompt prompt-mode
+--prompt-mode prompt-mode
+                  プロンプトモードを切り替える。現在定義されているプ
+                  ロンプトモードは、default/simple/xmp/inf-ruby。
+--inf-ruby-mode   emacsのinf-ruby-mode 用のプロンプト表示を行なう。
+                  特に指定がない限り readline ライブラリは使わなくなる。
+--sample-book-mode
+--simple-prompt
+                  非常にシンプルなプロンプトを用いるモード。
+--noprompt        プロンプトを表示しない。
+--script          最初の引数をスクリプトファイルとして扱う (デフォルト)
+--noscript        引数をスクリプトファイルとして扱わず、ARGV に残す
+--nobanner        起動時のバナーを表示しない
+--tracer          コマンド実行時にトレースする。
+--back-trace-limit n
+                  バックトレース表示をバックトレースの頭から n、
+                  うしろから n だけ行なう。デフォルト値は 16。
+--context-mode n  新しいワークスペースを作成した時に関連する Binding
+                  オブジェクトの作成方法を 0 から 5 で設定する。
+                  (IRB::Context 参照)
+--extra-doc-dir dir
+                  ドキュメント表示 (doc dialog) で参照する RI ドキュメントの
+                  ディレクトリを追加する
+--single-irb      irb 中で self を実行して得られるオブジェクトをサブ irb と共
+                  有する
+-v, --version     irb のバージョンを表示する
+-h, --help        irb のヘルプを表示する
+--                以降のコマンドライン引数をオプションとして扱わない
+</span></code></pre>
+<h2 >irb のカスタマイズ</h2>
+<p>
+irb コマンドは起動時に以下のパスを上から順番に探索し、見つかったファイルをすべて読み込みます。
+</p>
+<ul>
+<li>$IRBRC (もし環境変数 IRBRC が設定されていれば)</li>
+<li>$XDG_CONFIG_HOME/irb/irbrc (もし環境変数 XDG_CONFIG_HOME が設定されていれば)</li>
+<li>$HOME/.irbrc (もし環境変数 HOME が設定されていれば)</li>
+<li>$HOME/.config/irb/irbrc (もし環境変数 HOME が設定されていて、環境変数 XDG_CONFIG_HOME が設定されていなければ)</li>
+<li>./.irbrc</li>
+<li>./irbrc</li>
+<li>./_irbrc</li>
+<li>./$irbrc (環境変数ではなく $irbrc というファイル名)</li>
+</ul>
+<p>
+このように実際に読み込まれるファイル名は環境により異なりますが、このマニュアルでは単に「.irbrc」と呼称します。
+</p>
+<p>
+以下のような (Ruby の) 式を .irbrc に記述すると、
+irb コマンドのオプションを指定したのと同じ効果が得られます。
+</p>
+<pre class="highlight ruby"><code><span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:AUTO_INDENT</span><span class="p">]</span> <span class="o">=</span> <span class="k">false</span>
+<span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:BACK_TRACE_LIMIT</span><span class="p">]</span> <span class="o">=</span> <span class="mi">16</span>
+<span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:ECHO</span><span class="p">]</span> <span class="o">=</span> <span class="k">nil</span>
+<span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:EVAL_HISTORY</span><span class="p">]</span> <span class="o">=</span> <span class="k">nil</span>
+<span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:HISTORY_FILE</span><span class="p">]</span> <span class="o">=</span> <span class="k">nil</span>
+<span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:IGNORE_EOF</span><span class="p">]</span> <span class="o">=</span> <span class="k">true</span>
+<span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:IGNORE_SIGINT</span><span class="p">]</span> <span class="o">=</span> <span class="k">true</span>
+<span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:INSPECT_MODE</span><span class="p">]</span> <span class="o">=</span> <span class="k">nil</span>
+<span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:IRB_NAME</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">irb</span><span class="s2">"</span>
+<span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:IRB_RC</span><span class="p">]</span> <span class="o">=</span> <span class="k">nil</span>
+<span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:PROMPT</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="c1"># ...(「プロンプトのカスタマイズ」を参照)
+</span><span class="p">}</span>
+<span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:PROMPT_MODE</span><span class="p">]</span> <span class="o">=</span> <span class="ss">:DEFAULT</span>
+<span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:SINGLE_IRB</span><span class="p">]</span> <span class="o">=</span> <span class="k">false</span>
+<span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:SAVE_HISTORY</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1000</span>
+<span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:USE_LOADER</span><span class="p">]</span> <span class="o">=</span> <span class="k">true</span>
+<span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:USE_READLINE</span><span class="p">]</span> <span class="o">=</span> <span class="k">nil</span>
+<span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:USE_TRACER</span><span class="p">]</span> <span class="o">=</span> <span class="k">true</span>
+<span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:VERBOSE</span><span class="p">]</span> <span class="o">=</span> <span class="k">true</span>
+</code></pre>
+<p>
+それぞれの設定値の詳細については、<a href="../class/IRB=3a=3aContext.html">IRB::Context</a> を参照してください。
+</p>
+<p>
+上記以外にも、<a href="../method/IRB/s/conf.html">IRB.conf</a> には以下のキーがあります。
+</p>
+<dl>
+<dt><code>:AP_NAME</code></dt>
+<dd>
+<p>
+アプリケーション名です。初期値は <code>&quot;irb&quot;</code> です。<a href="../method/IRB=3a=3aContext/i/ap_name.html">IRB::Context#ap_name</a> で参照できます。
+</p>
+</dd>
+<dt><code>:AT_EXIT</code></dt>
+<dd>
+<p>
+irb の終了時に呼び出す <a href="../class/Proc.html">Proc</a> の配列です。初期値は <code>[]</code> です。
+</p>
+</dd>
+<dt><code>:COMMAND_ALIASES</code></dt>
+<dd>
+<p>
+コマンドの別名を <code>{ 別名のシンボル =&gt; コマンド名のシンボル }</code> の <a href="../class/Hash.html">Hash</a> で指定します。
+<code>$</code>(<code>show_source</code>)と <code>@</code>(<code>whereami</code>)が初期値として定義されています。
+</p>
+</dd>
+<dt><code>:COMPLETOR</code></dt>
+<dd>
+<p>
+補完の方式です。<code>:regexp</code>(正規表現)または <code>:type</code>(型情報。gem の <code>repl_type_completor</code> が必要)を指定します。環境変数 <code>IRB_COMPLETOR</code> を設定していない場合の初期値は <code>nil</code> で、<a href="../library/repl_type_completor.html">repl_type_completor</a> が使える場合は <code>:type</code>、使えない場合は <code>:regexp</code> として扱われます。
+</p>
+</dd>
+<dt><code>:CONTEXT_MODE</code></dt>
+<dd>
+<p>
+新しいワークスペースを作成した時の <a href="../class/Binding.html">Binding</a> オブジェクトの作成方法です。コマンドラインオプション <code>--context-mode</code> と同じ意味で、初期値は <code>4</code> です。
+</p>
+</dd>
+<dt><code>:COPY_COMMAND</code></dt>
+<dd>
+<p>
+<code>copy</code> コマンドがクリップボードへの書き込みに使うプログラムです。初期値は環境変数 <code>IRB_COPY_COMMAND</code> の値です。
+</p>
+</dd>
+<dt><code>:ECHO_ON_ASSIGNMENT</code></dt>
+<dd>
+<p>
+代入式の結果の表示方法です。<code>true</code>(表示する)・<code>false</code>(表示しない)・<code>:truncate</code>(切り詰めて表示する)のいずれかを指定します。初期値は <code>nil</code> で、<code>:truncate</code> として扱われます。
+</p>
+</dd>
+<dt><code>:EXTRA_DOC_DIRS</code></dt>
+<dd>
+<p>
+ドキュメント表示 (doc dialog) で参照する RI ドキュメントのディレクトリの配列です。初期値は <code>[]</code> です。コマンドラインオプション <code>--extra-doc-dir</code> で追加できます。
+</p>
+</dd>
+<dt><code>:IRB_LIB_PATH</code></dt>
+<dd>
+<p>
+irb のライブラリが置かれているディレクトリのパスです。
+</p>
+</dd>
+<dt><code>:LC_MESSAGES</code></dt>
+<dd>
+<p>
+メッセージのロケールを表す <code>IRB::Locale</code> のオブジェクトです。
+</p>
+</dd>
+<dt><code>:LOAD_MODULES</code></dt>
+<dd>
+<p>
+起動時に require するライブラリ名の配列です。初期値は <code>[]</code> で、<code>-r</code> オプションで追加されます。
+</p>
+</dd>
+<dt><code>:MAIN_CONTEXT</code></dt>
+<dd>
+<p>
+メインの irb の <a href="../class/IRB=3a=3aContext.html">IRB::Context</a> オブジェクトです。
+</p>
+</dd>
+<dt><code>:MEASURE</code></dt>
+<dd>
+<p>
+<code>measure</code> コマンドによる実行時間の計測が有効かどうかです。初期値は <code>false</code> です。
+</p>
+</dd>
+<dt><code>:MEASURE_CALLBACKS</code></dt>
+<dd>
+<p>
+有効になっている計測のコールバックの配列です。初期値は <code>[]</code> です。
+</p>
+</dd>
+<dt><code>:MEASURE_PROC</code></dt>
+<dd>
+<p>
+<code>measure</code> コマンドで選べる計測方法を、名前をキー、<a href="../class/Proc.html">Proc</a> を値として保持する <a href="../class/Hash.html">Hash</a> です。初期値として <code>:TIME</code> と <code>:STACKPROF</code> が定義されています。
+</p>
+</dd>
+<dt><code>:RC</code></dt>
+<dd>
+<p>
+設定ファイルの読み込みを行うかどうかです。初期値は <code>true</code> で、<code>-f</code> オプションを指定すると <code>false</code> になります。
+<a href="../method/IRB=3a=3aContext/i/rc=3f.html">IRB::Context#rc?</a> でも参照できます。
+</p>
+</dd>
+<dt><code>:SHOW_BANNER</code></dt>
+<dd>
+<p>
+起動時のバナーを表示するかどうかです。初期値は <code>true</code> で、<code>--nobanner</code> オプションを指定すると <code>false</code> になります。
+</p>
+</dd>
+<dt><code>:USE_AUTOCOMPLETE</code></dt>
+<dd>
+<p>
+オートコンプリートを使うかどうかです。初期値は <code>true</code> で、<code>--noautocomplete</code> オプションを指定すると <code>false</code> になります。環境変数 <code>IRB_USE_AUTOCOMPLETE</code> に <code>false</code> を設定した場合も、初期値は <code>false</code> になります。
+</p>
+</dd>
+<dt><code>:USE_COLORIZE</code></dt>
+<dd>
+<p>
+色付けを使うかどうかです。コマンドラインオプション <code>--colorize</code>・<code>--nocolorize</code> で指定できます。
+</p>
+</dd>
+<dt><code>:USE_PAGER</code></dt>
+<dd>
+<p>
+長い出力をページャで表示するかどうかです。初期値は <code>true</code> で、<code>--no-pager</code> オプションを指定すると <code>false</code> になります。
+</p>
+</dd>
+<dt><code>:__MAIN__</code></dt>
+<dd>
+<p>
+irb の main オブジェクト (self) です。
+</p>
+</dd>
+</dl>
+<h3 id='environment_variables'>環境変数</h3>
+<p>
+irb は以下の環境変数を参照します。
+</p>
+<dl>
+<dt><code>IRBRC</code></dt>
+<dt><code>XDG_CONFIG_HOME</code></dt>
+<dd>
+<p>
+設定ファイルの探索に使います。前述の「irb のカスタマイズ」を参照してください。
+</p>
+</dd>
+<dt><code>NO_COLOR</code></dt>
+<dd>
+<p>
+空でない値が設定されている場合、<code>:USE_COLORIZE</code> の初期値が <code>false</code> になります。
+</p>
+</dd>
+<dt><code>IRB_USE_AUTOCOMPLETE</code></dt>
+<dd>
+<p>
+<code>false</code> を設定すると、<code>:USE_AUTOCOMPLETE</code> の初期値が <code>false</code> になります。
+</p>
+</dd>
+<dt><code>IRB_COMPLETOR</code></dt>
+<dd>
+<p>
+<code>:COMPLETOR</code> の初期値を指定します。<code>regexp</code> または <code>type</code> を設定します。
+</p>
+</dd>
+<dt><code>IRB_COPY_COMMAND</code></dt>
+<dd>
+<p>
+<code>:COPY_COMMAND</code> の初期値を指定します。
+</p>
+</dd>
+<dt><code>VISUAL</code></dt>
+<dt><code>EDITOR</code></dt>
+<dd>
+<p>
+<code>edit</code> コマンドが起動するエディタを指定します。<code>VISUAL</code> が設定されていれば <code>VISUAL</code> が優先されます。
+</p>
+</dd>
+<dt><code>RI_PAGER</code></dt>
+<dt><code>PAGER</code></dt>
+<dd>
+<p>
+長い出力を表示するページャを指定します。<code>RI_PAGER</code>・<code>PAGER</code> の順に参照します。
+</p>
+</dd>
+<dt><code>IRB_LANG</code></dt>
+<dt><code>LC_MESSAGES</code></dt>
+<dt><code>LC_ALL</code></dt>
+<dt><code>LANG</code></dt>
+<dd>
+<p>
+メッセージのロケールの決定に使います。この順に参照し、最初に見つかったものを使います。
+</p>
+</dd>
+</dl>
+<h3 id='customize_prompt'>プロンプトのカスタマイズ</h3>
+<p>
+irb のプロンプトをカスタマイズしたい時は、まず独自のプロンプトモードを作成し、それをコマンドラインや .irbrc に指定します。
+</p>
+<p>
+まず、新しいプロンプトモードを作成するには、例えば .irbrc で以下のように記述します。
+</p>
+<pre class="highlight ruby"><code><span class="c1"># 新しいプロンプトモード MY_PROMPT を作成する
+</span><span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:PROMPT</span><span class="p">]</span><span class="p">[</span><span class="ss">:MY_PROMPT</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="ss">:PROMPT_I</span> <span class="o">=&gt;</span> <span class="k">nil</span>,          <span class="c1"># 通常時のプロンプト
+</span>  <span class="ss">:PROMPT_N</span> <span class="o">=&gt;</span> <span class="k">nil</span>,          <span class="c1"># 継続行のプロンプト
+</span>  <span class="ss">:PROMPT_S</span> <span class="o">=&gt;</span> <span class="k">nil</span>,          <span class="c1"># 文字列などの継続行のプロンプト
+</span>  <span class="ss">:PROMPT_C</span> <span class="o">=&gt;</span> <span class="k">nil</span>,          <span class="c1"># 式が継続している時のプロンプト
+</span>  <span class="ss">:RETURN</span> <span class="o">=&gt;</span> <span class="s2">"</span><span class="s2">    ==&gt;%s\n</span><span class="s2">"</span>   <span class="c1"># メソッドから戻る時のプロンプト
+</span><span class="p">}</span>
+</code></pre>
+<p>
+いま作成した新しいプロンプトモードを使うには、以下のように irb コマンドに --prompt オプションを指定します。
+</p>
+<pre class="highlight console"><code><span class="gp">$</span><span class="w"> </span>irb <span class="nt">--prompt</span> my-prompt
+</code></pre>
+<p>
+毎回指定するのが面倒なら、.irbrc に以下の式を記述します。
+</p>
+<pre class="highlight ruby"><code><span class="c1"># プロンプトモード MY_PROMPT を使う
+</span><span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:PROMPT_MODE</span><span class="p">]</span> <span class="o">=</span> <span class="ss">:MY_PROMPT</span>
+</code></pre>
+<p>
+PROMPT_I, PROMPT_S, PROMPT_C にはフォーマット文字列を指定します。フォーマット文字列では <a href="../method/Kernel/m/printf.html">Kernel?.printf</a> のように「%」を用いた記法が使えます。フォーマット文字列で使用可能な記法は以下の通りです。
+</p>
+<dl>
+<dt><code>%N</code></dt>
+<dd>
+<p>
+起動しているコマンド名(<a href="../method/IRB=3a=3aContext/i/irb_name.html">IRB::Context#irb_name</a>)
+</p>
+</dd>
+<dt><code>%m</code></dt>
+<dd>
+<p>
+main オブジェクト (self) を to_s した文字列
+</p>
+</dd>
+<dt><code>%M</code></dt>
+<dd>
+<p>
+main オブジェクト (self) を inspect した文字列
+</p>
+</dd>
+<dt><code>%l</code></dt>
+<dd>
+<p>
+文字列中のタイプを表す (&quot;, ', /, ], <code>]</code>は%wの中の時)
+</p>
+</dd>
+<dt><code>%NNi</code></dt>
+<dd>
+<p>
+インデントのレベルを、NN 桁に右詰めした文字列。
+NN は省略可能。
+</p>
+</dd>
+<dt><code>%NNn</code></dt>
+<dd>
+<p>
+行番号を、NN 桁に右詰めした文字列。
+NN は省略可能。
+</p>
+</dd>
+<dt><code>%%</code></dt>
+<dd>
+<p>
+文字「%」それ自体
+</p>
+</dd>
+</dl>
+<p>
+また、RETURN は現在のところ printf と全く同じ形式で指定します。ただし、将来は仕様が変わる可能性があります。
+</p>
+<p>
+例えば、デフォルトのプロンプトモードである「default」プロンプトモードは以下のように設定されています。
+</p>
+<pre class="highlight ruby"><code><span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:PROMPT</span><span class="p">]</span><span class="p">[</span><span class="ss">:DEFAULT</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+  <span class="ss">:PROMPT_I</span> <span class="o">=&gt;</span> <span class="s2">"</span><span class="s2">%N(%m):%03n&gt; </span><span class="s2">"</span>,
+  <span class="ss">:PROMPT_S</span> <span class="o">=&gt;</span> <span class="s2">"</span><span class="s2">%N(%m):%03n%l </span><span class="s2">"</span>,
+  <span class="ss">:PROMPT_C</span> <span class="o">=&gt;</span> <span class="s2">"</span><span class="s2">%N(%m):%03n* </span><span class="s2">"</span>,
+  <span class="ss">:RETURN</span> <span class="o">=&gt;</span> <span class="s2">"</span><span class="s2">=&gt; %s\n</span><span class="s2">"</span>
+<span class="p">}</span>
+</code></pre>
+<p>
+プロンプトモードは :DEFAULT
+の他に :NULL, :CLASSIC, :SIMPLE, :XMP が定義されています。
+</p>
+<h2 >サブ irb</h2>
+<p>
+irb では、起動時の irb インタプリタとは独立した環境を持つ「サブ irb」を任意の数だけ起動できます。サブ irb は、irb 実行中に「irb」と入力すると起動します。
+</p>
+<p>
+例えば以下の実行例を見てください。
+</p>
+<pre class="highlight irb"><code><span class="gp">irb(main):004:0&gt;</span><span class="w"> </span><span class="n">x</span> <span class="o">=</span> <span class="s2">"OK"</span>          <span class="c1"># ローカル変数 x を定義</span>
+<span class="p">=&gt;</span> <span class="s2">"OK"</span>
+<span class="gp">irb(main):005:0&gt;</span><span class="w"> </span><span class="n">x</span>                 <span class="c1"># x を表示</span>
+<span class="p">=&gt;</span> <span class="s2">"OK"</span>
+<span class="gp">irb(main):006:0&gt;</span><span class="w"> </span><span class="n">irb</span>               <span class="c1"># サブ irb を起動</span>
+<span class="go">Multi-irb commands are deprecated and will be removed in IRB 2.0.0. Please use workspace commands instead.
+If you have any use case for multi-irb, please leave a comment at https://github.com/ruby/irb/issues/653
+</span><span class="gp">irb#1(main):001:0&gt;</span><span class="w"> </span><span class="n">x</span>               <span class="c1"># x を表示</span>
+<span class="gp">(irb#1):1:in '&lt;top (required)&gt;</span><span class="s1">': undefined local variable or method '</span><span class="n">x</span><span class="err">'</span> <span class="k">for</span> <span class="n">main</span> <span class="p">(</span><span class="no">NameError</span><span class="p">)</span>
+<span class="go">        from &lt;internal:kernel&gt;:168:in 'Kernel#loop'
+</span></code></pre>
+<p>
+起動時のインタプリタでローカル変数 x を定義しましたが、「irb」でサブ irb を起動すると、ローカル変数 x が見えなくなっています。これが「独立した環境」の意味です。
+</p>
+<p>
+なお、「irb」コマンドによるサブ irb の起動(multi-irb)は非推奨となっており、将来の IRB 2.0.0 で削除される予定です。今後は後述の「irb で使用可能なコマンド一覧」にある workspace 関連のコマンド
+(<code>cws</code>、<code>pushws</code> など)の利用が推奨されています。
+</p>
+<h2 id='configure_sub_irb'>サブ irb の設定</h2>
+<p>
+irb コマンド起動時のインタプリタの設定はコマンドラインオプションと IRB.conf の値で決まります。それに対して、サブ irb インタプリタの設定は、各インタプリタの「conf」オブジェクトの値で決まります。
+</p>
+<p>
+conf オブジェクトの値を変更するには、まず以下のようにサブ irb を起動してから conf オブジェクトの値を一つ一つ変更する方法があります。
+</p>
+<pre class="highlight console"><code><span class="gp">$</span><span class="w"> </span>irb
+<span class="gp">irb(main):001:0&gt;</span><span class="w"> </span>irb                     <span class="c"># サブ irb を起動</span>
+<span class="gp">irb#</span>1<span class="o">(</span>main<span class="o">)</span>:001:0&gt; conf.prompt_i         <span class="c"># prompt_i の値を確認</span>
+<span class="gp">=&gt;</span><span class="w"> </span><span class="s2">"%N(%m):%03n:%i&gt; "</span>
+<span class="gp">irb#</span>1<span class="o">(</span>main<span class="o">)</span>:002:0&gt; conf.prompt_i <span class="o">=</span> <span class="s2">"&gt;"</span>   <span class="c"># prompt_i の値を変更</span>
+<span class="gp">=&gt;</span><span class="w"> </span><span class="s2">"&gt;"</span>
+<span class="gp">&gt;</span><span class="w">                                        </span><span class="c"># プロンプトが変わった</span>
+</code></pre>
+<p>
+しかし、サブ irb を起動するたびに設定を入力するのは面倒です。そこで、IRB.conf[:IRB_RC] を使う方法を紹介します。
+</p>
+<p>
+IRB.conf[:IRB_RC] に Proc オブジェクトを設定しておくと、サブ irb が起動されるたびに、その Proc オブジェクトに
+IRB::Context オブジェクトを渡して実行します。これによってサブ irb の設定をまとめて設定できます。
+</p>
+<p>
+以下に例を示します。
+</p>
+<pre class="highlight console"><code><span class="gp">$</span><span class="w"> </span>irb
+<span class="gp">irb(main):001:0&gt;</span><span class="w"> </span>IRB.conf[:IRB_RC] <span class="o">=</span> lambda <span class="o">{</span>|conf| conf.prompt_i <span class="o">=</span> <span class="s2">"&gt; "</span> <span class="o">}</span>
+<span class="gp">=&gt;</span><span class="w"> </span><span class="c">#&lt;Proc:0x00002a95fa3fd8 (irb):2 (lambda)&gt;</span>
+<span class="gp">irb(main):002:0&gt;</span><span class="w"> </span>irb
+<span class="gp">&gt;</span><span class="w">
+</span></code></pre>
+<h2 >irb の使用例</h2>
+<p>
+irb のいろいろな使用例を以下に示します。
+</p>
+<pre class="highlight console"><code><span class="gp">$</span><span class="w"> </span>irb
+<span class="gp">irb(main):001:0&gt;</span><span class="w"> </span>irb                        <span class="c"># サブirbの立ちあげ</span>
+<span class="gp">irb#</span>1<span class="o">(</span>main<span class="o">)</span>:001:0&gt; <span class="nb">jobs</span>                     <span class="c"># サブirbのリスト</span>
+<span class="gp">#</span>0-&gt;irb on main <span class="o">(</span><span class="c">#&lt;Thread:0x400fb7e4&gt; : stop)</span>
+<span class="gp">#</span>1-&gt;irb#1 on main <span class="o">(</span><span class="c">#&lt;Thread:0x40125d64&gt; : running)</span>
+<span class="go">nil
+</span><span class="gp">irb#</span>1<span class="o">(</span>main<span class="o">)</span>:002:0&gt; <span class="nb">fg </span>0                     <span class="c"># jobのスイッチ</span>
+<span class="go">nil
+</span><span class="gp">irb(main):002:0&gt;</span><span class="w"> </span>class Foo<span class="p">;</span>end
+<span class="go">nil
+</span><span class="gp">irb(main):003:0&gt;</span><span class="w"> </span>irb Foo                    <span class="c"># Fooをコンテキストしてirb</span>
+<span class="gp">                                            #</span><span class="w"> </span>立ちあげ
+<span class="gp">irb#</span>2<span class="o">(</span>Foo<span class="o">)</span>:001:0&gt; def foo                   <span class="c"># Foo#fooの定義</span>
+<span class="gp">irb#</span>2<span class="o">(</span>Foo<span class="o">)</span>:002:1&gt;   print 1
+<span class="gp">irb#</span>2<span class="o">(</span>Foo<span class="o">)</span>:003:1&gt; end
+<span class="go">nil
+</span><span class="gp">irb#</span>2<span class="o">(</span>Foo<span class="o">)</span>:004:0&gt; <span class="nb">fg </span>0                      <span class="c"># jobをスイッチ</span>
+<span class="go">nil
+</span><span class="gp">irb(main):004:0&gt;</span><span class="w"> </span><span class="nb">jobs</span>                       <span class="c"># jobのリスト</span>
+<span class="gp">#</span>0-&gt;irb on main <span class="o">(</span><span class="c">#&lt;Thread:0x400fb7e4&gt; : running)</span>
+<span class="gp">#</span>1-&gt;irb#1 on main <span class="o">(</span><span class="c">#&lt;Thread:0x40125d64&gt; : stop)</span>
+<span class="gp">#</span>2-&gt;irb#2 on Foo <span class="o">(</span><span class="c">#&lt;Thread:0x4011d54c&gt; : stop)</span>
+<span class="go">nil
+</span><span class="gp">irb(main):005:0&gt;</span><span class="w"> </span>Foo.instance_methods       <span class="c"># Foo#fooがちゃんと定義さ</span>
+<span class="gp">                                            #</span><span class="w"> </span>れている
+<span class="go">["foo"]
+</span><span class="gp">irb(main):006:0&gt;</span><span class="w"> </span><span class="nb">fg </span>2                       <span class="c"># jobをスイッチ</span>
+<span class="go">nil
+</span><span class="gp">irb#</span>2<span class="o">(</span>Foo<span class="o">)</span>:005:0&gt; def bar                   <span class="c"># Foo#barを定義</span>
+<span class="gp">irb#</span>2<span class="o">(</span>Foo<span class="o">)</span>:006:1&gt;  print <span class="s2">"bar"</span>
+<span class="gp">irb#</span>2<span class="o">(</span>Foo<span class="o">)</span>:007:1&gt; end
+<span class="go">nil
+</span><span class="gp">irb#</span>2<span class="o">(</span>Foo<span class="o">)</span>:010:0&gt;  Foo.instance_methods
+<span class="go">["bar", "foo"]
+</span><span class="gp">irb#</span>2<span class="o">(</span>Foo<span class="o">)</span>:011:0&gt; <span class="nb">fg </span>0
+<span class="go">nil
+</span><span class="gp">irb(main):007:0&gt;</span><span class="w"> </span>f <span class="o">=</span> Foo.new
+<span class="gp">#</span>&lt;Foo:0x4010af3c&gt;
+<span class="gp">irb(main):008:0&gt;</span><span class="w"> </span>irb f                      <span class="c"># Fooのインスタンスでirbを</span>
+<span class="gp">                                            #</span><span class="w"> </span>立ちあげる.
+<span class="gp">irb#</span>3<span class="o">(</span><span class="c">#&lt;Foo:0x4010af3c&gt;):001:0&gt; jobs</span>
+<span class="gp">#</span>0-&gt;irb on main <span class="o">(</span><span class="c">#&lt;Thread:0x400fb7e4&gt; : stop)</span>
+<span class="gp">#</span>1-&gt;irb#1 on main <span class="o">(</span><span class="c">#&lt;Thread:0x40125d64&gt; : stop)</span>
+<span class="gp">#</span>2-&gt;irb#2 on Foo <span class="o">(</span><span class="c">#&lt;Thread:0x4011d54c&gt; : stop)</span>
+<span class="gp">#</span>3-&gt;irb#3 on <span class="c">#&lt;Foo:0x4010af3c&gt; (#&lt;Thread:0x4010a1e0&gt; : running)</span>
+<span class="go">nil
+</span><span class="gp">irb#</span>3<span class="o">(</span><span class="c">#&lt;Foo:0x4010af3c&gt;):002:0&gt; foo         # f.fooの実行</span>
+<span class="go">nil
+</span><span class="gp">irb#</span>3<span class="o">(</span><span class="c">#&lt;Foo:0x4010af3c&gt;):003:0&gt; bar         # f.barの実行</span>
+<span class="go">barnil
+</span><span class="gp">irb#</span>3<span class="o">(</span><span class="c">#&lt;Foo:0x4010af3c&gt;):004:0&gt; kill 1, 2, 3# jobのkill</span>
+<span class="go">nil
+</span><span class="gp">irb(main):009:0&gt;</span><span class="w"> </span><span class="nb">jobs</span>
+<span class="gp">#</span>0-&gt;irb on main <span class="o">(</span><span class="c">#&lt;Thread:0x400fb7e4&gt; : running)</span>
+<span class="go">nil
+</span><span class="gp">irb(main):010:0&gt;</span><span class="w"> </span><span class="nb">exit</span>                       <span class="c"># 終了</span>
+<span class="gp">$</span><span class="w">
+</span></code></pre>
+<h2 >irb で使用可能なコマンド一覧</h2>
+<p>
+この一覧に記述されているコマンドは、irb のプロンプトでレシーバなしで使うことができます。
+</p>
+<p>
+irb のコマンドは、簡単な名前と頭に「irb_」をつけた名前との両方が定義されています。これは、簡単な名前がオーバーライドされた場合にもirb のコマンドが実行できるようにするためです。
+</p>
+<dl>
+<dt><code>exit</code></dt>
+<dt><code>irb_exit</code></dt>
+<dt><code>quit</code></dt>
+<dt><code>irb_quit</code></dt>
+<dd>
+<p>
+irb を終了します。サブ irb で呼び出した場合は、そのサブ irb だけを終了します。
+</p>
+</dd>
+<dt><code>exit!</code></dt>
+<dt><code>irb_exit!</code></dt>
+<dd>
+<p>
+irb を終了したあと、続けて <a href="../method/Kernel/m/exit.html">Kernel?.exit</a> を呼び出してプロセスを終了します。
+</p>
+</dd>
+<dt><code>conf</code></dt>
+<dt><code>context</code></dt>
+<dt><code>irb_context</code></dt>
+<dd>
+<p>
+irb の現在の設定です。<a href="../class/IRB=3a=3aContext.html">IRB::Context</a> オブジェクトです。このメソッドで得た IRB::Context オブジェクトに対してメソッドを呼び出すことで、現在稼働中の irb インタプリタの設定を表示・変更できます。
+</p>
+</dd>
+<dt><code>cwws</code></dt>
+<dt><code>pwws</code></dt>
+<dt><code>irb_cwws</code></dt>
+<dt><code>irb_pwws</code></dt>
+<dt><code>irb_print_working_workspace</code></dt>
+<dt><code>irb_current_working_binding</code></dt>
+<dt><code>irb_print_working_binding</code></dt>
+<dt><code>irb_cwb</code></dt>
+<dt><code>irb_pwb</code></dt>
+<dd>
+<p>
+irb の self を返します。
+</p>
+</dd>
+<dt><code>cws(*obj)</code></dt>
+<dt><code>chws(*obj)</code></dt>
+<dt><code>irb_cws(*obj)</code></dt>
+<dt><code>irb_chws(*obj)</code></dt>
+<dt><code>irb_change_workspace(*obj)</code></dt>
+<dt><code>cb(*obj)</code></dt>
+<dt><code>irb_cb(*obj)</code></dt>
+<dt><code>irb_change_binding(*obj)</code></dt>
+<dd>
+<p>
+irb の self を obj に変更します。
+obj が省略されたときは、
+irb を起動したときの main オブジェクトを self にします。
+</p>
+</dd>
+<dt><code>workspaces</code></dt>
+<dt><code>irb_workspaces</code></dt>
+<dt><code>irb_bindings</code></dt>
+<dt><code>bindings</code></dt>
+<dd>
+<p>
+現在のワークスペースの一覧を返します。
+</p>
+</dd>
+<dt><code>pushws(*obj)</code></dt>
+<dt><code>irb_pushws(*obj)</code></dt>
+<dt><code>irb_push_workspace(*obj)</code></dt>
+<dt><code>irb_push_binding(*obj)</code></dt>
+<dt><code>irb_pushb(*obj)</code></dt>
+<dt><code>pushb(*obj)</code></dt>
+<dd>
+<p>
+UNIX シェルコマンドの pushd と同じです。
+</p>
+</dd>
+<dt><code>popws</code></dt>
+<dt><code>irb_popws</code></dt>
+<dt><code>irb_pop_workspace</code></dt>
+<dt><code>irb_pop_binding</code></dt>
+<dt><code>irb_popb</code></dt>
+<dt><code>popb</code></dt>
+<dd>
+<p>
+UNIX シェルコマンドの popd と同じです。
+</p>
+</dd>
+<dt><code>irb</code></dt>
+<dt><code>irb(obj)</code></dt>
+<dd>
+<p>
+新しいサブ irb インタプリタを起動します。オブジェクト obj が指定された時はその obj を self にします。
+</p>
+</dd>
+<dt><code>jobs</code></dt>
+<dt><code>irb_jobs</code></dt>
+<dd>
+<p>
+サブ irb のリストを返します。
+</p>
+</dd>
+<dt><code>fg(n)</code></dt>
+<dt><code>irb_fg(n)</code></dt>
+<dd>
+<p>
+n で指定したサブ irb に移動します。
+n は以下のいずれかの値で指定します。
+</p>
+<pre class="highlight text"><code>  * irb インタプリタ番号
+  * irb オブジェクト
+  * スレッド ID
+  * 各インタプリタの self (「irb(obj)」で起動した時の obj)
+</code></pre>
+</dd>
+<dt><code>kill(n)</code></dt>
+<dt><code>irb_kill(n)</code></dt>
+<dd>
+<p>
+n で指定したサブ irb を停止します。
+n は以下のいずれかの値で指定します。
+</p>
+<pre class="highlight text"><code>  * irb インタプリタ番号
+  * irb オブジェクト
+  * スレッド ID
+  * 各インタプリタの self (「irb(obj)」で起動した時の obj)
+</code></pre>
+</dd>
+<dt><code>source(path)</code></dt>
+<dt><code>irb_source(path)</code></dt>
+<dd>
+<p>
+現在の irb インタプリタ上で、
+Ruby スクリプト path を評価します。
+</p>
+<p>
+path の内容を irb で一行ずつタイプしたかのように、irb 上で一行ずつ評価されます。<a href="../method/Kernel/v/=22.html">$&quot;</a> は更新されず、何度でも実行し直す事ができます。
+</p>
+<p>
+source という名前は UNIX シェルの source コマンドに由来します。
+</p>
+</dd>
+<dt><code>irb_load(path, prev = nil)</code></dt>
+<dd>
+<p>
+Ruby の load の irb 版です。ファイル path を Ruby スクリプトとみなし、現在の irb インタプリタ上で実行します。ただし、prev に true を指定した場合は実行は内部的に生成される無名モジュール上で行われ、グローバルな名前空間を汚染しません。
+</p>
+<p>
+<a href="../method/Kernel/m/load.html">Kernel?.load</a> と異なり、path の内容を irb で一行ずつタイプしたかのように、irb 上で一行ずつ評価されます。
+</p>
+</dd>
+<dt><code>irb_require(path)</code></dt>
+<dd>
+<p>
+Ruby の require の irb 版です。ファイル path を現在の irb インタプリタ上で実行します。
+</p>
+<p>
+path に Ruby スクリプトを指定した場合は、<a href="../method/Kernel/m/require.html">Kernel?.require</a> と異なり、path の内容を irb で一行ずつタイプしたかのように、irb 上で一行ずつ評価されます。require に成功した場合は true を、そうでない場合は
+false を返します。
+</p>
+<p>
+拡張ライブラリ(*.so,*.o,*.dll など)を指定した場合は単純に require されます。
+</p>
+</dd>
+<dt><code>help</code></dt>
+<dt><code>irb_help</code></dt>
+<dd>
+<p>
+使用できるコマンドとヘルパーメソッドの一覧を表示します。
+<code>help ls</code> のようにコマンド名を指定すると、そのコマンドの説明を表示します。
+</p>
+</dd>
+<dt><code>show_doc(*names)</code></dt>
+<dt><code>irb_show_doc(*names)</code></dt>
+<dt><code>ri(*names)</code></dt>
+<dd>
+<p>
+RI から Ruby のドキュメントを参照します。
+<code>show_doc String#match</code> のようにメソッド名などを指定します。指定しなかった場合は、RI を対話的なモードで起動します。
+</p>
+</dd>
+<dt><code>show_cmds</code></dt>
+<dd>
+<p>
+使用できるコマンドの一覧を表示します。
+</p>
+</dd>
+<dt><code>ls</code></dt>
+<dt><code>irb_ls</code></dt>
+<dd>
+<p>
+オブジェクトのメソッド・定数・変数を一覧表示します。
+<code>ls obj</code> のようにオブジェクトを指定します。省略した場合は <code>self</code> が対象です。
+<code>ls obj -g パターン</code> のように <code>-g</code> を指定すると、出力をパターンで絞り込めます。
+</p>
+</dd>
+<dt><code>show_source</code></dt>
+<dt><code>irb_show_source</code></dt>
+<dt><code>$</code></dt>
+<dd>
+<p>
+メソッド・クラス・モジュール・定数のソースコードを表示します。
+<code>show_source Foo#bar</code> や <code>show_source Foo</code> のように指定します。
+<code>-s</code> を付けるとスーパークラス側の定義を表示し、<code>-ss</code> のように重ねるとさらに上位の定義を表示します。
+</p>
+</dd>
+<dt><code>whereami</code></dt>
+<dt><code>irb_whereami</code></dt>
+<dt><code>@</code></dt>
+<dd>
+<p>
+<code>binding.irb</code> を呼び出した位置の周辺のソースコードをもう一度表示します。
+</p>
+</dd>
+<dt><code>edit</code></dt>
+<dt><code>irb_edit</code></dt>
+<dd>
+<p>
+ファイルをエディタで開きます。
+<code>edit foo.rb</code> のようにファイル名を指定するほか、<code>edit Foo#bar</code> のようにメソッドや定数を指定すると、その定義があるファイルを開きます。省略した場合は、現在のコンテキストが定義されているファイルを開きます。エディタは環境変数 <code>EDITOR</code> で指定します。
+<code>VISUAL</code> が設定されている場合は、<code>VISUAL</code> が優先されます。
+</p>
+</dd>
+<dt><code>history</code></dt>
+<dt><code>irb_history</code></dt>
+<dt><code>hist</code></dt>
+<dd>
+<p>
+入力履歴を表示します。<code>history -g パターン</code> のように <code>-g</code> を指定すると、パターンに一致する履歴だけを表示します。
+</p>
+</dd>
+<dt><code>cd</code></dt>
+<dd>
+<p>
+指定したオブジェクトをワークスペースのスタックに積みます(<code>pushws</code> に相当)。
+<code>cd ..</code> で一つ前のワークスペースに戻り(<code>popws</code> に相当)、引数なしの <code>cd</code> で最初のワークスペースまで戻ります。
+</p>
+</dd>
+<dt><code>copy</code></dt>
+<dd>
+<p>
+式の実行結果の <code>inspect</code> をクリップボードにコピーします。式を省略した場合は、直前の実行結果(<code>_</code>)をコピーします。コピーに使うプログラムは <code>:COPY_COMMAND</code> で変更できます。
+</p>
+</dd>
+<dt><code>measure</code></dt>
+<dt><code>irb_measure</code></dt>
+<dd>
+<p>
+式の実行時間を計測するモードを有効にします。<code>measure :off</code> で無効にします。計測方法は <code>IRB.conf[:MEASURE_PROC]</code> で追加できます。
+</p>
+</dd>
+<dt><code>irb_info</code></dt>
+<dd>
+<p>
+Ruby と irb のバージョンなど、irb の情報を表示します。
+</p>
+</dd>
+<dt><code>disable_irb</code></dt>
+<dt><code>irb_disable_irb</code></dt>
+<dd>
+<p>
+現在の irb を終了し、以降の <code>binding.irb</code> の呼び出しを何もしないようにします。
+</p>
+</dd>
+<dt><code>debug</code></dt>
+<dt><code>irb_debug</code></dt>
+<dd>
+<p>
+<a href="../library/debug.html">debug</a> (debug gem) のデバッガを起動します。
+<code>binding.irb</code> から起動した irb でのみ使え、debug gem がインストールされている必要があります。
+</p>
+</dd>
+<dt><code>break</code></dt>
+<dt><code>irb_break</code></dt>
+<dt><code>catch</code></dt>
+<dt><code>irb_catch</code></dt>
+<dt><code>next</code></dt>
+<dt><code>irb_next</code></dt>
+<dt><code>delete</code></dt>
+<dt><code>irb_delete</code></dt>
+<dt><code>step</code></dt>
+<dt><code>irb_step</code></dt>
+<dt><code>continue</code></dt>
+<dt><code>irb_continue</code></dt>
+<dt><code>finish</code></dt>
+<dt><code>irb_finish</code></dt>
+<dt><code>backtrace</code></dt>
+<dt><code>bt</code></dt>
+<dt><code>irb_backtrace</code></dt>
+<dt><code>info</code></dt>
+<dt><code>irb_debug_info</code></dt>
+<dd>
+<p>
+デバッガを起動し、debug gem の同名のコマンドを実行します。
+<code>debug</code> コマンドと同様、<code>binding.irb</code> から起動した irb でのみ使えます。
+</p>
+</dd>
+</dl>
+<h2 id='extend_irb'>irb の拡張</h2>
+<p>
+ライブラリや .irbrc から、独自のコマンドやヘルパーメソッドを irb に追加できます。
+</p>
+<p>
+コマンドは <code>ls -g pattern</code> のように、シェルのコマンドに似た形で使うものです。
+Ruby の構文として正しくない引数も受け取れます。ヘルパーメソッドは <code>my_helper(&quot;foo&quot;).upcase</code> のように、Ruby のメソッドとして使うものです。どちらにするか迷った場合は、コマンドを選んでください。
+</p>
+<h3 >コマンドの登録</h3>
+<p>
+<code>IRB::Command::Base</code> を継承したクラスを作り、<code>IRB::Command.register</code> でコマンド名と一緒に登録します。
+<code>execute</code> は、コマンド名の後ろに続く入力を 1 つの文字列として受け取ります。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s2">"</span><span class="s2">irb/command</span><span class="s2">"</span>
+
+<span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">Greet</span> <span class="o">&lt;</span> <span class="no">IRB</span><span class="o">::</span><span class="no">Command</span><span class="o">::</span><span class="no">Base</span>
+  category <span class="s2">"</span><span class="s2">Greeting</span><span class="s2">"</span>
+  description <span class="s2">"</span><span class="s2">Greets the user</span><span class="s2">"</span>
+  help_message <span class="no">&lt;&lt;~HELP</span>
+    <span class="sh">Greets the user with the given name.
+</span><span class="sh">
+</span>    <span class="sh">Usage: greet &lt;name&gt;
+</span><span class="no">  HELP
+</span>
+  <span class="k">def</span> <span class="nf">execute</span><span class="p">(</span>arg<span class="p">)</span>
+    <span class="nb">puts</span> <span class="s2">"</span><span class="s2">Hello! </span><span class="si">#{</span><span class="n">arg</span><span class="si">}</span><span class="s2">"</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="no">IRB</span><span class="o">::</span><span class="no">Command</span><span class="p">.</span><span class="nf">register</span><span class="p">(</span><span class="ss">:greet</span>, <span class="no">Greet</span><span class="p">)</span>
+</code></pre>
+<p>
+irb を起動する前にこのコードが読み込まれていれば、<code>greet Stan</code> のように使えます。
+<code>category</code> と <code>description</code> は <code>help</code> コマンドの一覧に表示され、<code>help_message</code> は <code>help greet</code> で表示されます。
+</p>
+<h3 >ヘルパーメソッドの登録</h3>
+<p>
+<code>IRB::HelperMethod::Base</code> を継承したクラスを作り、<code>IRB::HelperMethod.register</code> でメソッド名と一緒に登録します。ヘルパーメソッドは Ruby のメソッドとして呼び出され、<code>execute</code> の引数にはその呼び出しの引数がそのまま渡されます。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s2">"</span><span class="s2">irb/helper_method</span><span class="s2">"</span>
+
+<span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">MyHelper</span> <span class="o">&lt;</span> <span class="no">IRB</span><span class="o">::</span><span class="no">HelperMethod</span><span class="o">::</span><span class="no">Base</span>
+  description <span class="s2">"</span><span class="s2">This is a test helper</span><span class="s2">"</span>
+
+  <span class="k">def</span> <span class="nf">execute</span><span class="p">(</span>arg, <span class="ss">kwarg:</span><span class="p">)</span>
+    <span class="s2">"</span><span class="s2">arg: </span><span class="si">#{</span><span class="n">arg</span><span class="si">}</span><span class="s2">, kwarg: </span><span class="si">#{</span><span class="n">kwarg</span><span class="si">}</span><span class="s2">"</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="no">IRB</span><span class="o">::</span><span class="no">HelperMethod</span><span class="p">.</span><span class="nf">register</span><span class="p">(</span><span class="ss">:my_helper</span>, <span class="no">MyHelper</span><span class="p">)</span>
+</code></pre>
+<p>
+irb を起動する前にこのコードが読み込まれていれば、<code>my_helper(&quot;foo&quot;, kwarg: &quot;bar&quot;).upcase</code> のように使えます。登録したヘルパーメソッドは <code>help</code> コマンドの一覧にも表示されます。
+</p>
+<h2 >システム変数</h2>
+<dl>
+<dt><code>_</code></dt>
+<dd>
+<p>
+直前の式の実行結果です。
+</p>
+<span class="caption">例</span>
+<pre class="highlight console"><code><span class="gp">  $</span><span class="w"> </span>irb
+<span class="gp">  irb(main):001:0&gt;</span><span class="w"> </span>10
+<span class="gp">  =&gt;</span><span class="w"> </span>10
+<span class="gp">  irb(main):002:0&gt;</span><span class="w"> </span>2<span class="k">**</span>32
+<span class="gp">  =&gt;</span><span class="w"> </span>4294967296
+<span class="gp">  irb(main):003:0&gt;</span><span class="w"> </span>_
+<span class="gp">  =&gt;</span><span class="w"> </span>4294967296
+<span class="gp">  irb(main):004:0&gt;</span><span class="w"> </span>_ - 2<span class="k">**</span>31
+<span class="gp">  =&gt;</span><span class="w"> </span>2147483648
+<span class="gp">  irb(main):005:0&gt;</span><span class="w">
+</span></code></pre>
+</dd>
+<dt><code>__</code></dt>
+<dd>
+<p>
+実行結果の履歴です。
+__[lineno] で、lineno 行で実行した結果を得られます。
+lineno が負の時は、最新の結果から -lineno 行だけ前の結果を得られます。
+</p>
+<p>
+この変数はデフォルトでは使えません。この変数を使用するには、あらかじめ .irbrc などで
+conf.eval_history の値を指定しておかなければいけません。
+</p>
+<span class="caption">例</span>
+<pre class="highlight console"><code><span class="gp">  $</span><span class="w"> </span>irb
+<span class="gp">  irb(main):001:0&gt;</span><span class="w"> </span>conf.eval_history <span class="o">=</span> 100
+<span class="gp">  =&gt;</span><span class="w"> </span>100
+<span class="gp">  irb(main):002:0&gt;</span><span class="w"> </span>1 + 2
+<span class="gp">  =&gt;</span><span class="w"> </span>3
+<span class="gp">  irb(main):003:0&gt;</span><span class="w"> </span><span class="s1">'hoge'</span> + <span class="s1">'foo'</span>
+<span class="gp">  =&gt;</span><span class="w"> </span><span class="s2">"hogefoo"</span>
+<span class="gp">  irb(main):004:0&gt;</span><span class="w"> </span>__[2]
+<span class="gp">  =&gt;</span><span class="w"> </span>3
+<span class="gp">  irb(main):005:0&gt;</span><span class="w"> </span>__[3]
+<span class="gp">  =&gt;</span><span class="w"> </span><span class="s2">"hogefoo"</span>
+<span class="gp">  irb(main):006:0&gt;</span><span class="w"> </span>__[-1]
+<span class="gp">  =&gt;</span><span class="w"> </span><span class="s2">"hogefoo"</span>
+<span class="gp">  irb(main):007:0&gt;</span><span class="w">
+</span></code></pre>
+</dd>
+</dl>
+<h2 >使用上の制限</h2>
+<p>
+irbは、 評価できる時点(式が閉じた時点)での逐次実行を行ないます。したがって、 Rubyを直接使った時と若干異なる動作を行なう場合があります。
+</p>
+<p>
+現在明らかになっている問題点を説明します。
+</p>
+<h3 >ローカル変数の宣言</h3>
+<p>
+以下のコードは、 Ruby スクリプトとして実行するとエラーになりません。
+</p>
+<pre class="highlight ruby"><code><span class="nb">eval</span> <span class="s2">"</span><span class="s2">foo</span><span class="s2">"</span>
+foo <span class="o">=</span> <span class="mi">0</span>
+</code></pre>
+<p>
+ところが、 irb ではエラーになります。
+</p>
+<pre class="highlight irb"><code><span class="gp">irb(main):001:0&gt;</span><span class="w"> </span><span class="nb">eval</span> <span class="s2">"foo"</span>
+<span class="go">NameError (undefined local variable or method 'foo' for main)
+</span><span class="gp">irb(main):002:0&gt;</span><span class="w"> </span><span class="n">foo</span> <span class="o">=</span> <span class="mi">0</span>
+</code></pre>
+<p>
+この違いは、Ruby スクリプト と irb の構文解析のタイミングの差に起因します。 Ruby は最初にスクリプト全体を解析して、宣言されているローカル変数を定義し、コードを評価します。それに対し、irb は式が完結して実行可能になった時点で評価します。上記の Ruby スクリプトの例では、2行目に
+</p>
+<pre class="highlight ruby"><code>foo <span class="o">=</span> <span class="mi">0</span>
+</code></pre>
+<p>
+が宣言されているため、スクリプト全体を解析するとローカル変数 foo が定義されます。そのため1行目の eval &quot;foo&quot; で NameError になりません。
+</p>
+<p>
+irb の場合は1行目に入力した eval &quot;foo&quot; が実行可能になった時点で評価されます。その時点ではローカル変数 foo は宣言されていないため、 NameError になります。
+</p>
+<p>
+Ruby と irb の動作の違いをなくしたい場合は、 irb では以下のように式を begin 〜 end でくくって入力してください。
+</p>
+<pre class="highlight irb"><code><span class="gp">irb(main):001:1*</span><span class="w"> </span><span class="k">begin</span>
+<span class="gp">irb(main):002:1*</span><span class="w">   </span><span class="nb">eval</span> <span class="s2">"foo"</span>
+<span class="gp">irb(main):003:1*</span><span class="w">   </span><span class="n">foo</span> <span class="o">=</span> <span class="mi">42</span>
+<span class="gp">irb(main):004:0&gt;</span><span class="w"> </span><span class="k">end</span>
+</code></pre>
+<h3 >ヒアドキュメント</h3>
+<p>
+現在のところヒアドキュメントの実装は不完全です。
+</p>
+<h3 >シンボル</h3>
+<p>
+irb はシンボルであるかどうかの判断を間違えることがあります。具体的には、式が完了しているのに継続行と見なすことがあります。
+</p>
+<h2 id='history'>履歴の保存</h2>
+<p>
+デフォルトで実行結果の履歴1000件がファイルに保存されます。保存先は $XDG_CONFIG_HOME/irb/irb_history (Ruby 2.7.2 以降かつ $XDG_CONFIG_HOME が定義されている場合) か ~/.irb_history です。
+</p>
+<p>
+もし履歴を保存したくない場合は、.irbrc で以下のように指定します。
+</p>
+<pre class="highlight ruby"><code><span class="no">IRB</span><span class="p">.</span><span class="nf">conf</span><span class="p">[</span><span class="ss">:SAVE_HISTORY</span><span class="p">]</span> <span class="o">=</span> <span class="k">nil</span>
+</code></pre>
+<p>
+履歴ファイルの名前は IRB.conf[:HISTORY_FILE] で指定できます。
+</p>
+<h2 id='inspect_mode'>実行結果の出力方式</h2>
+<p>
+irb のプロンプト中では conf.inspect_mode で、.irbrc 中では
+IRB.conf[:INSPECT_MODE] に以下のいずれかの値を設定する事で、結果出力の方式を変更する事ができます。
+</p>
+<dl>
+<dt><code>false, :to_s, :raw</code></dt>
+<dd>
+<p>
+出力結果を to_s したものを表示します。
+</p>
+</dd>
+<dt><code>true, :p, :inspect</code></dt>
+<dd>
+<p>
+出力結果を inspect したものを表示します。
+</p>
+</dd>
+<dt><code>:pp, :pretty_inspect</code></dt>
+<dd>
+<p>
+出力結果を pretty_inspect したものを表示します。
+</p>
+</dd>
+<dt><code>:yaml, :YAML</code></dt>
+<dd>
+<p>
+出力結果を YAML 形式にしたものを表示します。
+</p>
+</dd>
+<dt>:marshal, :Marshal, :MARSHAL, <a href="../class/Marshal.html">Marshal</a></dt>
+<dd>
+<p>
+出力結果を <a href="../method/Marshal/m/dump.html">Marshal?.dump</a> したものを表示します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight console"><code><span class="gp">$</span><span class="w"> </span>irb
+<span class="gp">irb(main):001:0&gt;</span><span class="w"> </span>conf.inspect_mode <span class="o">=</span> :yaml
+<span class="gp">irb(main):002:0&gt;</span><span class="w"> </span>:foo <span class="c"># =&gt; --- :foo</span>
+</code></pre>
+</dd>
+</dl>
+<p>
+また、irb の起動時に --inspect オプションを指定する事でも同様の設定を行えます。
+</p>
+<pre class="highlight console"><code><span class="gp">$</span><span class="w"> </span>irb <span class="nt">--inspect</span> <span class="o">[</span>raw|p|pp|yaml|marshal|...]
+</code></pre>
+<p>
+上記以外にも独自の出力方式を追加する事ができます。詳しくは
+<a href="../method/IRB=3a=3aInspector/s/def_inspector.html">IRB::Inspector.def_inspector</a> を参照してください。
+</p>
+
+
+<h2>クラス</h2>
+<table class="entries libraries">
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/IRB=3a=3aContext.html">IRB::Context</a>
+</td>
+<td class="description"><p>
+irb の設定を扱うためのクラスです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/IRB=3a=3aInputMethod.html">IRB::InputMethod</a>
+</td>
+<td class="description"><p>
+抽象的な入力を表すクラスです。ライブラリ内部で使用します。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 1.0em;">
+<span style="display:none">&nbsp;</span>
+<a href="../class/IRB=3a=3aFileInputMethod.html">IRB::FileInputMethod</a>
+</td>
+<td class="description"><p>
+ファイルからの入力を表すクラスです。ライブラリ内部で使用します。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 1.0em;">
+<span style="display:none">&nbsp;</span>
+<a href="../class/IRB=3a=3aStdioInputMethod.html">IRB::StdioInputMethod</a>
+</td>
+<td class="description"><p>
+標準入力を表すクラスです。ライブラリ内部で使用します。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 2.0em;">
+<span style="display:none">&nbsp;&nbsp;</span>
+<a href="../class/IRB=3a=3aReadlineInputMethod.html">IRB::ReadlineInputMethod</a>
+</td>
+<td class="description"><p>
+readline を用いた標準入力からの入力を表すクラスです。ライブラリ内部で使用します。
+<a href="../library/readline.html">readline</a> の require に失敗した場合は、<a href="../class/Reline.html">Reline</a> が代わりに使われます。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 2.0em;">
+<span style="display:none">&nbsp;&nbsp;</span>
+<a href="../class/IRB=3a=3aRelineInputMethod.html">IRB::RelineInputMethod</a>
+</td>
+<td class="description"><p>
+<a href="../library/reline.html">reline</a> を用いた標準入力からの入力を表すクラスです。ライブラリ内部で使用します。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/IRB=3a=3aIrb.html">IRB::Irb</a>
+</td>
+<td class="description"><p>
+irb インタプリタのメインルーチンです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/IRB=3a=3aWorkSpace.html">IRB::WorkSpace</a>
+</td>
+<td class="description"><p>
+irb 中で self を表すためのクラスです。
+</p>
+</td>
+</tr>
+
+</table>
+
+<h2>モジュール</h2>
+<table class="entries libraries">
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/IRB.html">IRB</a>
+</td>
+<td class="description"><p>
+irb のメインモジュールです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/IRB=3a=3aInputCompletor.html">IRB::InputCompletor</a>
+</td>
+<td class="description"><p>
+irb の completion 機能を提供するモジュールです。ユーザがこのモジュールを直接使用することはありません。
+</p>
+</td>
+</tr>
+
+</table>
+
+<h2>例外クラス</h2>
+<table class="entries libraries">
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/IRB=3a=3aAbort.html">IRB::Abort</a>
+</td>
+<td class="description"><p>
+実行中の処理を中断する時に発生させる例外クラスです。
+</p>
+</td>
+</tr>
+
+</table>
+
+
+<h2>同時にrequireされるライブラリ</h2>
+<table class="entries libraries">
+
+<tr>
+<td class="signature"><a href="../library/io=2fconsole.html">io/console</a></td>
+<td class="description"><p>
+端末上の入出力を制御するための機能を <a href="../class/IO.html">IO</a> に追加するためのライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fcolor.html">irb/color</a></td>
+<td class="description"><p>
+irb の出力の色付け(シンタックスハイライト)を行うためのサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fcompletion.html">irb/completion</a></td>
+<td class="description"><p>
+irb の completion 機能を提供するライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fcontext.html">irb/context</a></td>
+<td class="description"><p>
+irb の設定を扱うためのサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fdebug.html">irb/debug</a></td>
+<td class="description"><p>
+<a href="../library/debug.html">debug</a> ライブラリと連携して、irb からデバッガを起動するためのサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fdefault_commands.html">irb/default_commands</a></td>
+<td class="description"><p>
+irb で使用可能なコマンド(<code>show_source</code>・<code>ls</code> など)の定義を一括で読み込むためのサブライブラリです。Ruby 3.3 までの <code>irb/extend-command</code> に代わるものです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2feaster=2degg.html">irb/easter-egg</a></td>
+<td class="description"><p>
+irb のイースターエッグ(Ruby のロゴのアスキーアート表示・アニメーション)を実装するサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fhistory.html">irb/history</a></td>
+<td class="description"><p>
+irb の入力履歴のファイルへの保存・読み込みを提供するサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2finit.html">irb/init</a></td>
+<td class="description"><p>
+irb の初期化をするためのライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2finput=2dmethod.html">irb/input-method</a></td>
+<td class="description"><p>
+irb が入力を扱うためのサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2flocale.html">irb/locale</a></td>
+<td class="description"><p>
+ライブラリ内部で使用します。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fpager.html">irb/pager</a></td>
+<td class="description"><p>
+irb の長い出力を <code>less</code> などの外部ページャで表示するためのサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fruby=2dlex.html">irb/ruby-lex</a></td>
+<td class="description"><p>
+Ruby のソースコードを字句解析するためのサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fstartup_message.html">irb/startup_message</a></td>
+<td class="description"><p>
+irb の起動時のメッセージ(バージョン表記と使い方のヒント)を表示するためのサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fstatement.html">irb/statement</a></td>
+<td class="description"><p>
+irb に入力されたひとつの文(式・irb のコマンド)を表すオブジェクトを提供するサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fversion.html">irb/version</a></td>
+<td class="description"><p>
+<a href="../library/irb.html">irb</a> ライブラリのバージョンを定義したサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fworkspace.html">irb/workspace</a></td>
+<td class="description"><p>
+irb 中で self を扱うためのサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fws=2dfor=2dcase=2d2.html">irb/ws-for-case-2</a></td>
+<td class="description"><p>
+ライブラリ内部で使用します。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/pathname.html">pathname</a></td>
+<td class="description"><p>
+パス名をオブジェクト指向らしく扱うためのライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/prism.html">prism</a></td>
+<td class="description"><p>
+Ruby プログラムを解析するための、エラー耐性のあるパーサライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/reline.html">reline</a></td>
+<td class="description"><p>
+GNU Readline 互換の行編集機能を純 Ruby で実装したライブラリです。
+</p>
+</td>
+</tr>
+
+</table>
+
+<h2>サブライブラリ</h2>
+<table class="entries libraries">
+
+<tr>
+<td class="signature"><a href="../library/irb=2fext=2fchange=2dws.html">irb/ext/change-ws</a></td>
+<td class="description"><p>
+<a href="../class/IRB=3a=3aContext.html">IRB::Context</a> に irb 中での self を管理する機能を提供するサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fext=2feval_history.html">irb/ext/eval_history</a></td>
+<td class="description"><p>
+<a href="../class/IRB=3a=3aContext.html">IRB::Context</a> に実行結果の履歴を保持する機能を提供するサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fext=2floader.html">irb/ext/loader</a></td>
+<td class="description"><p>
+load または require 時の irb のファイル読み込み機能(irb_load、
+irb_require)を定義するサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fext=2fmulti=2dirb.html">irb/ext/multi-irb</a></td>
+<td class="description"><p>
+irb 中で複数の独立した irb を扱えるようにするためのサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fext=2ftracer.html">irb/ext/tracer</a></td>
+<td class="description"><p>
+irb への入力を評価する時に tracer gem を使用してトレース出力を行う機能を提供するサブライブラリです。tracer は Ruby 3.1 で標準添付ライブラリから削除されたため、使用するには tracer gem のインストールが必要です。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fext=2fuse=2dloader.html">irb/ext/use-loader</a></td>
+<td class="description"><p>
+load または require 時に irb のファイル読み込み機能(irb_load、
+irb_require)を使うように設定する機能を提供するサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fext=2fworkspaces.html">irb/ext/workspaces</a></td>
+<td class="description"><p>
+<a href="../class/IRB=3a=3aContext.html">IRB::Context</a> に irb 中での self を管理する機能を提供するサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fframe.html">irb/frame</a></td>
+<td class="description"><p>
+現在実行中のフレーム情報を取り扱うためのサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fhelp.html">irb/help</a></td>
+<td class="description"><p>
+irb コマンドのヘルプを表示するためのライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2finspector.html">irb/inspector</a></td>
+<td class="description"><p>
+irb コマンドで実行結果の出力方式(inspect_mode)を定義するためのサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fnotifier.html">irb/notifier</a></td>
+<td class="description"><p>
+ライブラリ内部で使用します。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2foutput=2dmethod.html">irb/output-method</a></td>
+<td class="description"><p>
+irb が出力を扱うためのサブライブラリです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fslex.html">irb/slex</a></td>
+<td class="description"><p>
+(uninitialized)
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature"><a href="../library/irb=2fxmp.html">irb/xmp</a></td>
+<td class="description"><p>
+Ruby のソースコードとその実行結果を、行ごとに交互に表示するためのライブラリです。irb を実行しなくても、使用することが出来ます。
+</p>
+</td>
+</tr>
+
+</table>
+
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/irb.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

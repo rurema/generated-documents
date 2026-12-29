@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/library/fiddle=2ftypes.html">
+
+<title>library fiddle/types (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="C の型の別名を定義するライブラリです。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/fiddle=2ftypes.html","name":"fiddle/typesライブラリ","position":3}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        fiddle/typesライブラリ
+      </li>
+    </ol>
+  </nav>
+
+<h1>library fiddle/types</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/types.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+<h2>要約</h2>
+<p>
+C の型の別名を定義するライブラリです。
+</p>
+<p>
+<a href="../class/Fiddle=3a=3aWin32Types.html">Fiddle::Win32Types</a> や <a href="../class/Fiddle=3a=3aBasicTypes.html">Fiddle::BasicTypes</a> を <a href="../method/Module/i/include.html">Module#include</a> することで、<a href="../method/Fiddle=3a=3aImporter/i/extern.html">Fiddle::Importer#extern</a> や <a href="../method/Fiddle=3a=3aImporter/i/struct.html">Fiddle::Importer#struct</a> で利用できる型が増えます。内部で <a href="../method/Fiddle=3a=3aImporter/i/typealias.html">Fiddle::Importer#typealias</a> を呼び出しています。
+</p>
+<p>
+実装の問題があるため、 <a href="../method/Fiddle=3a=3aImporter/i/dlload.html">Fiddle::Importer#dlload</a> を呼びだしてから
+include してください。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'fiddle/import'</span>
+<span class="nb">require</span> <span class="s1">'fiddle/types'</span>
+  
+<span class="k">module</span> <span class="nn">M</span>
+  <span class="nb">extend</span> <span class="no">Fiddle</span><span class="o">::</span><span class="no">Importer</span>
+  dlload <span class="s2">"</span><span class="s2">libc.so.6</span><span class="s2">"</span> <span class="c1"># include の前に dlload を呼ぶ
+</span>  include <span class="no">Fiddle</span><span class="o">::</span><span class="no">BasicTypes</span>
+<span class="k">end</span>
+  
+<span class="c1"># uint は Fiddle::BasicTypes によって定義された型で、unsigned int の別名
+</span><span class="nb">p</span><span class="p">(</span><span class="no">M</span><span class="p">.</span><span class="nf">sizeof</span><span class="p">(</span><span class="s2">"</span><span class="s2">uint</span><span class="s2">"</span><span class="p">)</span> <span class="o">==</span> <span class="no">M</span><span class="p">.</span><span class="nf">sizeof</span><span class="p">(</span><span class="s2">"</span><span class="s2">unsigned int</span><span class="s2">"</span><span class="p">)</span><span class="p">)</span>
+</code></pre>
+
+
+<h2>モジュール</h2>
+<table class="entries libraries">
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/Fiddle=3a=3aBasicTypes.html">Fiddle::BasicTypes</a>
+</td>
+<td class="description"><p>
+よく使われる型の別名を定義するモジュールです。
+</p>
+</td>
+</tr>
+
+<tr>
+<td class="signature" style="text-indent: 0.0em;">
+<span style="display:none"></span>
+<a href="../class/Fiddle=3a=3aWin32Types.html">Fiddle::Win32Types</a>
+</td>
+<td class="description"><p>
+Windows 用の型の別名を定義するモジュールです。
+</p>
+</td>
+</tr>
+
+</table>
+
+
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/types.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

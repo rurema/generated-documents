@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/class/RubyVM=3a=3aYJIT.html">
+
+<title>module RubyVM::YJIT (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="YJIT (Yet Another Ruby JIT) の制御・情報取得のためのモジュールです。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/_builtin.html","name":"組み込みライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/RubyVM=3a=3aYJIT.html","name":"RubyVM::YJITモジュール","position":4}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../library/_builtin.html">組み込みライブラリ</a>
+      </li>
+      <li>
+        RubyVM::YJITモジュール
+      </li>
+    </ol>
+  </nav>
+
+<h1>module RubyVM::YJIT</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__YJIT.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+  <nav>
+    クラス・モジュールの継承リスト:
+    <ol class="inline-ancestors-list">
+      
+      <li>
+        RubyVM::YJIT
+      </li>
+    </ol>
+  </nav>
+
+
+
+
+
+
+
+
+
+
+
+<h2>要約</h2>
+<p>
+YJIT (Yet Another Ruby JIT) の制御・情報取得のためのモジュールです。
+</p>
+<p>
+YJIT は CRuby に組み込まれた JIT (Just-in-time compiler) コンパイラで、
+Ruby 3.1 で実験的機能として導入されました(<a class="external" href="https://bugs.ruby-lang.org/issues/18229">[feature#18229]</a>)。
+Ruby 3.2 で「実験的」の位置づけが外れ、Ruby 3.3 では実行時に有効化する
+<a href="../method/RubyVM=3a=3aYJIT/s/enable.html">RubyVM::YJIT.enable</a> が追加されるなど、以降のバージョンでも統計収集(<code>--yjit-stats</code>)やコンパイルログ(<code>--yjit-log</code>)まわりの機能追加が続いています。
+</p>
+<p>
+有効化するには以下のいずれかの方法を使います。
+</p>
+<ul>
+<li>コマンドラインオプション <code>--yjit</code></li>
+<li>環境変数 <code>RUBY_YJIT_ENABLE</code></li>
+<li>(Ruby 3.3 以降) <a href="../method/RubyVM=3a=3aYJIT/s/enable.html">RubyVM::YJIT.enable</a> による実行時の有効化</li>
+</ul>
+<p>
+このモジュールは、YJIT が対応していないプラットフォームでは定義されないことがあります。
+</p>
+<p>
+なお、Ruby 4.0 で導入された新しい JIT コンパイラである ZJIT は
+<a href="../class/RubyVM=3a=3aZJIT.html">RubyVM::ZJIT</a> という別のモジュールで提供されており、
+<code>RubyVM::YJIT</code> とは別物です。
+</p>
+
+
+
+<h2>目次</h2>
+<dl>
+
+<dt>特異メソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#S_CODE_GC">code_gc</a></li>
+
+<li><a href="#S_DUMP_EXIT_LOCATIONS">dump_exit_locations</a></li>
+
+<li><a href="#S_ENABLE">enable</a></li>
+
+<li><a href="#S_ENABLED--3F">enabled?</a></li>
+
+<li><a href="#S_LOG">log</a></li>
+
+<li><a href="#S_LOG_ENABLED--3F">log_enabled?</a></li>
+
+<li><a href="#S_MAX_COMPILE_TIME_NS">max_compile_time_ns</a></li>
+
+<li><a href="#S_MAX_COMPILE_TIME_NS--3D">max_compile_time_ns=</a></li>
+
+<li><a href="#S_RESET_STATS--21">reset_stats!</a></li>
+
+<li><a href="#S_RUNTIME_STATS">runtime_stats</a></li>
+
+<li><a href="#S_STATS_ENABLED--3F">stats_enabled?</a></li>
+
+<li><a href="#S_STATS_STRING">stats_string</a></li>
+
+<li><a href="#S_TOTAL_COMPILE_TIME_NS">total_compile_time_ns</a></li>
+
+</ul>
+</dd>
+
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+<h2>特異メソッド</h2>
+<dl>
+
+<dt class="method-heading" id="S_CODE_GC"><code>code_gc -&gt; nil</code><span class="method-since-badge">Ruby 3.2 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aYJIT/s/code_gc.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/RubyVM/YJIT.html#method-c-code_gc">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__YJIT.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; void</code></dt>
+<dd class="method-description">
+<p>
+コンパイル済みのコードを破棄してメモリを解放します。以降、必要に応じて再度コンパイルが行われます。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_DUMP_EXIT_LOCATIONS"><code>dump_exit_locations(filename) -&gt; Integer</code><span class="method-since-badge">Ruby 3.2 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aYJIT/s/dump_exit_locations.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/RubyVM/YJIT.html#method-c-dump_exit_locations">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__YJIT.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(untyped filename) &rarr; void</code></dt>
+<dd class="method-description">
+<p>
+<code>--yjit-trace-exits</code> を指定して収集した、サイドイグジット(exit)が発生した位置の情報を
+Marshal 形式で <code>filename</code> にダンプします。ダンプしたファイルは Stackprof で読み込んで解析できます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>filename</code>:</dt>
+<dd>
+ダンプ先のファイル名。
+</dd>
+<dt>[RETURN]</dt>
+<dd>
+ファイルに書き込んだバイト数を返します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>--yjit-trace-exits</code> が有効になっていない場合に発生します。
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="S_ENABLE"><code>enable(stats: false, log: false, mem_size: nil, call_threshold: nil) -&gt; bool</code><span class="method-since-badge">Ruby 3.3 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aYJIT/s/enable.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/RubyVM/YJIT.html#method-c-enable">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__YJIT.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(?stats: false | true | :quiet) &rarr; void</code></dt>
+<dd class="method-description">
+<p>
+実行時に YJIT を有効化します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>stats</code>:</dt>
+<dd>
+統計収集の設定です。<code>false</code> なら収集しません。<code>true</code> なら収集し、終了時に結果を表示します。<code>:quiet</code> なら収集しますが、終了時には表示しません。
+</dd>
+<dt class='method-param'>[PARAM] <code>log</code>:</dt>
+<dd>
+コンパイルログ収集の設定です。指定できる値は <code>stats</code> と同様です。
+(Ruby 3.4 で追加されたキーワード引数です)
+</dd>
+<dt class='method-param'>[PARAM] <code>mem_size</code>:</dt>
+<dd>
+YJIT が使用するメモリ量の上限を MB 単位(1 から 2048 の範囲)で指定します。
+<code>nil</code> の場合はデフォルト値を使います。(Ruby 4.0 で追加されたキーワード引数です)
+</dd>
+<dt class='method-param'>[PARAM] <code>call_threshold</code>:</dt>
+<dd>
+JIT コンパイルを開始するまでのメソッド呼び出し回数のしきい値を指定します。
+<code>nil</code> の場合はデフォルト値を使います。(Ruby 4.0 で追加されたキーワード引数です)
+</dd>
+<dt>[RETURN]</dt>
+<dd>
+有効化したときは true を返します。すでに YJIT が有効な場合や、
+ZJIT (<code>RubyVM::ZJIT</code>) が有効になっている場合は false を返します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>mem_size</code> や <code>call_threshold</code> に不正な値を指定した場合に発生します。
+</dd>
+</dl>
+<pre class="highlight ruby"><code><span class="no">RubyVM</span><span class="o">::</span><span class="no">YJIT</span><span class="p">.</span><span class="nf">enable</span> <span class="c1"># =&gt; true
+</span></code></pre>
+<p>
+JIT の有効・無効はビルドオプションや実行環境に依存するため、実行結果は環境によって異なります。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/RubyVM=3a=3aYJIT/s/enabled=3f.html">RubyVM::YJIT.enabled?</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_ENABLED--3F"><code>enabled? -&gt; bool</code><span class="method-since-badge">Ruby 3.1 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aYJIT/s/enabled=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/RubyVM/YJIT.html#method-c-enabled-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__YJIT.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+YJIT が有効かどうかを返します。
+</p>
+<pre class="highlight ruby"><code><span class="no">RubyVM</span><span class="o">::</span><span class="no">YJIT</span><span class="p">.</span><span class="nf">enabled?</span> <span class="c1"># =&gt; false
+</span></code></pre>
+<p>
+JIT の有効・無効はコマンドラインオプションや環境変数など実行環境に依存するため、実行結果は環境によって異なります。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/RubyVM=3a=3aYJIT/s/enable.html">RubyVM::YJIT.enable</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_LOG"><code>log -&gt; [[Time, String]] | nil</code><span class="method-since-badge">Ruby 3.4 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aYJIT/s/log.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/RubyVM/YJIT.html#method-c-log">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__YJIT.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+<code>--yjit-log</code> で収集したコンパイルログを返します。配列の各要素は、コンパイルした日時とコンパイル対象を表す文字列との組です。ログ収集が無効な場合は <code>nil</code> を返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/RubyVM=3a=3aYJIT/s/log_enabled=3f.html">RubyVM::YJIT.log_enabled?</a>, <a href="../method/RubyVM=3a=3aYJIT/s/enable.html">RubyVM::YJIT.enable</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_LOG_ENABLED--3F"><code>log_enabled? -&gt; bool</code><span class="method-since-badge">Ruby 3.4 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aYJIT/s/log_enabled=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/RubyVM/YJIT.html#method-c-log_enabled-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__YJIT.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+<code>--yjit-log</code> が指定されているなど、コンパイルログの収集が有効かどうかを返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/RubyVM=3a=3aYJIT/s/log.html">RubyVM::YJIT.log</a>, <a href="../method/RubyVM=3a=3aYJIT/s/enable.html">RubyVM::YJIT.enable</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_MAX_COMPILE_TIME_NS"><code>max_compile_time_ns -&gt; Integer</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aYJIT/s/max_compile_time_ns.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/RubyVM/YJIT.html#method-c-max_compile_time_ns">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__YJIT.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+YJIT がコンパイルに使ってよい時間の上限をナノ秒単位で返します。
+<a href="../method/RubyVM=3a=3aYJIT/s/total_compile_time_ns.html">RubyVM::YJIT.total_compile_time_ns</a> がこの値を超えると、上限が引き上げられるまで YJIT はコンパイルを止めます。
+0 は無制限を表し、デフォルトは 0 です。
+</p>
+<p>
+上限は best-effort で扱われるため、コンパイルが止まっているはずの間にもコンパイルすることがあります。
+JIT のウォームアップの速さを制御し、コンパイルの負荷をより長い時間に分散させるための機能です(<a class="external" href="https://bugs.ruby-lang.org/issues/22236">[feature#22236]</a>)。たとえば、リクエストや一定の周期ごとにコンパイル時間の予算を割り当てたいときは、
+<code>RubyVM::YJIT.max_compile_time_ns = RubyVM::YJIT.total_compile_time_ns + 20_000_000</code> のように、現在の合計に予算を足した値を設定します。
+</p>
+<p>
+YJIT が有効でなければ 0 を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">RubyVM</span><span class="o">::</span><span class="no">YJIT</span><span class="p">.</span><span class="nf">max_compile_time_ns</span> <span class="c1"># =&gt; 0
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/RubyVM=3a=3aYJIT/s/max_compile_time_ns=3d.html">RubyVM::YJIT.max_compile_time_ns=</a>, <a href="../method/RubyVM=3a=3aYJIT/s/total_compile_time_ns.html">RubyVM::YJIT.total_compile_time_ns</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_MAX_COMPILE_TIME_NS--3D"><code>max_compile_time_ns=(ns)</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aYJIT/s/max_compile_time_ns=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/RubyVM/YJIT.html#method-c-max_compile_time_ns-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__YJIT.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(int max_compile_time_ns) &rarr; int</code></dt>
+<dd class="method-description">
+<p>
+YJIT がコンパイルに使ってよい時間の上限をナノ秒単位で設定します。意味は <a href="../method/RubyVM=3a=3aYJIT/s/max_compile_time_ns.html">RubyVM::YJIT.max_compile_time_ns</a> を参照してください。
+0 を指定すると無制限になります。
+</p>
+<p>
+<a href="../method/RubyVM=3a=3aYJIT/s/enable.html">RubyVM::YJIT.enable</a> やコマンドラインオプション <code>--yjit</code> で YJIT を有効にしてから使います。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>ns</code>:</dt>
+<dd>
+上限(ナノ秒)。Integer 以外は Integer に変換されます(<code>1.5</code> は <code>1</code> になります)。負の値は渡さないでください(符号なし整数として扱われ、非常に大きな値になります)。
+</dd>
+<dt>[RETURN]</dt>
+<dd>
+設定した値を返します。
+</dd>
+<dt>[EXCEPTION] <code>TypeError</code>:</dt>
+<dd>
+<code>ns</code> に文字列など Integer に変換できないものを指定した場合に発生します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="no">RubyVM</span><span class="o">::</span><span class="no">YJIT</span><span class="p">.</span><span class="nf">enable</span>
+<span class="no">RubyVM</span><span class="o">::</span><span class="no">YJIT</span><span class="p">.</span><span class="nf">max_compile_time_ns</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="nb">p</span> <span class="no">RubyVM</span><span class="o">::</span><span class="no">YJIT</span><span class="p">.</span><span class="nf">max_compile_time_ns</span> <span class="c1"># =&gt; 10
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/RubyVM=3a=3aYJIT/s/max_compile_time_ns.html">RubyVM::YJIT.max_compile_time_ns</a>, <a href="../method/RubyVM=3a=3aYJIT/s/total_compile_time_ns.html">RubyVM::YJIT.total_compile_time_ns</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_RESET_STATS--21"><code>reset_stats! -&gt; nil</code><span class="method-since-badge">Ruby 3.1 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aYJIT/s/reset_stats=21.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/RubyVM/YJIT.html#method-c-reset_stats-21">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__YJIT.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; void</code></dt>
+<dd class="method-description">
+<p>
+<code>--yjit-stats</code> で収集した統計情報を破棄します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/RubyVM=3a=3aYJIT/s/runtime_stats.html">RubyVM::YJIT.runtime_stats</a>, <a href="../method/RubyVM=3a=3aYJIT/s/stats_enabled=3f.html">RubyVM::YJIT.stats_enabled?</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_RUNTIME_STATS"><code>runtime_stats(key = nil) -&gt; Hash | object | nil</code><span class="method-since-badge">Ruby 3.1 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aYJIT/s/runtime_stats.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/RubyVM/YJIT.html#method-c-runtime_stats">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__YJIT.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(?context: bool) &rarr; <a href="../class/Hash.html">Hash</a>[untyped, untyped]?</code></dt>
+<dd class="method-description">
+<p>
+<code>--yjit-stats</code> コマンドラインオプションを指定して収集した統計情報を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>key</code>:</dt>
+<dd>
+Symbol を指定すると、そのキーに対応する値のみを返します。
+(Ruby 3.4 で追加された引数です)
+</dd>
+<dt>[RETURN]</dt>
+<dd>
+<code>key</code> を指定しない場合は統計情報のハッシュを返します。<code>key</code> を指定した場合は対応する値を返します。統計収集が無効な場合は <code>nil</code> を返します。
+</dd>
+<dt>[EXCEPTION] <code>TypeError</code>:</dt>
+<dd>
+<code>key</code> に Symbol 以外(<code>nil</code> を除く)を指定した場合に発生します。
+</dd>
+</dl>
+<p>
+統計情報の内容(キー)はバージョンによって増減します。詳細はビルド時の設定やコマンドラインオプションに依存するため、本ページでは個々のキーの説明は省略します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/RubyVM=3a=3aYJIT/s/stats_enabled=3f.html">RubyVM::YJIT.stats_enabled?</a>, <a href="../method/RubyVM=3a=3aYJIT/s/reset_stats=21.html">RubyVM::YJIT.reset_stats!</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_STATS_ENABLED--3F"><code>stats_enabled? -&gt; bool</code><span class="method-since-badge">Ruby 3.1 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aYJIT/s/stats_enabled=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/RubyVM/YJIT.html#method-c-stats_enabled-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__YJIT.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
+<dd class="method-description">
+<p>
+<code>--yjit-stats</code> が指定されているなど、統計情報の収集が有効かどうかを返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/RubyVM=3a=3aYJIT/s/runtime_stats.html">RubyVM::YJIT.runtime_stats</a>, <a href="../method/RubyVM=3a=3aYJIT/s/reset_stats=21.html">RubyVM::YJIT.reset_stats!</a>, <a href="../method/RubyVM=3a=3aYJIT/s/enable.html">RubyVM::YJIT.enable</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_STATS_STRING"><code>stats_string -&gt; String</code><span class="method-since-badge">Ruby 3.3 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aYJIT/s/stats_string.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/RubyVM/YJIT.html#method-c-stats_string">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__YJIT.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/String.html">String</a></code></dt>
+<dd class="method-description">
+<p>
+<a href="../method/RubyVM=3a=3aYJIT/s/runtime_stats.html">RubyVM::YJIT.runtime_stats</a> の内容を人が読める形式に整形した文字列を返します。
+<code>--yjit-stats</code> が有効なとき以外は空文字列を返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/RubyVM=3a=3aYJIT/s/runtime_stats.html">RubyVM::YJIT.runtime_stats</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_TOTAL_COMPILE_TIME_NS"><code>total_compile_time_ns -&gt; Integer</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/RubyVM=3a=3aYJIT/s/total_compile_time_ns.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/RubyVM/YJIT.html#method-c-total_compile_time_ns">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__YJIT.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; <a href="../class/Integer.html">Integer</a></code></dt>
+<dd class="method-description">
+<p>
+YJIT がコンパイルに使った実時間の合計をナノ秒単位で返します。値は単調に増加します。YJIT が有効でなければ 0 を返します。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="no">RubyVM</span><span class="o">::</span><span class="no">YJIT</span><span class="p">.</span><span class="nf">enable</span>
+<span class="mi">2000</span><span class="p">.</span><span class="nf">times</span> <span class="p">{</span> <span class="o">|</span>i<span class="o">|</span> i<span class="p">.</span><span class="nf">to_s</span> <span class="p">}</span>
+<span class="nb">p</span> <span class="no">RubyVM</span><span class="o">::</span><span class="no">YJIT</span><span class="p">.</span><span class="nf">total_compile_time_ns</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="c1"># =&gt; true
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/RubyVM=3a=3aYJIT/s/max_compile_time_ns.html">RubyVM::YJIT.max_compile_time_ns</a>, <a href="../method/RubyVM=3a=3aYJIT/s/max_compile_time_ns=3d.html">RubyVM::YJIT.max_compile_time_ns=</a>, <a href="../method/RubyVM=3a=3aYJIT/s/runtime_stats.html">RubyVM::YJIT.runtime_stats</a>
+</p>
+</dd>
+
+
+</dl>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/RubyVM__YJIT.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

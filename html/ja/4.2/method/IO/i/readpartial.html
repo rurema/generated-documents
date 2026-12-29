@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="../../../syntax-highlight.css">
+<link rel="stylesheet" href="../../../search.css">
+<link rel="icon" type="image/png" href="../../../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/method/IO/i/readpartial.html">
+
+<title>IO#readpartial (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="IO から長さ maxlen を上限として読み込み、文字列として返します。即座に得られるデータが存在しないときにはブロックしてデータの到着を待ちます。即座に得られるデータが 1byte でも存在すればブロックしません。">
+<script src="../../../script.js"></script>
+<script>var index_rel_prefix = "../../../";</script>
+<script src="../../../js/search_data.js"></script>
+<script src="../../../js/search_navigation.js"></script>
+<script src="../../../js/search_ranker.js"></script>
+<script src="../../../js/search_controller.js"></script>
+<script src="../../../js/search_init.js"></script>
+<script defer src="../../../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../../../doc/help.html#run">
+<script type="module" src="../../../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../../../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/_builtin.html","name":"組み込みライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/IO.html","name":"IOクラス","position":4},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/method/IO/i/readpartial.html","name":"readpartial","position":5}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../../../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../../../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../../../library/_builtin.html">組み込みライブラリ</a>
+      </li>
+      <li>
+        <a href="../../../class/IO.html">IOクラス</a>
+      </li>
+      <li>
+        readpartial 
+      </li>
+    </ol>
+  </nav>
+
+<h1>instance method IO#readpartial</h1>
+</header>
+
+<main>
+<dl class="methodlist">
+
+<dt class="method-heading" id="I_READPARTIAL"><code>readpartial(maxlen, outbuf = &quot;&quot;) -&gt; String</code><span class="permalink">[<a href="../../../method/IO/i/readpartial.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/IO.html#method-i-readpartial">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/IO.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>(int maxlen, ?string? outbuf) &rarr; <a href="../../../class/String.html">String</a></code></dt>
+<dd class="method-description">
+<p>
+IO から長さ maxlen を上限として読み込み、文字列として返します。即座に得られるデータが存在しないときにはブロックしてデータの到着を待ちます。即座に得られるデータが 1byte でも存在すればブロックしません。
+</p>
+<p>
+バイナリ読み込みメソッドとして動作します。
+</p>
+<p>
+既に EOF に達していれば EOFError が発生します。ただし、maxlen に 0 が指定されている場合は、空文字列 &quot;&quot; を返します。
+</p>
+<p>
+readpartial はブロックを最小限に抑えることによって、パイプ、ソケット、端末などのストリームに対して適切に動作するよう設計されています。
+readpartial がブロックするのは次の全ての条件が満たされたときだけです。
+</p>
+<ul>
+<li>IO オブジェクト内のバッファが空</li>
+<li>ストリームにデータが到着していない</li>
+<li>ストリームが EOF になっていない</li>
+</ul>
+<p>
+これらの条件が満たされる場合、何らかのデータが到着するか EOF になるまで readpartial はブロックします。
+</p>
+<p>
+readpartial の結果は以下のようになります。
+</p>
+<ol>
+<li>バッファが空でなければ、そのバッファのデータを読み込んで返します。</li>
+<li>ストリームにデータがあれば、ストリームからデータを読み込んで返します。</li>
+<li>ストリームが EOF になっていれば、例外 <a href="../../../class/EOFError.html">EOFError</a> を発生させます。</li>
+</ol>
+<p>
+例えば、パイプに対しては次のように動作します。
+</p>
+<pre class="highlight ruby"><code>r, w <span class="o">=</span> <span class="no">IO</span><span class="p">.</span><span class="nf">pipe</span>           <span class="c1">#               buffer          pipe content
+</span>w <span class="o">&lt;&lt;</span> <span class="s2">"</span><span class="s2">abc</span><span class="s2">"</span>               <span class="c1">#               &quot;&quot;              &quot;abc&quot;.
+</span><span class="nb">p</span> r<span class="p">.</span><span class="nf">readpartial</span><span class="p">(</span><span class="mi">4096</span><span class="p">)</span>    <span class="c1"># =&gt; &quot;abc&quot;       &quot;&quot;              &quot;&quot;
+</span>r<span class="p">.</span><span class="nf">readpartial</span><span class="p">(</span><span class="mi">4096</span><span class="p">)</span>      <span class="c1"># バッファにもパイプにもデータがないのでブロックする
+</span>  
+r, w <span class="o">=</span> <span class="no">IO</span><span class="p">.</span><span class="nf">pipe</span>           <span class="c1">#               buffer          pipe content
+</span>w <span class="o">&lt;&lt;</span> <span class="s2">"</span><span class="s2">abc</span><span class="s2">"</span>               <span class="c1">#               &quot;&quot;              &quot;abc&quot;
+</span>w<span class="p">.</span><span class="nf">close</span>                  <span class="c1">#               &quot;&quot;              &quot;abc&quot; EOF
+</span><span class="nb">p</span> r<span class="p">.</span><span class="nf">readpartial</span><span class="p">(</span><span class="mi">4096</span><span class="p">)</span>    <span class="c1"># =&gt; &quot;abc&quot;       &quot;&quot;              EOF
+</span>r<span class="p">.</span><span class="nf">readpartial</span><span class="p">(</span><span class="mi">4096</span><span class="p">)</span>      <span class="c1"># ~&gt; EOFError
+</span>  
+r, w <span class="o">=</span> <span class="no">IO</span><span class="p">.</span><span class="nf">pipe</span>           <span class="c1">#               buffer          pipe content
+</span>w <span class="o">&lt;&lt;</span> <span class="s2">"</span><span class="s2">abc\ndef\n</span><span class="s2">"</span>        <span class="c1">#               &quot;&quot;              &quot;abc\ndef\n&quot;
+</span><span class="nb">p</span> r<span class="p">.</span><span class="nf">gets</span>                 <span class="c1"># =&gt; &quot;abc\n&quot;     &quot;def\n&quot;         &quot;&quot;
+</span>w <span class="o">&lt;&lt;</span> <span class="s2">"</span><span class="s2">ghi\n</span><span class="s2">"</span>             <span class="c1">#               &quot;def\n&quot;         &quot;ghi\n&quot;
+</span><span class="nb">p</span> r<span class="p">.</span><span class="nf">readpartial</span><span class="p">(</span><span class="mi">4096</span><span class="p">)</span>    <span class="c1"># =&gt; &quot;def\n&quot;     &quot;&quot;              &quot;ghi\n&quot;
+</span><span class="nb">p</span> r<span class="p">.</span><span class="nf">readpartial</span><span class="p">(</span><span class="mi">4096</span><span class="p">)</span>    <span class="c1"># =&gt; &quot;ghi\n&quot;     &quot;&quot;              &quot;&quot;
+</span></code></pre>
+<p>
+なお、readpartial は nonblock フラグに影響されません。つまり、nonblock フラグが設定されていて sysread であれば Errno::EAGAIN になる場合でもブロックします。
+</p>
+<p>
+また、readpartial の挙動は sysread によく似ています。とくに、バッファが空の場合には同じ挙動を示します。ただし、EAGAIN および EINTR エラーは内部で発生したとしても通知されず、データが到着するまでブロックし続けます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>maxlen</code>:</dt>
+<dd>
+読み込む長さの上限を整数で指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>outbuf</code>:</dt>
+<dd>
+文字列で指定します。IO#readpartial は読み込んだデータを outbuf に破壊的に格納し、返り値は outbuf となります。outbuf は一旦 maxlen 長に拡張(あるいは縮小)されたあと、実際に読み込んだデータのサイズになります。IO が既に EOF に達していれば、空文字列になります。
+</dd>
+<dt>[EXCEPTION] <code>IOError</code>:</dt>
+<dd>
+自身が読み込み用にオープンされていなければ発生します。
+</dd>
+<dt>[EXCEPTION] <code>EOFError</code>:</dt>
+<dd>
+IO が既に EOF に達していれば発生します。
+</dd>
+</dl>
+</dd>
+
+
+</dl>
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/IO.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

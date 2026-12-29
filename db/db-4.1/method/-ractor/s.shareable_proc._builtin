@@ -16,8 +16,14 @@ rbs_sig={"overloads":[{"segments":[["t","[T] () { (?) [self: nil] -> T } -> ^(?)
 作成される [c:Proc] の `self` は、キーワード引数 `self` で指定したオブジェクトになります。
 ブロックが外側のローカル変数を参照している場合、その値も shareable でなければなりません。
 
+`&` で [m:Method#to_proc] が作った [c:Proc]（`&2.method(:to_s)` など）を渡すこともできます。
+この場合は、そのメソッドのレシーバが shareable でなければなりません。
+レシーバは変えられないため、`self` は指定できません。[bug:22507]
+
 - **param** `self` -- 作成する [c:Proc] の `self` にするオブジェクトを指定します。shareable でなければなりません。デフォルトは nil です。
 - **raise** `Ractor::IsolationError` -- `self` が shareable でない場合や、ブロックが shareable でないオブジェクトを参照している場合に発生します。
+- **raise** `Ractor::IsolationError` -- [m:Method#to_proc] が作った [c:Proc] を渡し、そのメソッドのレシーバが shareable でない場合に発生します。
+- **raise** `ArgumentError` -- [m:Method#to_proc] が作った [c:Proc] を渡して `self` を指定した場合（nil を指定した場合も含みます）に発生します。
 
 ```ruby
 pr = Ractor.shareable_proc { 42 }
@@ -38,6 +44,13 @@ x = 1
 p Ractor.shareable_proc { x }.call # => 1
 
 Ractor.shareable_proc(self: Object.new) { self } # ~> Ractor::IsolationError
+```
+
+
+```ruby title="例: Method#to_proc が作った Proc を渡す"
+p Ractor.shareable_proc(&2.method(:to_s)).call      # => "2"
+Ractor.shareable_proc(self: 1, &2.method(:to_s))    # ~> ArgumentError
+Ractor.shareable_proc(&Object.new.method(:to_s))    # ~> Ractor::IsolationError
 ```
 
 - **SEE** [m:Ractor.shareable_lambda], [m:Ractor.make_shareable]

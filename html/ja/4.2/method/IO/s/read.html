@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="../../../syntax-highlight.css">
+<link rel="stylesheet" href="../../../search.css">
+<link rel="icon" type="image/png" href="../../../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/method/IO/s/read.html">
+
+<title>IO.read (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="path で指定されたファイルを offset 位置から length バイト分読み込んで返します。">
+<script src="../../../script.js"></script>
+<script>var index_rel_prefix = "../../../";</script>
+<script src="../../../js/search_data.js"></script>
+<script src="../../../js/search_navigation.js"></script>
+<script src="../../../js/search_ranker.js"></script>
+<script src="../../../js/search_controller.js"></script>
+<script src="../../../js/search_init.js"></script>
+<script defer src="../../../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../../../doc/help.html#run">
+<script type="module" src="../../../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../../../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/_builtin.html","name":"組み込みライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/IO.html","name":"IOクラス","position":4},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/method/IO/s/read.html","name":"read","position":5}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../../../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../../../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../../../library/_builtin.html">組み込みライブラリ</a>
+      </li>
+      <li>
+        <a href="../../../class/IO.html">IOクラス</a>
+      </li>
+      <li>
+        read 
+      </li>
+    </ol>
+  </nav>
+
+<h1>singleton method IO.read</h1>
+</header>
+
+<main>
+<dl class="methodlist">
+
+<dt class="method-heading" id="S_READ"><code>read(path, **opt) -&gt; String | nil</code><span class="permalink">[<a href="../../../method/IO/s/read.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/IO.html#method-c-read">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/IO.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>read(path, length = nil, **opt) -&gt; String | nil</code></dt>
+<dt class="method-heading"><code>read(path, length = nil, offset = 0, **opt) -&gt; String | nil</code></dt>
+<dt class="rbs-signature"><code>(path name, ?nil length, ?int? offset, ?external_encoding: encoding?, ?internal_encoding: encoding?, ?encoding: encoding?, ?textmode: boolish, ?binmode: boolish, ?autoclose: boolish, ?mode: string | int | nil, ?open_args: array[untyped]) &rarr; <a href="../../../class/String.html">String</a></code></dt>
+<dt class="rbs-signature"><code>(path name, int? length, ?int? offset, ?external_encoding: encoding?, ?internal_encoding: encoding?, ?encoding: encoding?, ?textmode: boolish, ?binmode: boolish, ?autoclose: boolish, ?mode: string | int | nil, ?open_args: array[untyped]) &rarr; <a href="../../../class/String.html">String</a></code></dt>
+<dd class="method-description">
+<p>
+path で指定されたファイルを offset 位置から
+length バイト分読み込んで返します。
+</p>
+<p>
+既に EOF に達している場合は nil を返します。ただし、length に nil か 0 が指定されている場合は、空文字列 &quot;&quot; を返します。例えば、IO.read(空ファイル) は &quot;&quot; を返します。
+</p>
+<p>
+引数 length が指定された場合はバイナリ読み込みメソッド、そうでない場合はテキスト読み込みメソッドとして動作します。
+</p>
+<p>
+Ruby 3.x までは path の先頭が &quot;|&quot; のとき &quot;|&quot; に続くコマンドの出力を読み取れましたが
+(この特別扱いはレシーバが <a href="../../../class/IO.html">IO</a> の場合のみ有効で、<code>File.read</code> では無効でした)、この機能は Ruby 4.0 で削除されました。現在は <a href="../../../method/IO/s/read.html">IO.read</a>・<code>File.read</code> のいずれでも、&quot;|&quot; で始まる path は通常のファイル名として扱われます(該当するファイルが無ければ <a href="../../../class/Errno=3a=3aENOENT.html">Errno::ENOENT</a> が発生します)。
+</p>
+<pre class="highlight ruby"><code><span class="no">IO</span><span class="p">.</span><span class="nf">read</span><span class="p">(</span><span class="s2">"</span><span class="s2">|echo hello</span><span class="s2">"</span><span class="p">)</span>    <span class="c1"># ~&gt; Errno::ENOENT
+</span><span class="no">File</span><span class="p">.</span><span class="nf">read</span><span class="p">(</span><span class="s2">"</span><span class="s2">|echo hello</span><span class="s2">"</span><span class="p">)</span>  <span class="c1"># ~&gt; Errno::ENOENT
+</span></code></pre>
+<dl>
+<dt class='method-param'>[PARAM] <code>path</code>:</dt>
+<dd>
+ファイル名を表す文字列を指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>length</code>:</dt>
+<dd>
+読み込む長さを整数で指定します。nil であるか省略した場合には、EOF まで読み込みます。
+</dd>
+<dt class='method-param'>[PARAM] <code>offset</code>:</dt>
+<dd>
+読み込みを始めるオフセットを整数で指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>opt</code>:</dt>
+<dd>
+ファイル path を open する時に使われるオプションをキーワード引数で指定します。
+</dd>
+<dt>[EXCEPTION] <code>Errno::EXXX</code>:</dt>
+<dd>
+path のオープン、offset 位置への設定、ファイルの読み込みに失敗した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+length が負の場合に発生します。
+</dd>
+</dl>
+<p>
+キーワード引数で有効なキーと値は以下のとおりです。
+</p>
+<dl>
+<dt><code>:encoding</code></dt>
+<dd>
+<p>
+読み込んだ文字列のエンコーディングを指定します。読み込む長さを指定した場合はこれは無視されます。
+</p>
+</dd>
+<dt><code>:mode</code></dt>
+<dd>
+<p>
+<a href="../../../method/IO/s/open.html">IO.open</a> のモードを指定します。
+&quot;r&quot; で始まる文字列である必要があります。
+</p>
+</dd>
+<dt><code>:open_args</code></dt>
+<dd>
+<p>
+<a href="../../../method/IO/s/open.html">IO.open</a> に渡される引数を配列で指定します。
+</p>
+</dd>
+</dl>
+<p>
+これらの他、 :external_encoding など
+<a href="../../../method/IO/s/open.html">IO.open</a> のオプション引数が指定できます。
+</p>
+<p>
+[SEE_ALSO] <a href="../../../method/IO/s/binread.html">IO.binread</a>
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">IO</span><span class="p">.</span><span class="nf">read</span><span class="p">(</span>empty_file<span class="p">)</span>           <span class="c1"># =&gt; &quot;&quot;
+</span><span class="nb">p</span> <span class="no">IO</span><span class="p">.</span><span class="nf">read</span><span class="p">(</span>empty_file, <span class="mi">1</span><span class="p">)</span>        <span class="c1"># =&gt; nil
+</span><span class="nb">p</span> <span class="no">IO</span><span class="p">.</span><span class="nf">read</span><span class="p">(</span>one_byte_file, <span class="mi">0</span>, <span class="mi">10</span><span class="p">)</span> <span class="c1"># =&gt; &quot;&quot;
+</span><span class="nb">p</span> <span class="no">IO</span><span class="p">.</span><span class="nf">read</span><span class="p">(</span>one_byte_file, <span class="k">nil</span>, <span class="mi">10</span><span class="p">)</span> <span class="c1"># =&gt; &quot;&quot; 
+</span><span class="nb">p</span> <span class="no">IO</span><span class="p">.</span><span class="nf">read</span><span class="p">(</span>one_byte_file, <span class="mi">1</span>, <span class="mi">10</span><span class="p">)</span> <span class="c1"># =&gt; nil
+</span></code></pre>
+</dd>
+
+
+</dl>
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/IO.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

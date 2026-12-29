@@ -1,0 +1,37 @@
+names=log
+visibility=public
+kind=defined
+source_location=manual/api/syslog/Syslog.md
+since_by_name=
+until_by_name=
+rbs_sig=(uninitialized)
+
+### module_function def log(priority, format, *arg) -> self
+
+syslogにメッセージを書き込みます。
+
+priority は優先度を示す定数([c:Syslog::Constants]参照)です。
+また、facility([c:Syslog::Constants]参照)を論理和で指定することで open で指定した facility を切替えることもできます。
+
+format 以降は [m:Kernel?.sprintf] と同じ形式の引数を指定します。
+
+但し、[man:syslog(3)] のように format に %m は使用できません。
+
+メッセージに改行を含める必要はありません。
+
+- **param** `priority` -- priority は優先度を示す定数を指定します。
+                詳しくは、[c:Syslog::Constants]を参照してください。
+
+- **param** `format` -- フォーマット文字列です。
+
+- **param** `arg` -- フォーマットされる引数です。
+
+- **raise** `ArgumentError` -- 引数が2つ以上でない場合に発生します。
+
+```ruby title="例"
+require 'syslog'
+Syslog.open("syslogtest") {|syslog|
+  syslog.log(Syslog::LOG_CRIT, "the sky is falling in %d seconds!", 10)
+}
+```
+

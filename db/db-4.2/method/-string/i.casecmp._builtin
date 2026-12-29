@@ -1,0 +1,34 @@
+names=casecmp
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/String.md
+since_by_name=
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","(string other) -> (-1 | 0 | 1)"]],"params":["other"],"arity":[1,1]},{"segments":[["t","(untyped) -> (-1 | 0 | 1)?"]],"params":[],"arity":[1,1]}]}
+
+### def casecmp(other) -> -1 | 0 | 1 | nil
+
+[m:String#<=>] と同様に文字列の順序を比較しますが、アルファベットの大文字小文字の違いを無視します。
+
+このメソッドの動作は組み込み変数 [m:$=] には影響されません。
+
+[m:String#casecmp?] と違って大文字小文字の違いを無視するのは
+Unicode 全体ではなく、A-Z/a-z だけです。
+
+- **param** `other` --    self と比較する文字列
+
+```ruby title="例"
+p "aBcDeF".casecmp("abcde")   # => 1
+p "aBcDeF".casecmp("abcdef")  # => 0
+p "aBcDeF".casecmp("abcdefg") # => -1
+p "abcdef".casecmp("ABCDEF")  # => 0
+```
+
+nil は文字列のエンコーディングが非互換の時に返されます。
+
+```ruby
+p "\u{e4 f6 fc}".encode("ISO-8859-1").casecmp("\u{c4 d6 dc}") # => nil
+```
+
+- **SEE** [m:String#<=>], [m:Encoding.compatible?]
+

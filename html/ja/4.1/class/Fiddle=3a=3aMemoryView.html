@@ -31,6 +31,10 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
+<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.11.1-1/ruby-4.1.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
 </head>
 <body>
 
@@ -149,6 +153,8 @@
 <dd>
 <ul class="class-toc">
 
+<li><a href="#S_AVAILABLE--3F">available?</a></li>
+
 <li><a href="#S_EXPORT">export</a></li>
 
 <li><a href="#S_NEW">new</a></li>
@@ -187,6 +193,31 @@
 </ul>
 </dd>
 
+<dt>定数</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#C_-A-N-Y_-C-O-N-T-I-G-U-O-U-S">ANY_CONTIGUOUS</a></li>
+
+<li><a href="#C_-C-O-L-U-M-N_-M-A-J-O-R">COLUMN_MAJOR</a></li>
+
+<li><a href="#C_-F-O-R-M-A-T">FORMAT</a></li>
+
+<li><a href="#C_-I-N-D-I-R-E-C-T">INDIRECT</a></li>
+
+<li><a href="#C_-M-U-L-T-I_-D-I-M-E-N-S-I-O-N-A-L">MULTI_DIMENSIONAL</a></li>
+
+<li><a href="#C_-R-O-W_-M-A-J-O-R">ROW_MAJOR</a></li>
+
+<li><a href="#C_-S-I-M-P-L-E">SIMPLE</a></li>
+
+<li><a href="#C_-S-T-R-I-D-E-S">STRIDES</a></li>
+
+<li><a href="#C_-W-R-I-T-A-B-L-E">WRITABLE</a></li>
+
+</ul>
+</dd>
+
 </dl>
 
 
@@ -206,7 +237,27 @@
 <h2>特異メソッド</h2>
 <dl>
 
-<dt class="method-heading" id="S_EXPORT"><code>export(target) {|view| ... } -&gt; object</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Fiddle=3a=3aMemoryView/s/export.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiddle/MemoryView.html#method-c-export">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/2.0/Fiddle__MemoryView.md">edit</a>]</span></dt>
+<dt class="method-heading" id="S_AVAILABLE--3F"><code>available?(target) -&gt; bool</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Fiddle=3a=3aMemoryView/s/available=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiddle/MemoryView.html#method-c-available-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/2.0/Fiddle__MemoryView.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+<code>target</code> がメモリビューをエクスポートできる場合は true を、そうでない場合は false を返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>target</code>:</dt>
+<dd>
+調べるオブジェクトを指定します。
+</dd>
+</dl>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s2">"</span><span class="s2">fiddle</span><span class="s2">"</span>
+
+<span class="nb">p</span> <span class="no">Fiddle</span><span class="o">::</span><span class="no">MemoryView</span><span class="p">.</span><span class="nf">available?</span><span class="p">(</span><span class="no">Fiddle</span><span class="o">::</span><span class="no">Pointer</span><span class="p">[</span><span class="s2">"</span><span class="s2">Hello</span><span class="s2">"</span><span class="p">]</span><span class="p">)</span> <span class="c1"># =&gt; true
+</span><span class="nb">p</span> <span class="no">Fiddle</span><span class="o">::</span><span class="no">MemoryView</span><span class="p">.</span><span class="nf">available?</span><span class="p">(</span><span class="s2">"</span><span class="s2">Hello</span><span class="s2">"</span><span class="p">)</span>                  <span class="c1"># =&gt; false
+</span></code></pre>
+</dd>
+
+
+<dt class="method-heading" id="S_EXPORT"><code>export(target, flags = Fiddle::MemoryView::SIMPLE) {|view| ... } -&gt; object</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Fiddle=3a=3aMemoryView/s/export.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiddle/MemoryView.html#method-c-export">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/2.0/Fiddle__MemoryView.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 <code>target</code> がエクスポートしたメモリビューを示す <a href="../class/Fiddle=3a=3aMemoryView.html">Fiddle::MemoryView</a> を作り、ブロック引数として渡します。ブロックが終了すると <a href="../method/Fiddle=3a=3aMemoryView/i/release.html">#release</a> を呼び、メモリビューを解放します。
@@ -218,6 +269,11 @@
 <dt class='method-param'>[PARAM] <code>target</code>:</dt>
 <dd>
 メモリビューをエクスポートするオブジェクトを指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>flags</code>:</dt>
+<dd>
+要求するメモリビューの種類を、<a href="../method/Fiddle=3a=3aMemoryView/c/WRITABLE.html">Fiddle::MemoryView::WRITABLE</a> などの定数で指定します。省略した場合は <a href="../method/Fiddle=3a=3aMemoryView/c/SIMPLE.html">Fiddle::MemoryView::SIMPLE</a> です。
+<a href="../class/Fiddle=3a=3aPointer.html">Fiddle::Pointer</a> がエクスポートできるのは、<code>SIMPLE</code> と <code>WRITABLE</code> を指定した場合だけです。
 </dd>
 <dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
 <dd>
@@ -231,7 +287,7 @@
 </dd>
 
 
-<dt class="method-heading" id="S_NEW"><code>new(target) -&gt; Fiddle::MemoryView</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Fiddle=3a=3aMemoryView/s/new.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiddle/MemoryView.html#method-c-new">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/2.0/Fiddle__MemoryView.md">edit</a>]</span></dt>
+<dt class="method-heading" id="S_NEW"><code>new(target, flags = Fiddle::MemoryView::SIMPLE) -&gt; Fiddle::MemoryView</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Fiddle=3a=3aMemoryView/s/new.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiddle/MemoryView.html#method-c-new">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/2.0/Fiddle__MemoryView.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 <code>target</code> がエクスポートしたメモリビューを保持し、 Ruby レイヤから各メンバにアクセスできるようにします。
@@ -241,11 +297,28 @@
 <dd>
 メモリビューをエクスポートするオブジェクトを指定します。
 </dd>
+<dt class='method-param'>[PARAM] <code>flags</code>:</dt>
+<dd>
+要求するメモリビューの種類を、<a href="../method/Fiddle=3a=3aMemoryView/c/WRITABLE.html">Fiddle::MemoryView::WRITABLE</a> などの定数で指定します。省略した場合は <a href="../method/Fiddle=3a=3aMemoryView/c/SIMPLE.html">Fiddle::MemoryView::SIMPLE</a> です。
+<a href="../class/Fiddle=3a=3aPointer.html">Fiddle::Pointer</a> がエクスポートできるのは、<code>SIMPLE</code> と <code>WRITABLE</code> を指定した場合だけです。
+</dd>
 <dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
 <dd>
 メモリビューを取得できない場合に発生します。
 </dd>
 </dl>
+<span class="caption">例: 書き込み可能なメモリビュー</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s2">"</span><span class="s2">fiddle</span><span class="s2">"</span>
+
+ptr <span class="o">=</span> <span class="no">Fiddle</span><span class="o">::</span><span class="no">Pointer</span><span class="p">[</span><span class="s2">"</span><span class="s2">Hello</span><span class="s2">"</span><span class="p">]</span>
+view <span class="o">=</span> <span class="no">Fiddle</span><span class="o">::</span><span class="no">MemoryView</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>ptr<span class="p">)</span>
+<span class="nb">p</span> view<span class="p">.</span><span class="nf">readonly?</span> <span class="c1"># =&gt; true
+</span>view<span class="p">.</span><span class="nf">release</span>
+
+view <span class="o">=</span> <span class="no">Fiddle</span><span class="o">::</span><span class="no">MemoryView</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>ptr, <span class="no">Fiddle</span><span class="o">::</span><span class="no">MemoryView</span><span class="o">::</span><span class="no">WRITABLE</span><span class="p">)</span>
+<span class="nb">p</span> view<span class="p">.</span><span class="nf">readonly?</span> <span class="c1"># =&gt; false
+</span>view<span class="p">.</span><span class="nf">release</span>
+</code></pre>
 </dd>
 
 
@@ -402,6 +475,83 @@
 </p>
 <p>
 <a href="../method/Fiddle=3a=3aMemoryView/i/release.html">#release</a> を呼んだ後は空文字列になります。
+</p>
+</dd>
+
+
+</dl>
+
+<h2>定数</h2>
+<dl>
+
+<dt class="method-heading" id="C_-A-N-Y_-C-O-N-T-I-G-U-O-U-S"><code>ANY_CONTIGUOUS -&gt; Integer</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Fiddle=3a=3aMemoryView/c/ANY_CONTIGUOUS.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiddle/MemoryView.html#method-c-ANY_CONTIGUOUS">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/2.0/Fiddle__MemoryView.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+行優先か列優先のいずれかで連続して配置されたメモリビューを要求するフラグです。値は <a href="../method/Fiddle=3a=3aMemoryView/c/ROW_MAJOR.html">Fiddle::MemoryView::ROW_MAJOR</a> と <a href="../method/Fiddle=3a=3aMemoryView/c/COLUMN_MAJOR.html">Fiddle::MemoryView::COLUMN_MAJOR</a> のビット OR です。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-C-O-L-U-M-N_-M-A-J-O-R"><code>COLUMN_MAJOR -&gt; Integer</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Fiddle=3a=3aMemoryView/c/COLUMN_MAJOR.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiddle/MemoryView.html#method-c-COLUMN_MAJOR">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/2.0/Fiddle__MemoryView.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+列優先で連続して配置されたメモリビューを要求するフラグです。<a href="../method/Fiddle=3a=3aMemoryView/c/STRIDES.html">Fiddle::MemoryView::STRIDES</a> を含みます。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-F-O-R-M-A-T"><code>FORMAT -&gt; Integer</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Fiddle=3a=3aMemoryView/c/FORMAT.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiddle/MemoryView.html#method-c-FORMAT">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/2.0/Fiddle__MemoryView.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+要素のフォーマット(<a href="../method/Fiddle=3a=3aMemoryView/i/format.html">Fiddle::MemoryView#format</a>)を要求するフラグです。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-I-N-D-I-R-E-C-T"><code>INDIRECT -&gt; Integer</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Fiddle=3a=3aMemoryView/c/INDIRECT.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiddle/MemoryView.html#method-c-INDIRECT">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/2.0/Fiddle__MemoryView.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+入れ子になった配列(<a href="../method/Fiddle=3a=3aMemoryView/i/sub_offsets.html">Fiddle::MemoryView#sub_offsets</a>)の情報を要求するフラグです。<a href="../method/Fiddle=3a=3aMemoryView/c/STRIDES.html">Fiddle::MemoryView::STRIDES</a> を含みます。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-M-U-L-T-I_-D-I-M-E-N-S-I-O-N-A-L"><code>MULTI_DIMENSIONAL -&gt; Integer</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Fiddle=3a=3aMemoryView/c/MULTI_DIMENSIONAL.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiddle/MemoryView.html#method-c-MULTI_DIMENSIONAL">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/2.0/Fiddle__MemoryView.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+多次元配列の情報(<a href="../method/Fiddle=3a=3aMemoryView/i/shape.html">Fiddle::MemoryView#shape</a>)を要求するフラグです。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-R-O-W_-M-A-J-O-R"><code>ROW_MAJOR -&gt; Integer</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Fiddle=3a=3aMemoryView/c/ROW_MAJOR.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiddle/MemoryView.html#method-c-ROW_MAJOR">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/2.0/Fiddle__MemoryView.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+行優先で連続して配置されたメモリビューを要求するフラグです。<a href="../method/Fiddle=3a=3aMemoryView/c/STRIDES.html">Fiddle::MemoryView::STRIDES</a> を含みます。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-S-I-M-P-L-E"><code>SIMPLE -&gt; Integer</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Fiddle=3a=3aMemoryView/c/SIMPLE.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiddle/MemoryView.html#method-c-SIMPLE">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/2.0/Fiddle__MemoryView.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+特に何も要求しないことを示すフラグです。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-S-T-R-I-D-E-S"><code>STRIDES -&gt; Integer</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Fiddle=3a=3aMemoryView/c/STRIDES.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiddle/MemoryView.html#method-c-STRIDES">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/2.0/Fiddle__MemoryView.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ストライド(<a href="../method/Fiddle=3a=3aMemoryView/i/strides.html">Fiddle::MemoryView#strides</a>)の情報を要求するフラグです。<a href="../method/Fiddle=3a=3aMemoryView/c/MULTI_DIMENSIONAL.html">Fiddle::MemoryView::MULTI_DIMENSIONAL</a> を含みます。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-W-R-I-T-A-B-L-E"><code>WRITABLE -&gt; Integer</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Fiddle=3a=3aMemoryView/c/WRITABLE.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Fiddle/MemoryView.html#method-c-WRITABLE">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/fiddle/2.0/Fiddle__MemoryView.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+書き込み可能なメモリビューを要求するフラグです。
 </p>
 </dd>
 

@@ -1,0 +1,34 @@
+names=warn
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/Warning.md
+since_by_name=warn=2.4.0
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","("],["c","String"],["t"," message, ?category: category?) -> nil"]],"params":["message","category"],"arity":[1,1]}]}
+
+### def Warning.warn(message, category: nil) -> nil
+
+引数 message を標準エラー出力 [m:$stderr] に出力します。
+
+本メソッドはRubyが出力する全ての警告に対して呼び出されます。
+そのため本メソッドをオーバーライドすることで Ruby から出力される警告の動作を変更できます。
+またオーバーライドしたメソッドからは super を呼び出すことで、デフォルトの動作である [m:$stderr] への出力ができます。
+
+```ruby
+module Warning
+  # 警告メッセージに category を表示し、message 末尾に !!! を追加する
+  def self.warn(message, category: nil)
+    super("#{category} warning : #{message.chomp}!!!\n")
+  end
+end
+
+warn("hoge", category: :deprecated)
+# => deprecated warning : hoge!!!
+```
+
+- **param** `message` -- 出力するオブジェクトを指定します。
+
+- **param** `category` -- 警告のカテゴリを指定します。サポートされている category については [m:Warning.\[\]] を参照してください。
+
+- **SEE** [m:Kernel?.warn], [m:Warning#warn]
+

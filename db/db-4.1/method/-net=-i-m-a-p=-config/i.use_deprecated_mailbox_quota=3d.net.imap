@@ -1,0 +1,33 @@
+names=use_deprecated_mailbox_quota=
+visibility=public
+kind=defined
+source_location=manual/api/net/imap.md
+since_by_name=use_deprecated_mailbox_quota=3d=4.1
+until_by_name=
+rbs_sig=(uninitialized)
+
+### def use_deprecated_mailbox_quota=(val)
+
+QUOTA 応答を非推奨の [c:Net::IMAP::MailboxQuota] に変換するかどうかと、その変換方法を設定します。
+
+値の意味は次のとおりです。
+変換の詳細は [m:Net::IMAP::QuotaData#to_deprecated_mailbox_quota] を参照してください。
+
+- false のときは変換せず、[c:Net::IMAP::QuotaData] のままにします。
+- `:storage_or_nil` のときは、STORAGE の値を使って [c:Net::IMAP::MailboxQuota] に変換します。
+- `:storage_or_first` のときは、STORAGE の値を、なければ最初のリソースの値を使って変換します。
+- `:bug_compatible` のときは、以前の版と同じように変換します。リソースが 2 つ以上ある応答は解析に失敗します。
+
+- **param** `val` -- false、`:storage_or_nil`、`:storage_or_first`、`:bug_compatible` のいずれか
+- **raise** `ArgumentError` -- 上記以外の値を指定した場合に発生します。
+
+```ruby title="例"
+require 'net/imap'
+
+config = Net::IMAP::Config.new
+config.use_deprecated_mailbox_quota = :storage_or_nil
+p config.use_deprecated_mailbox_quota # => :storage_or_nil
+```
+
+- **SEE** [m:Net::IMAP::Config#use_deprecated_mailbox_quota]
+

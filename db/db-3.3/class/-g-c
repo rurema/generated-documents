@@ -20,7 +20,9 @@ Ruby 2.1ではRGenGCと呼ばれる新たなGCメカニズムが導入されま�
 
 #### チューニングのための環境変数 {#tuning_gc}
 
-- RUBY_GC_HEAP_INIT_SLOTS (default: 10000) - 最初に確保されるスロット数。
+- RUBY_GC_HEAP_n_INIT_SLOTS (default: 10000) - n 番のサイズプールに最初に確保されるスロット数。n は 0 から 4 まで。
+   つまり `RUBY_GC_HEAP_0_INIT_SLOTS`、`RUBY_GC_HEAP_1_INIT_SLOTS`、`RUBY_GC_HEAP_2_INIT_SLOTS`、`RUBY_GC_HEAP_3_INIT_SLOTS`、`RUBY_GC_HEAP_4_INIT_SLOTS` の 5 つがある。
+   Ruby 3.3 で `RUBY_GC_HEAP_INIT_SLOTS` はこの変数に置き換えられ、指定しても無視される。
 - RUBY_GC_HEAP_FREE_SLOTS (default: 4096) - GC後、必ずこの数の空きスロット数が確保される。
    つまりGC後に空きスロットが足りなければ新たなページを確保し、空きスロット数を増やす。
 - RUBY_GC_HEAP_GROWTH_FACTOR (default: 1.8) - Rubyではスロットを増やすための
@@ -72,7 +74,7 @@ Ruby 2.1ではRGenGCと呼ばれる新たなGCメカニズムが導入されま�
 
 以下の2つの環境変数はobsoleteであり、新しいものを使うことが望ましい
   - RUBY_FREE_MIN       -> RUBY_GC_HEAP_FREE_SLOTS
-  - RUBY_HEAP_MIN_SLOTS -> RUBY_GC_HEAP_INIT_SLOTS
+  - RUBY_HEAP_MIN_SLOTS -> RUBY_GC_HEAP_n_INIT_SLOTS
 
 #### RUBY_GC_HEAP_GROWTH_FACTOR と RUBY_GC_HEAP_FREE_SLOTS_GOAL_RATIO に関する補足説明
 
@@ -141,6 +143,7 @@ oldmalloc_increase_bytes と呼ばれる。この2つの性質は以下のよう
   - <https://web.archive.org/web/20250908211051/http://tmm1.net/ruby21-rgengc/> には
     RUBY_GC_HEAP_INIT_SLOTS や RUBY_GC_HEAP_FREE_SLOTS
     のチューニングに関する簡単な指針が書いてあって参考になる
+    (ただし `RUBY_GC_HEAP_INIT_SLOTS` は現在の Ruby では使えない)
   - 結局の所トライ&エラーで調整する必要がある。
 
 #### この設定を理解するための用語集

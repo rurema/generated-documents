@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="../../../syntax-highlight.css">
+<link rel="stylesheet" href="../../../search.css">
+<link rel="icon" type="image/png" href="../../../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/method/WIN32OLE/i/ole_free.html">
+
+<title>WIN32OLE#ole_free (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="selfが参照するCOMオブジェクトを解放します。">
+<script src="../../../script.js"></script>
+<script>var index_rel_prefix = "../../../";</script>
+<script src="../../../js/search_data.js"></script>
+<script src="../../../js/search_navigation.js"></script>
+<script src="../../../js/search_ranker.js"></script>
+<script src="../../../js/search_controller.js"></script>
+<script src="../../../js/search_init.js"></script>
+<script defer src="../../../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../../../doc/help.html#run">
+<script type="module" src="../../../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../../../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/win32ole.html","name":"win32oleライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/WIN32OLE.html","name":"WIN32OLEクラス","position":4},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/method/WIN32OLE/i/ole_free.html","name":"ole_free","position":5}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../../../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../../../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../../../library/win32ole.html">win32oleライブラリ</a>
+      </li>
+      <li>
+        <a href="../../../class/WIN32OLE.html">WIN32OLEクラス</a>
+      </li>
+      <li>
+        ole_free 
+      </li>
+    </ol>
+  </nav>
+
+<h1>instance method WIN32OLE#ole_free</h1>
+</header>
+
+<main>
+<dl class="methodlist">
+
+<dt class="method-heading" id="I_OLE_FREE"><code>ole_free -&gt; ()</code><span class="permalink">[<a href="../../../method/WIN32OLE/i/ole_free.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/WIN32OLE.html#method-i-ole_free">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/win32ole/WIN32OLE.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+selfが参照するCOMオブジェクトを解放します。
+</p>
+<p>
+selfが参照するCOMオブジェクトのIUnknown::Releaseを呼び出すことで、COMオブジェクトを開放します。ole_freeを呼び出した後は、このオブジェクトに対する操作は行えません。
+</p>
+<pre class="highlight ruby"><code>excel <span class="o">=</span> <span class="no">WIN32OLE</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s1">'Excel.Application'</span><span class="p">)</span>
+excel<span class="p">.</span><span class="nf">ole_free</span>  <span class="c1"># オブジェクトの解放
+</span>excel<span class="p">.</span><span class="no">Quit</span>      <span class="c1"># =&gt; RuntimeError (failed to get Dispatch Interface)
+</span></code></pre>
+<p>
+通常は利用されなくなったWIN32OLEオブジェクトはGCのタイミングで自動的に解放されるため、当メソッドを呼び出す必要はありません。Officeのような外部プロセスサーバ呼び出し時に、スクリプト終了後もサーバが解放されない場合に強制的にサーバを終了するために当メソッドを利用できます。ただし、現実には途中で生成される子オブジェクトからの逆参照などがあるため、
+WIN32OLEがIUnknown::Releaseを呼び出してもオブジェクトが解放されるとは限りません。
+</p>
+<pre class="highlight ruby"><code>excel <span class="o">=</span> <span class="no">WIN32OLE</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s1">'Excel.Application'</span><span class="p">)</span>
+workbook <span class="o">=</span> excel<span class="p">.</span><span class="no">Workbooks</span><span class="p">.</span><span class="no">Open</span><span class="p">(</span><span class="s1">'workbook.xls'</span><span class="p">)</span> 
+<span class="nf">workbook</span><span class="p">.</span><span class="no">Close</span><span class="p">(</span><span class="ss">:SaveChanges</span> <span class="o">=&gt;</span> <span class="k">false</span><span class="p">)</span>
+<span class="nf">workbook</span><span class="p">.</span><span class="nf">ole_free</span>
+excel<span class="p">.</span><span class="nf">ole_free</span>
+<span class="c1"># この時点でExcel.EXEは終了しない
+</span></code></pre>
+<p>
+上の例では、excel.Workbooks.Openの行で、excel.Workbooksオブジェクトが生成されています。しかし、後続の処理で該当オブジェクトが解放されていないため、Workbooksオブジェクトによって参照されているexcelオブジェクトは解放されません。それに対して下の例では正しく解放されます。
+</p>
+<pre class="highlight ruby"><code>excel <span class="o">=</span> <span class="no">WIN32OLE</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="s1">'Excel.Application'</span><span class="p">)</span>
+books <span class="o">=</span> excel<span class="p">.</span><span class="no">Workbooks</span>
+<span class="nf">workbook</span> <span class="o">=</span> books<span class="p">.</span><span class="no">Open</span><span class="p">(</span><span class="s1">'workbook.xls'</span><span class="p">)</span>
+<span class="nf">books</span><span class="p">.</span><span class="nf">ole_free</span>
+workbook<span class="p">.</span><span class="no">Close</span><span class="p">(</span><span class="ss">:SaveChanges</span> <span class="o">=&gt;</span> <span class="k">false</span><span class="p">)</span>
+workbook<span class="p">.</span><span class="nf">ole_free</span>
+excel<span class="p">.</span><span class="nf">ole_free</span>
+</code></pre>
+</dd>
+
+
+</dl>
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/win32ole/WIN32OLE.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

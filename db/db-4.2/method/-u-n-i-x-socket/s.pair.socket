@@ -1,0 +1,31 @@
+names=pair,socketpair
+visibility=public
+kind=defined
+source_location=manual/api/socket/UNIXSocket.md
+since_by_name=
+until_by_name=
+rbs_sig=(uninitialized)
+
+### def UNIXSocket.pair(type=Socket::SOCK_STREAM, protocol=0) -> [UNIXSocket, UNIXSocket]
+### def UNIXSocket.socketpair(type=Socket::SOCK_STREAM, protocol=0) -> [UNIXSocket, UNIXSocket]
+
+相互に結合された UNIX ソケットのペアを含む2要素の配列を返します。
+
+`type` にはソケットタイプを指定します。
+[m:Socket::SOCK_STREAM], [m:Socket::SOCK_DGRAM], [m:Socket::SOCK_RAW] などの整数、`:STREAM`, `:DGRAM`, `:RAW` などのシンボル、
+`"STREAM"` などの文字列が渡せます。
+
+`protocol` には プロトコルを指定します。`0` は Unix domain でのデフォルト値が使われます。
+
+```ruby
+require 'socket'
+
+s1, s2 = UNIXSocket.pair
+s1.send "a", 0
+s1.send "b", 0
+p s2.recv(10) # => "ab"
+```
+
+- **param** `type` -- ソケットタイプ
+- **param** `protocol` -- プロトコル
+

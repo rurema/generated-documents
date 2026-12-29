@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/class/Psych=3a=3aEmitter.html">
+
+<title>class Psych::Emitter (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="Psych::Parser でパースし、生じたイベントから YAML ドキュメントを再構築するようなハンドラです。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/psych.html","name":"psychライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/Psych=3a=3aEmitter.html","name":"Psych::Emitterクラス","position":4}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../library/psych.html">psychライブラリ</a>
+      </li>
+      <li>
+        Psych::Emitterクラス
+      </li>
+    </ol>
+  </nav>
+
+<h1>class Psych::Emitter</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Handler.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+  <nav>
+    クラス・モジュールの継承リスト:
+    <ol class="inline-ancestors-list">
+      
+        <li>
+          <a href="../class/BasicObject.html">BasicObject</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Kernel.html">Kernel</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Object.html">Object</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Psych=3a=3aHandler.html">Psych::Handler</a>
+        </li>
+        
+      
+      <li>
+        Psych::Emitter
+      </li>
+    </ol>
+  </nav>
+
+
+
+
+
+
+
+
+
+
+
+<h2>要約</h2>
+<p>
+<a href="../class/Psych=3a=3aParser.html">Psych::Parser</a> でパースし、生じたイベントから
+YAML ドキュメントを再構築するようなハンドラです。
+</p>
+<p>
+以下の例では STDIN から YAML ドキュメントを入力し、再構築した YAML ドキュメントを STDERR に出力します。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'psych'</span>
+
+parser <span class="o">=</span> <span class="no">Psych</span><span class="o">::</span><span class="no">Parser</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="no">Psych</span><span class="o">::</span><span class="no">Emitter</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="vg">$stderr</span><span class="p">)</span><span class="p">)</span>
+parser<span class="p">.</span><span class="nf">parse</span><span class="p">(</span><span class="vg">$stdin</span><span class="p">)</span>
+</code></pre>
+<p>
+また、以下のようにイベントを手動で発生させることで
+YAML ドキュメントを構築させることもできます。各メソッドの意味については <a href="../class/Psych=3a=3aHandler.html">Psych::Handler</a> を参照してください。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'psych'</span>
+<span class="nb">require</span> <span class="s1">'stringio'</span>
+  
+output <span class="o">=</span> <span class="no">StringIO</span><span class="p">.</span><span class="nf">new</span>
+emitter <span class="o">=</span> <span class="no">Psych</span><span class="o">::</span><span class="no">Emitter</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>output<span class="p">)</span>
+  
+emitter<span class="p">.</span><span class="nf">start_stream</span><span class="p">(</span><span class="no">Psych</span><span class="o">::</span><span class="no">Parser</span><span class="o">::</span><span class="no">UTF8</span><span class="p">)</span>
+emitter<span class="p">.</span><span class="nf">start_document</span><span class="p">(</span><span class="p">[</span><span class="mi">1</span>, <span class="mi">1</span><span class="p">]</span>, <span class="p">[</span><span class="p">]</span>, <span class="k">false</span><span class="p">)</span>
+emitter<span class="p">.</span><span class="nf">start_mapping</span><span class="p">(</span><span class="k">nil</span>, <span class="k">nil</span>, <span class="k">false</span>, <span class="no">Psych</span><span class="o">::</span><span class="no">Nodes</span><span class="o">::</span><span class="no">Mapping</span><span class="o">::</span><span class="no">BLOCK</span><span class="p">)</span>
+emitter<span class="p">.</span><span class="nf">scalar</span><span class="p">(</span><span class="s2">"</span><span class="s2">a</span><span class="s2">"</span>, <span class="k">nil</span>, <span class="k">nil</span>, <span class="k">true</span>, <span class="k">false</span>, <span class="no">Psych</span><span class="o">::</span><span class="no">Nodes</span><span class="o">::</span><span class="no">Scalar</span><span class="o">::</span><span class="no">PLAIN</span><span class="p">)</span>
+emitter<span class="p">.</span><span class="nf">scalar</span><span class="p">(</span><span class="s2">"</span><span class="s2">12</span><span class="s2">"</span>, <span class="k">nil</span>, <span class="k">nil</span>, <span class="k">true</span>, <span class="k">false</span>, <span class="no">Psych</span><span class="o">::</span><span class="no">Nodes</span><span class="o">::</span><span class="no">Scalar</span><span class="o">::</span><span class="no">PLAIN</span><span class="p">)</span>
+emitter<span class="p">.</span><span class="nf">scalar</span><span class="p">(</span><span class="s2">"</span><span class="s2">xyz</span><span class="s2">"</span>, <span class="k">nil</span>, <span class="k">nil</span>, <span class="k">true</span>, <span class="k">false</span>, <span class="no">Psych</span><span class="o">::</span><span class="no">Nodes</span><span class="o">::</span><span class="no">Scalar</span><span class="o">::</span><span class="no">PLAIN</span><span class="p">)</span>
+emitter<span class="p">.</span><span class="nf">scalar</span><span class="p">(</span><span class="s2">"</span><span class="s2">23</span><span class="s2">"</span>, <span class="k">nil</span>, <span class="k">nil</span>, <span class="k">false</span>, <span class="k">true</span>, <span class="no">Psych</span><span class="o">::</span><span class="no">Nodes</span><span class="o">::</span><span class="no">Scalar</span><span class="o">::</span><span class="no">SINGLE_QUOTED</span><span class="p">)</span>
+emitter<span class="p">.</span><span class="nf">end_mapping</span>
+emitter<span class="p">.</span><span class="nf">end_document</span><span class="p">(</span><span class="k">false</span><span class="p">)</span>
+emitter<span class="p">.</span><span class="nf">end_stream</span>
+  
+<span class="nb">puts</span> output<span class="p">.</span><span class="nf">string</span>
+<span class="c1"># =&gt;
+</span><span class="c1"># %YAML 1.1
+</span><span class="c1"># ---
+</span><span class="c1"># a: 12
+</span><span class="c1"># xyz: '23'
+</span><span class="c1"># ...
+</span></code></pre>
+
+
+
+<h2>目次</h2>
+<dl>
+
+<dt>特異メソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#S_NEW">new</a></li>
+
+</ul>
+</dd>
+
+<dt>インスタンスメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#I_CANONICAL">canonical</a></li>
+
+<li><a href="#I_CANONICAL--3D">canonical=</a></li>
+
+<li><a href="#I_INDENTATION">indentation</a></li>
+
+<li><a href="#I_INDENTATION--3D">indentation=</a></li>
+
+<li><a href="#I_LINE_WIDTH">line_width</a></li>
+
+<li><a href="#I_LINE_WIDTH--3D">line_width=</a></li>
+
+</ul>
+</dd>
+
+</dl>
+
+
+
+
+  <h2>継承しているメソッド</h2>
+
+
+<dl>
+  
+  
+  
+<dt>Psych::Handlerから継承しているメソッド</dt>
+<dd>
+  <ul class="class-toc">
+    
+      <li><a href="../method/Psych=3a=3aHandler/i/alias.html">alias</a></li>
+      
+    
+      <li><a href="../method/Psych=3a=3aHandler/i/empty.html">empty</a></li>
+      
+    
+      <li><a href="../method/Psych=3a=3aHandler/i/end_document.html">end_document</a></li>
+      
+    
+      <li><a href="../method/Psych=3a=3aHandler/i/end_mapping.html">end_mapping</a></li>
+      
+    
+      <li><a href="../method/Psych=3a=3aHandler/i/end_sequence.html">end_sequence</a></li>
+      
+    
+      <li><a href="../method/Psych=3a=3aHandler/i/end_stream.html">end_stream</a></li>
+      
+    
+      <li><a href="../method/Psych=3a=3aHandler/i/event_location.html">event_location</a></li>
+      
+    
+      <li><a href="../method/Psych=3a=3aHandler/i/scalar.html">scalar</a></li>
+      
+    
+      <li><a href="../method/Psych=3a=3aHandler/i/start_document.html">start_document</a></li>
+      
+    
+      <li><a href="../method/Psych=3a=3aHandler/i/start_mapping.html">start_mapping</a></li>
+      
+    
+      <li><a href="../method/Psych=3a=3aHandler/i/start_sequence.html">start_sequence</a></li>
+      
+    
+      <li><a href="../method/Psych=3a=3aHandler/i/start_stream.html">start_stream</a></li>
+      
+    
+      <li><a href="../method/Psych=3a=3aHandler/i/streaming=3f.html">streaming?</a></li>
+      
+    
+  </ul>
+</dd>
+
+</dl>
+
+
+<p class="ancestor-hint">このほか <a href="../class/Object.html">Object</a> / <a href="../class/Kernel.html">Kernel</a> / <a href="../class/BasicObject.html">BasicObject</a> で定義されたメソッドも使えます。</p>
+
+
+
+
+
+
+<h2>特異メソッド</h2>
+<dl>
+
+<dt class="method-heading" id="S_NEW"><code>new(io) -&gt; Psych::Emitter</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Psych=3a=3aEmitter/s/new.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Psych/Emitter.html#method-c-new">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Handler.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+Emitter オブジェクトを生成して返します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>io</code>:</dt>
+<dd>
+出力先の IO オブジェクト
+</dd>
+</dl>
+</dd>
+
+
+</dl>
+
+<h2>インスタンスメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="I_CANONICAL"><code>canonical -&gt; bool</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Psych=3a=3aEmitter/i/canonical.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Psych/Emitter.html#method-i-canonical">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Handler.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+出力の style が canonical であるならば真を返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Psych=3a=3aEmitter/i/canonical=3d.html">Psych::Emitter#canonical=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_CANONICAL--3D"><code>canonical=(bool)</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Psych=3a=3aEmitter/i/canonical=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Psych/Emitter.html#method-i-canonical-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Handler.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+出力の style が canonical である/ないを指定します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>bool</code>:</dt>
+<dd>
+canonicalであるかどうか
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Psych=3a=3aEmitter/i/canonical.html">Psych::Emitter#canonical</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_INDENTATION"><code>indentation -&gt; Integer</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Psych=3a=3aEmitter/i/indentation.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Psych/Emitter.html#method-i-indentation">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Handler.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+インデントのレベルを返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Psych=3a=3aEmitter/i/indentation=3d.html">Psych::Emitter#indentation=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_INDENTATION--3D"><code>indentation=(level)</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Psych=3a=3aEmitter/i/indentation=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Psych/Emitter.html#method-i-indentation-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Handler.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+インデントのレベルを指定します。
+</p>
+<p>
+1 から 9 までの整数で指定します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>level</code>:</dt>
+<dd>
+インデントレベル
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Psych=3a=3aEmitter/i/indentation.html">Psych::Emitter#indentation</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_LINE_WIDTH"><code>line_width -&gt; Integer</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Psych=3a=3aEmitter/i/line_width.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Psych/Emitter.html#method-i-line_width">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Handler.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+「好ましい」行幅を返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Psych=3a=3aEmitter/i/line_width=3d.html">Psych::Emitter#line_width=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_LINE_WIDTH--3D"><code>line_width=(width)</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Psych=3a=3aEmitter/i/line_width=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Psych/Emitter.html#method-i-line_width-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Handler.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+「好ましい」行幅を整数値で設定します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>width</code>:</dt>
+<dd>
+好ましい行幅
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Psych=3a=3aEmitter/i/line_width.html">Psych::Emitter#line_width</a>
+</p>
+</dd>
+
+
+</dl>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Handler.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

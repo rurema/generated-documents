@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/class/Readline.html">
+
+<title>module Readline (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="GNU Readline によるコマンドライン入力インタフェースを提供するモジュールです。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/readline.html","name":"readlineライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/Readline.html","name":"Readlineモジュール","position":4}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../library/readline.html">readlineライブラリ</a>
+      </li>
+      <li>
+        Readlineモジュール
+      </li>
+    </ol>
+  </nav>
+
+<h1>module Readline</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+  <nav>
+    クラス・モジュールの継承リスト:
+    <ol class="inline-ancestors-list">
+      
+      <li>
+        Readline
+      </li>
+    </ol>
+  </nav>
+
+
+
+
+
+
+
+
+
+
+
+<h2>要約</h2>
+<p>
+GNU Readline によるコマンドライン入力インタフェースを提供するモジュールです。
+</p>
+<p>
+GNU Readline 互換ライブラリのひとつである Edit Line(libedit) もサポートしています。
+</p>
+<ul>
+<li><a class="external" href="https://directory.fsf.org/wiki/Readline">https://directory.fsf.org/wiki/Readline</a></li>
+<li><a class="external" href="https://thrysoee.dk/editline/">https://thrysoee.dk/editline/</a></li>
+</ul>
+<p>
+Readline.readline を使用してユーザからの入力を取得できます。このとき、 GNU Readline のように入力の補完や
+Emacs のようなキー操作などができます。
+</p>
+<p>
+例: プロンプト&quot;&gt; &quot;を表示して、ユーザからの入力を取得する。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'readline'</span>
+<span class="k">while</span> buf <span class="o">=</span> <span class="no">Readline</span><span class="p">.</span><span class="nf">readline</span><span class="p">(</span><span class="s2">"</span><span class="s2">&gt; </span><span class="s2">"</span>, <span class="k">true</span><span class="p">)</span>
+  <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="s2">-&gt; </span><span class="s2">"</span>, buf, <span class="s2">"</span><span class="s2">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">end</span>
+</code></pre>
+<p>
+ユーザが入力した内容を履歴(以下、ヒストリ)として記録できます。定数 <a href="../class/Readline=3a=3aHISTORY.html">Readline::HISTORY</a> を使用して入力履歴にアクセスできます。例えば、<a href="../class/Readline=3a=3aHISTORY.html">Readline::HISTORY</a>.to_a により、全ての入力した内容を文字列の配列として取得できます。
+</p>
+<span class="caption">例: ヒストリを配列として取得する</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'readline'</span>
+<span class="k">while</span> buf <span class="o">=</span> <span class="no">Readline</span><span class="p">.</span><span class="nf">readline</span><span class="p">(</span><span class="s2">"</span><span class="s2">&gt; </span><span class="s2">"</span>, <span class="k">true</span><span class="p">)</span>
+  <span class="nb">p</span> <span class="no">Readline</span><span class="o">::</span><span class="no">HISTORY</span><span class="p">.</span><span class="nf">to_a</span>
+  <span class="nb">print</span><span class="p">(</span><span class="s2">"</span><span class="s2">-&gt; </span><span class="s2">"</span>, buf, <span class="s2">"</span><span class="s2">\n</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">end</span>
+</code></pre>
+
+
+
+<h2>目次</h2>
+<dl>
+
+<dt>特異メソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#S_BASIC_QUOTE_CHARACTERS">basic_quote_characters</a></li>
+
+<li><a href="#S_BASIC_QUOTE_CHARACTERS--3D">basic_quote_characters=</a></li>
+
+<li><a href="#S_BASIC_WORD_BREAK_CHARACTERS">basic_word_break_characters</a></li>
+
+<li><a href="#S_BASIC_WORD_BREAK_CHARACTERS--3D">basic_word_break_characters=</a></li>
+
+<li><a href="#S_COMPLETER_QUOTE_CHARACTERS">completer_quote_characters</a></li>
+
+<li><a href="#S_COMPLETER_QUOTE_CHARACTERS--3D">completer_quote_characters=</a></li>
+
+<li><a href="#S_COMPLETER_WORD_BREAK_CHARACTERS">completer_word_break_characters</a></li>
+
+<li><a href="#S_COMPLETER_WORD_BREAK_CHARACTERS--3D">completer_word_break_characters=</a></li>
+
+<li><a href="#S_COMPLETION_APPEND_CHARACTER">completion_append_character</a></li>
+
+<li><a href="#S_COMPLETION_APPEND_CHARACTER--3D">completion_append_character=</a></li>
+
+<li><a href="#S_COMPLETION_CASE_FOLD">completion_case_fold</a></li>
+
+<li><a href="#S_COMPLETION_CASE_FOLD--3D">completion_case_fold=</a></li>
+
+<li><a href="#S_COMPLETION_PROC">completion_proc</a></li>
+
+<li><a href="#S_COMPLETION_PROC--3D">completion_proc=</a></li>
+
+<li><a href="#S_COMPLETION_QUOTE_CHARACTER">completion_quote_character</a></li>
+
+<li><a href="#S_DELETE_TEXT">delete_text</a></li>
+
+<li><a href="#S_EMACS_EDITING_MODE">emacs_editing_mode</a></li>
+
+<li><a href="#S_EMACS_EDITING_MODE--3F">emacs_editing_mode?</a></li>
+
+<li><a href="#S_FILENAME_QUOTE_CHARACTERS">filename_quote_characters</a></li>
+
+<li><a href="#S_FILENAME_QUOTE_CHARACTERS--3D">filename_quote_characters=</a></li>
+
+<li><a href="#S_GET_SCREEN_SIZE">get_screen_size</a></li>
+
+<li><a href="#S_INPUT--3D">input=</a></li>
+
+<li><a href="#S_INSERT_TEXT">insert_text</a></li>
+
+<li><a href="#S_LINE_BUFFER">line_buffer</a></li>
+
+<li><a href="#S_OUTPUT--3D">output=</a></li>
+
+<li><a href="#S_POINT">point</a></li>
+
+<li><a href="#S_POINT">point=</a></li>
+
+<li><a href="#S_PRE_INPUT_HOOK">pre_input_hook</a></li>
+
+<li><a href="#S_PRE_INPUT_HOOK">pre_input_hook=</a></li>
+
+<li><a href="#S_REDISPLAY">redisplay</a></li>
+
+<li><a href="#S_SET_SCREEN_SIZE">set_screen_size</a></li>
+
+<li><a href="#S_SPECIAL_PREFIXES">special_prefixes</a></li>
+
+<li><a href="#S_SPECIAL_PREFIXES">special_prefixes=</a></li>
+
+<li><a href="#S_VI_EDITING_MODE">vi_editing_mode</a></li>
+
+<li><a href="#S_VI_EDITING_MODE--3F">vi_editing_mode?</a></li>
+
+</ul>
+</dd>
+
+<dt>モジュール関数</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#M_READLINE">readline</a></li>
+
+</ul>
+</dd>
+
+<dt>定数</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#C_-F-I-L-E-N-A-M-E_-C-O-M-P-L-E-T-I-O-N_-P-R-O-C">FILENAME_COMPLETION_PROC</a></li>
+
+<li><a href="#C_-U-S-E-R-N-A-M-E_-C-O-M-P-L-E-T-I-O-N_-P-R-O-C">USERNAME_COMPLETION_PROC</a></li>
+
+<li><a href="#C_-V-E-R-S-I-O-N">VERSION</a></li>
+
+</ul>
+</dd>
+
+</dl>
+
+
+
+
+
+
+
+
+
+
+
+<h2>特異メソッド</h2>
+<dl>
+
+<dt class="method-heading" id="S_BASIC_QUOTE_CHARACTERS"><code>basic_quote_characters -&gt; String</code><span class="permalink">[<a href="../method/Readline/s/basic_quote_characters.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-basic_quote_characters">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+スペースなどの単語の区切りをクオートするための複数の文字で構成される文字列を取得します。
+</p>
+<dl>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。libedit(Edit Line)を使ったビルドでは、libedit の版によってはこのメソッドを利用できないため発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/basic_quote_characters=3d.html">Readline.basic_quote_characters=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_BASIC_QUOTE_CHARACTERS--3D"><code>basic_quote_characters=(string)</code><span class="permalink">[<a href="../method/Readline/s/basic_quote_characters=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-basic_quote_characters-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+スペースなどの単語の区切りをクオートするための複数の文字で構成される文字列 string を指定します。
+</p>
+<p>
+GNU Readline のデフォルト値は、「&quot;'」です。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>string</code>:</dt>
+<dd>
+文字列を指定します。
+</dd>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。libedit(Edit Line)を使ったビルドでは、libedit の版によってはこのメソッドを利用できないため発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/basic_quote_characters.html">Readline.basic_quote_characters</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_BASIC_WORD_BREAK_CHARACTERS"><code>basic_word_break_characters -&gt; String</code><span class="permalink">[<a href="../method/Readline/s/basic_word_break_characters.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-basic_word_break_characters">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ユーザの入力の補完を行う際、単語の区切りを示す複数の文字で構成される文字列を取得します。
+</p>
+<dl>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/basic_word_break_characters=3d.html">Readline.basic_word_break_characters=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_BASIC_WORD_BREAK_CHARACTERS--3D"><code>basic_word_break_characters=(string)</code><span class="permalink">[<a href="../method/Readline/s/basic_word_break_characters=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-basic_word_break_characters-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ユーザの入力の補完を行う際、単語の区切りを示す複数の文字で構成される文字列 string を指定します。
+</p>
+<p>
+GNU Readline のデフォルト値は、Bash の補完処理で使用している文字列
+&quot; \t\n\&quot;\\'`@$&gt;&lt;=;|&amp;{(&quot; (スペースを含む) になっています。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>string</code>:</dt>
+<dd>
+文字列を指定します。
+</dd>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/basic_word_break_characters.html">Readline.basic_word_break_characters</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_COMPLETER_QUOTE_CHARACTERS"><code>completer_quote_characters -&gt; String</code><span class="permalink">[<a href="../method/Readline/s/completer_quote_characters.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-completer_quote_characters">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ユーザの入力の補完を行う際、スペースなどの単語の区切りをクオートするための複数の文字で構成される文字列を取得します。
+</p>
+<dl>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/completer_quote_characters=3d.html">Readline.completer_quote_characters=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_COMPLETER_QUOTE_CHARACTERS--3D"><code>completer_quote_characters=(string)</code><span class="permalink">[<a href="../method/Readline/s/completer_quote_characters=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-completer_quote_characters-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ユーザの入力の補完を行う際、スペースなどの単語の区切りをクオートするための複数の文字で構成される文字列 string を指定します。指定した文字の間では、<a href="../method/Readline/s/completer_word_break_characters=3d.html">Readline.completer_word_break_characters=</a>
+で指定した文字列に含まれる文字も、普通の文字列として扱われます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>string</code>:</dt>
+<dd>
+文字列を指定します。
+</dd>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/completer_quote_characters.html">Readline.completer_quote_characters</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_COMPLETER_WORD_BREAK_CHARACTERS"><code>completer_word_break_characters -&gt; String</code><span class="permalink">[<a href="../method/Readline/s/completer_word_break_characters.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-completer_word_break_characters">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ユーザの入力の補完を行う際、単語の区切りを示す複数の文字で構成された文字列を取得します。
+<a href="../method/Readline/s/basic_word_break_characters.html">Readline.basic_word_break_characters</a> との違いは、
+GNU Readline の rl_complete_internal 関数で使用されることです。
+</p>
+<dl>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/completer_word_break_characters=3d.html">Readline.completer_word_break_characters=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_COMPLETER_WORD_BREAK_CHARACTERS--3D"><code>completer_word_break_characters=(string)</code><span class="permalink">[<a href="../method/Readline/s/completer_word_break_characters=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-completer_word_break_characters-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ユーザの入力の補完を行う際、単語の区切りを示す複数の文字で構成される文字列 string を指定します。
+<a href="../method/Readline/s/basic_word_break_characters=3d.html">Readline.basic_word_break_characters=</a> との違いは、
+GNU Readline の rl_complete_internal 関数で使用されることです。
+</p>
+<p>
+GNU Readline のデフォルトの値は、
+<a href="../method/Readline/s/basic_word_break_characters.html">Readline.basic_word_break_characters</a> と同じです。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>string</code>:</dt>
+<dd>
+文字列を指定します。
+</dd>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/completer_word_break_characters.html">Readline.completer_word_break_characters</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_COMPLETION_APPEND_CHARACTER"><code>completion_append_character -&gt; String</code><span class="permalink">[<a href="../method/Readline/s/completion_append_character.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-completion_append_character">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ユーザの入力の補完が完了した場合に、最後に付加する文字を取得します。
+</p>
+<dl>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/completion_append_character=3d.html">Readline.completion_append_character=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_COMPLETION_APPEND_CHARACTER--3D"><code>completion_append_character=(string)</code><span class="permalink">[<a href="../method/Readline/s/completion_append_character=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-completion_append_character-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ユーザの入力の補完が完了した場合に、最後に付加する文字 string を指定します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>string</code>:</dt>
+<dd>
+1文字を指定します。
+</dd>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。
+</dd>
+</dl>
+<p>
+半角スペース「&quot; &quot;」などの単語を区切る文字を指定すれば、連続して入力する際に便利です。
+</p>
+<pre class="highlight console"><code><span class="go">require 'readline'
+</span><span class="gp">Readline.readline("&gt;</span><span class="w"> </span><span class="s2">", true)
+</span><span class="go">Readline.completion_append_character = " "
+</span><span class="gp">&gt;</span><span class="w"> </span>/var/li
+<span class="go">ここで補完(TABキーを押す)を行う。
+</span><span class="gp">&gt;</span><span class="w"> </span>/var/lib
+<span class="go">最後に" "が追加されているため、すぐに「/usr」などを入力できる。
+</span><span class="gp">&gt;</span><span class="w"> </span>/var/lib /usr
+</code></pre>
+<p>
+なお、1文字しか指定することはできないため、例えば、&quot;string&quot;を指定した場合は最初の文字である&quot;s&quot;だけを使用します。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'readline'</span>
+<span class="no">Readline</span><span class="p">.</span><span class="nf">completion_append_character</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">string</span><span class="s2">"</span>
+<span class="nb">p</span> <span class="no">Readline</span><span class="p">.</span><span class="nf">completion_append_character</span> <span class="c1"># =&gt; &quot;s&quot;
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/completion_append_character.html">Readline.completion_append_character</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_COMPLETION_CASE_FOLD"><code>completion_case_fold -&gt; bool</code><span class="permalink">[<a href="../method/Readline/s/completion_case_fold.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-completion_case_fold">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ユーザの入力を補完する際、大文字と小文字を同一視する／しないを取得します。
+bool が真ならば同一視します。bool が偽ならば同一視しません。
+</p>
+<p>
+なお、Readline.completion_case_fold= メソッドで指定したオブジェクトをそのまま取得するので、次のような動作をします。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'readline'</span>
+<span class="no">Readline</span><span class="p">.</span><span class="nf">completion_case_fold</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">This is a String.</span><span class="s2">"</span>
+<span class="nb">p</span> <span class="no">Readline</span><span class="p">.</span><span class="nf">completion_case_fold</span> <span class="c1"># =&gt; &quot;This is a String.&quot;
+</span></code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/completion_case_fold=3d.html">Readline.completion_case_fold=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_COMPLETION_CASE_FOLD--3D"><code>completion_case_fold=(bool)</code><span class="permalink">[<a href="../method/Readline/s/completion_case_fold=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-completion_case_fold-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ユーザの入力を補完する際、大文字と小文字を同一視する／しないを指定します。
+bool が真ならば同一視します。bool が偽ならば同一視しません。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>bool</code>:</dt>
+<dd>
+大文字と小文字を同一視する(true)／しない(false)を指定します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/completion_case_fold.html">Readline.completion_case_fold</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_COMPLETION_PROC"><code>completion_proc -&gt; Proc</code><span class="permalink">[<a href="../method/Readline/s/completion_proc.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-completion_proc">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ユーザからの入力を補完する時の候補を取得する <a href="../class/Proc.html">Proc</a> オブジェクト
+proc を取得します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/completion_proc=3d.html">Readline.completion_proc=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_COMPLETION_PROC--3D"><code>completion_proc=(proc)</code><span class="permalink">[<a href="../method/Readline/s/completion_proc=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-completion_proc-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ユーザからの入力を補完する時の候補を取得する <a href="../class/Proc.html">Proc</a> オブジェクト
+proc を指定します。
+proc は、次のものを想定しています。
+</p>
+<ol>
+<li>callメソッドを持つ。callメソッドを持たない場合、例外 ArgumentError を発生します。</li>
+<li>引数にユーザからの入力文字列を取る。</li>
+<li>候補の文字列の配列を返す。</li>
+</ol>
+<p>
+「/var/lib /v」の後で補完を行うと、デフォルトでは proc の引数に「/v」が渡されます。このように、ユーザが入力した文字列を
+<a href="../method/Readline/s/completer_word_break_characters.html">Readline.completer_word_break_characters</a> に含まれる文字で区切ったものを単語とすると、カーソルがある単語の最初の文字から現在のカーソル位置までの文字列が proc の引数に渡されます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>proc</code>:</dt>
+<dd>
+ユーザからの入力を補完する時の候補を取得する <a href="../class/Proc.html">Proc</a> オブジェクトを指定します。
+nil を指定した場合はデフォルトの動作になります。
+</dd>
+</dl>
+<p>
+例: foo、foobar、foobazを補完する。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'readline'</span>
+
+<span class="no">WORDS</span> <span class="o">=</span> <span class="sx">%w(foo foobar foobaz)</span>
+
+<span class="no">Readline</span><span class="p">.</span><span class="nf">completion_proc</span> <span class="o">=</span> <span class="nb">proc</span> <span class="p">{</span><span class="o">|</span>word<span class="o">|</span>
+    <span class="no">WORDS</span><span class="p">.</span><span class="nf">grep</span><span class="p">(</span><span class="sr">/\A<span class="si">#{</span><span class="no">Regexp</span><span class="p">.</span><span class="nf">quote</span> <span class="n">word</span><span class="si">}</span>/</span><span class="p">)</span>
+<span class="p">}</span>
+
+<span class="k">while</span> buf <span class="o">=</span> <span class="no">Readline</span><span class="p">.</span><span class="nf">readline</span><span class="p">(</span><span class="s2">"</span><span class="s2">&gt; </span><span class="s2">"</span><span class="p">)</span>
+  <span class="nb">print</span> <span class="s2">"</span><span class="s2">-&gt; </span><span class="s2">"</span>, buf, <span class="s2">"</span><span class="s2">\n</span><span class="s2">"</span>
+<span class="k">end</span>
+</code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/completion_proc.html">Readline.completion_proc</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_COMPLETION_QUOTE_CHARACTER"><code>completion_quote_character -&gt; String | nil</code><span class="method-since-badge">Ruby 2.5.0 から</span><span class="permalink">[<a href="../method/Readline/s/completion_quote_character.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-completion_quote_character">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+補完処理中(completion_proc の中など)に呼び出すと、補完対象の引数をクオートするために使われた文字を返します。引数がクオートされていない場合は <code>nil</code> を返します。
+</p>
+<p>
+補完処理中以外に呼び出した場合は、常に <code>nil</code> を返します。
+</p>
+<p>
+なお、<a href="../method/Readline/s/completer_quote_characters=3d.html">Readline.completer_quote_characters=</a> が設定されていない場合、このメソッドは常に <code>nil</code> を返します。
+</p>
+<dl>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。libedit(Edit Line)を使ったビルドではこのメソッドを利用できないため発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/completer_quote_characters=3d.html">Readline.completer_quote_characters=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_DELETE_TEXT"><code>delete_text(start, length) -&gt; self</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/Readline/s/delete_text.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-delete_text">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>delete_text(range) -&gt; self</code></dt>
+<dt class="method-heading"><code>delete_text -&gt; self</code></dt>
+<dd class="method-description">
+<p>
+現在の入力行のうち、指定した範囲のテキストを削除します。引数を省略した場合は、入力行全体を削除します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>start</code>:</dt>
+<dd>
+削除する範囲の開始位置を整数で指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>length</code>:</dt>
+<dd>
+削除する文字数を整数で指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>range</code>:</dt>
+<dd>
+削除する範囲を <a href="../class/Range.html">Range</a> オブジェクトで指定します。
+</dd>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。libedit(Edit Line)を使ったビルドでは、libedit の版によってはこのメソッドを利用できないため発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] GNU Readline ライブラリの rl_delete_text 関数
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_EMACS_EDITING_MODE"><code>emacs_editing_mode -&gt; nil</code><span class="permalink">[<a href="../method/Readline/s/emacs_editing_mode.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-emacs_editing_mode">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+編集モードを Emacs モードにします。デフォルトは Emacs モードです。
+</p>
+<p>
+Emacs モードの詳細は、 GNU Readline のマニュアルを参照してください。
+</p>
+<ul>
+<li><a class="external" href="http://www.gnu.org/directory/readline.html">http://www.gnu.org/directory/readline.html</a></li>
+</ul>
+<dl>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。libedit(Edit Line)を使ったビルドではこのメソッドを利用できないため発生します。
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="S_EMACS_EDITING_MODE--3F"><code>emacs_editing_mode? -&gt; bool</code><span class="method-since-badge">Ruby 1.9.1 から</span><span class="permalink">[<a href="../method/Readline/s/emacs_editing_mode=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-emacs_editing_mode-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+Emacs モードが有効であれば <code>true</code> を返します。そうでなければ <code>false</code> を返します。
+</p>
+<dl>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。libedit(Edit Line)を使ったビルドではこのメソッドを利用できないため発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/emacs_editing_mode.html">Readline.emacs_editing_mode</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_FILENAME_QUOTE_CHARACTERS"><code>filename_quote_characters -&gt; String</code><span class="permalink">[<a href="../method/Readline/s/filename_quote_characters.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-filename_quote_characters">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ユーザの入力時にファイル名の補完を行う際、スペースなどの単語の区切りをクオートするための複数の文字で構成される文字列を取得します。
+</p>
+<dl>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。libedit(Edit Line)を使ったビルドではこのメソッドを利用できないため発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/filename_quote_characters=3d.html">Readline.filename_quote_characters=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_FILENAME_QUOTE_CHARACTERS--3D"><code>filename_quote_characters=(string)</code><span class="permalink">[<a href="../method/Readline/s/filename_quote_characters=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-filename_quote_characters-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+ユーザの入力時にファイル名の補完を行う際、スペースなどの単語の区切りをクオートするための複数の文字で構成される文字列 string を指定します。
+</p>
+<p>
+GNU Readline のデフォルト値は nil(NULL) です。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>string</code>:</dt>
+<dd>
+文字列を指定します。
+</dd>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。libedit(Edit Line)を使ったビルドではこのメソッドを利用できないため発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/filename_quote_characters.html">Readline.filename_quote_characters</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_GET_SCREEN_SIZE"><code>get_screen_size -&gt; [Integer, Integer]</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Readline/s/get_screen_size.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-get_screen_size">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+端末のサイズを [rows, columns] で返します。
+</p>
+<dl>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] GNU Readline ライブラリの rl_get_screen_size 関数
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_INPUT--3D"><code>input=(input)</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Readline/s/input=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-input-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+readline メソッドで使用する入力用の <a href="../class/File.html">File</a> オブジェクト input を指定します。戻り値は指定した <a href="../class/File.html">File</a> オブジェクト input です。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>input</code>:</dt>
+<dd>
+<a href="../class/File.html">File</a> オブジェクトを指定します。
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="S_INSERT_TEXT"><code>insert_text(string) -&gt; self</code><span class="method-since-badge">Ruby 2.0.0 から</span><span class="permalink">[<a href="../method/Readline/s/insert_text.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-insert_text">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+現在のカーソル位置に文字列 string を挿入します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>string</code>:</dt>
+<dd>
+挿入する文字列を指定します。
+</dd>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] GNU Readline ライブラリの rl_insert_text 関数
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_LINE_BUFFER"><code>line_buffer -&gt; String</code><span class="method-since-badge">Ruby 1.9.2 から</span><span class="permalink">[<a href="../method/Readline/s/line_buffer.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-line_buffer">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+編集中の行全体を返します。
+</p>
+<p>
+completion_proc の中で、補完要求の文脈を判断するのに便利です。
+</p>
+<p>
+<code>Readline.line_buffer</code> の長さは、GNU Readline の rl_end と同じです。
+</p>
+<dl>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/point.html">Readline.point</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_OUTPUT--3D"><code>output=(output)</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Readline/s/output=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-output-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+readline メソッドで使用する出力用の <a href="../class/File.html">File</a> オブジェクト output を指定します。戻り値は指定した <a href="../class/File.html">File</a> オブジェクト output です。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>output</code>:</dt>
+<dd>
+<a href="../class/File.html">File</a> オブジェクトを指定します。
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="S_POINT"><code>point=(pos)</code><span class="method-since-badge">Ruby 2.1.0 から</span><span class="permalink">[<a href="../method/Readline/s/point.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-point">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>point -&gt; Integer</code><span class="method-since-badge">Ruby 1.9.2 から</span></dt>
+<dd class="method-description">
+<p>
+編集中の行における現在のカーソル位置のインデックスを設定・取得します。
+</p>
+<p>
+<code>Readline.point=</code> は、カーソル位置のインデックスを pos に設定します。
+</p>
+<p>
+<code>Readline.point</code> は、<a href="../method/Readline/s/line_buffer.html">Readline.line_buffer</a> における現在のカーソル位置のインデックスを返します。 completion_proc に渡される入力文字列の開始位置に対応する <a href="../method/Readline/s/line_buffer.html">Readline.line_buffer</a> 中のインデックスは、入力文字列の長さから <code>Readline.point</code> を引くことで求められます。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>pos</code>:</dt>
+<dd>
+カーソル位置のインデックスを整数で指定します。
+</dd>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="S_PRE_INPUT_HOOK"><code>pre_input_hook=(proc)</code><span class="method-since-badge">Ruby 2.0.0 から</span><span class="permalink">[<a href="../method/Readline/s/pre_input_hook.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-pre_input_hook">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>pre_input_hook -&gt; Proc | nil</code></dt>
+<dd class="method-description">
+<p>
+最初のプロンプトが表示された後、readline が入力文字の読み取りを開始する直前に呼び出す <a href="../class/Proc.html">Proc</a> オブジェクト proc を指定・取得します。
+</p>
+<p>
+<code>Readline.pre_input_hook=</code> は、呼び出す <a href="../class/Proc.html">Proc</a> オブジェクト proc を指定します。詳細は GNU Readline の rl_pre_input_hook 変数を参照してください。
+</p>
+<p>
+<code>Readline.pre_input_hook</code> は、指定されている <a href="../class/Proc.html">Proc</a> オブジェクトを返します。デフォルトは <code>nil</code> です。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>proc</code>:</dt>
+<dd>
+呼び出す <a href="../class/Proc.html">Proc</a> オブジェクトを指定します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+proc が call メソッドを持たない場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="S_REDISPLAY"><code>redisplay -&gt; self</code><span class="method-since-badge">Ruby 2.0.0 から</span><span class="permalink">[<a href="../method/Readline/s/redisplay.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-redisplay">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+画面の表示を、現在の入力内容を反映した状態に更新します。
+</p>
+<dl>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] GNU Readline ライブラリの rl_redisplay 関数
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_SET_SCREEN_SIZE"><code>set_screen_size(rows, columns) -&gt; Readline</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Readline/s/set_screen_size.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-set_screen_size">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+端末のサイズを引数 row、columns に設定します。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>rows</code>:</dt>
+<dd>
+行数を整数で指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>columns</code>:</dt>
+<dd>
+列数を整数で指定します。
+</dd>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] GNU Readline ライブラリの rl_set_screen_size 関数
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_SPECIAL_PREFIXES"><code>special_prefixes=(string)</code><span class="method-since-badge">Ruby 2.0.0 から</span><span class="permalink">[<a href="../method/Readline/s/special_prefixes.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-special_prefixes">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>special_prefixes -&gt; String</code></dt>
+<dd class="method-description">
+<p>
+単語の区切り文字ではあるものの、補完関数に渡すテキストにはそのまま残しておく文字を指定・取得します。プログラムはこれを使って、どのような補完を行うかを判断できます。例えば、 Bash はシェル変数やホスト名を補完できるように、この値を <code>&quot;$@&quot;</code> に設定しています。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>string</code>:</dt>
+<dd>
+文字列を指定します。
+</dd>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] GNU Readline ライブラリの rl_special_prefixes 変数
+</p>
+</dd>
+
+
+<dt class="method-heading" id="S_VI_EDITING_MODE"><code>vi_editing_mode -&gt; nil</code><span class="permalink">[<a href="../method/Readline/s/vi_editing_mode.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-vi_editing_mode">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+編集モードを vi モードにします。
+vi モードの詳細は、GNU Readline のマニュアルを参照してください。
+</p>
+<ul>
+<li><a class="external" href="http://www.gnu.org/directory/readline.html">http://www.gnu.org/directory/readline.html</a></li>
+</ul>
+<dl>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。libedit(Edit Line)を使ったビルドではこのメソッドを利用できないため発生します。
+</dd>
+</dl>
+</dd>
+
+
+<dt class="method-heading" id="S_VI_EDITING_MODE--3F"><code>vi_editing_mode? -&gt; bool</code><span class="method-since-badge">Ruby 1.9.1 から</span><span class="permalink">[<a href="../method/Readline/s/vi_editing_mode=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-vi_editing_mode-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+vi モードが有効であれば <code>true</code> を返します。そうでなければ <code>false</code> を返します。
+</p>
+<dl>
+<dt>[EXCEPTION] <code>NotImplementedError</code>:</dt>
+<dd>
+サポートしていない環境で発生します。libedit(Edit Line)を使ったビルドではこのメソッドを利用できないため発生します。
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/vi_editing_mode.html">Readline.vi_editing_mode</a>
+</p>
+</dd>
+
+
+</dl>
+
+<h2>モジュール関数</h2>
+<dl>
+
+<dt class="method-heading" id="M_READLINE"><code>readline(prompt = &quot;&quot;, add_hist = false) -&gt; String | nil</code><span class="permalink">[<a href="../method/Readline/m/readline.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-readline">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+prompt を出力し、ユーザからのキー入力を待ちます。エンターキーの押下などでユーザが文字列を入力し終えると、入力した文字列を返します。このとき、add_hist が true であれば、入力した文字列を入力履歴に追加します。何も入力していない状態で EOF(UNIX では ^D) を入力するなどで、ユーザからの入力がない場合は nil を返します。
+</p>
+<p>
+本メソッドはスレッドに対応しています。入力待ち状態のときはスレッドコンテキストの切替えが発生します。
+</p>
+<p>
+入力時には行内編集が可能で、vi モードと Emacs モードが用意されています。デフォルトは Emacs モードです。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>prompt</code>:</dt>
+<dd>
+カーソルの前に表示する文字列を指定します。デフォルトは&quot;&quot;です。
+</dd>
+<dt class='method-param'>[PARAM] <code>add_hist</code>:</dt>
+<dd>
+真ならば、入力した文字列をヒストリに記録します。デフォルトは偽です。
+</dd>
+<dt>[EXCEPTION] <code>IOError</code>:</dt>
+<dd>
+標準入力が tty でない、かつ、標準入力をクローズしている
+(<a class="external" href="http://www.opengroup.org/onlinepubs/009695399/functions/isatty.html">isatty(2)</a> の errno が EBADF である。) 場合に発生します。
+</dd>
+</dl>
+<p>
+例:
+</p>
+<pre class="highlight console"><code><span class="go">require "readline"
+
+input = Readline.readline
+(プロンプトなどは表示せずに、入力待ちの状態になります。
+ ここでは「abc」を入力後、エンターキーを押したと想定します。)
+abc
+
+</span><span class="gp">p input #</span><span class="w"> </span><span class="o">=&gt;</span> <span class="s2">"abc"</span>
+<span class="go">
+</span><span class="gp">input = Readline.readline("&gt;</span><span class="w"> </span><span class="s2">")
+</span><span class="gp">("&gt;</span><span class="s2">"</span>を表示し、入力待ちの状態になります。
+<span class="go"> ここでは「ls」を入力後、エンターキーを押したと想定します。)
+</span><span class="gp">&gt;</span><span class="w"> </span><span class="nb">ls</span>
+<span class="go">
+</span><span class="gp">p input #</span><span class="w"> </span><span class="o">=&gt;</span> <span class="s2">"ls"</span>
+<span class="go">
+</span><span class="gp">input = Readline.readline("&gt;</span><span class="w"> </span><span class="s2">", true)
+</span><span class="gp">("&gt;</span><span class="s2">"</span>を表示し、入力待ちの状態になります。
+<span class="go"> ここでは「cd」を入力後、エンターキーを押したと想定します。)
+</span><span class="gp">&gt;</span><span class="w"> </span><span class="nb">cd</span>
+<span class="go">
+</span><span class="gp">p input #</span><span class="w"> </span><span class="o">=&gt;</span> <span class="s2">"cd"</span>
+<span class="go">
+</span><span class="gp">input = Readline.readline("&gt;</span><span class="w"> </span><span class="s2">", true)
+</span><span class="gp">("&gt;</span><span class="s2">"</span>を表示し、入力待ちの状態になります。
+<span class="go"> ここで、カーソルの上キー、または ^P を押すと、
+ 先ほど入力した「cd」が表示されます。
+ そして、エンターキーを押したと想定します。)
+</span><span class="gp">&gt;</span><span class="w"> </span><span class="nb">cd</span>
+<span class="go">
+</span><span class="gp">p input #</span><span class="w"> </span><span class="o">=&gt;</span> <span class="s2">"cd"</span>
+</code></pre>
+<p>
+本メソッドには注意事項があります。入力待ちの状態で ^C すると ruby インタプリタが終了し、端末状態を復帰しません。これを回避するための例を2つ挙げます。
+</p>
+<p>
+例: ^CによるInterrupt例外を捕捉して、端末状態を復帰する。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'readline'</span>
+
+stty_save <span class="o">=</span> <span class="sb">`</span>stty -g<span class="s2">`</span><span class="p">.</span><span class="nf">chomp</span>
+<span class="k">begin</span>
+  <span class="k">while</span> buf <span class="o">=</span> <span class="no">Readline</span><span class="p">.</span><span class="nf">readline</span>
+      <span class="nb">p</span> buf
+  <span class="k">end</span>
+<span class="k">rescue</span> <span class="no">Interrupt</span>
+  <span class="nb">system</span><span class="p">(</span><span class="s2">"</span><span class="s2">stty</span><span class="s2">"</span>, stty_save<span class="p">)</span>
+  <span class="nb">exit</span>
+<span class="k">end</span>
+</code></pre>
+<p>
+例: INTシグナルを捕捉して、端末状態を復帰する。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'readline'</span>
+
+stty_save <span class="o">=</span> <span class="sb">`</span>stty -g<span class="s2">`</span><span class="p">.</span><span class="nf">chomp</span>
+<span class="nb">trap</span><span class="p">(</span><span class="s2">"</span><span class="s2">INT</span><span class="s2">"</span><span class="p">)</span> <span class="p">{</span> <span class="nb">system</span> <span class="s2">"</span><span class="s2">stty</span><span class="s2">"</span>, stty_save; <span class="nb">exit</span> <span class="p">}</span>
+
+<span class="k">while</span> buf <span class="o">=</span> <span class="no">Readline</span><span class="p">.</span><span class="nf">readline</span>
+  <span class="nb">p</span> buf
+<span class="k">end</span>
+</code></pre>
+<p>
+また、単に ^C を無視する方法もあります。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'readline'</span>
+
+<span class="nb">trap</span><span class="p">(</span><span class="s2">"</span><span class="s2">INT</span><span class="s2">"</span>, <span class="s2">"</span><span class="s2">SIG_IGN</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="k">while</span> buf <span class="o">=</span> <span class="no">Readline</span><span class="p">.</span><span class="nf">readline</span>
+  <span class="nb">p</span> buf
+<span class="k">end</span>
+</code></pre>
+<p>
+入力履歴 Readline::HISTORY を使用して、次のようなこともできます。
+</p>
+<p>
+例: 空行や直前の入力と同じ内容は入力履歴に残さない。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'readline'</span>
+
+<span class="k">while</span> buf <span class="o">=</span> <span class="no">Readline</span><span class="p">.</span><span class="nf">readline</span><span class="p">(</span><span class="s2">"</span><span class="s2">&gt; </span><span class="s2">"</span>, <span class="k">true</span><span class="p">)</span>
+  <span class="c1"># p Readline::HISTORY.to_a
+</span>  <span class="no">Readline</span><span class="o">::</span><span class="no">HISTORY</span><span class="p">.</span><span class="nf">pop</span> <span class="k">if</span> <span class="sr">/^\s*$/</span> <span class="o">=~</span> buf
+ 
+  <span class="k">begin</span>
+    <span class="k">if</span> <span class="no">Readline</span><span class="o">::</span><span class="no">HISTORY</span><span class="p">[</span><span class="no">Readline</span><span class="o">::</span><span class="no">HISTORY</span><span class="p">.</span><span class="nf">length</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> buf
+      <span class="no">Readline</span><span class="o">::</span><span class="no">HISTORY</span><span class="p">.</span><span class="nf">pop</span>
+    <span class="k">end</span>
+  <span class="k">rescue</span> <span class="no">IndexError</span>
+  <span class="k">end</span>
+ 
+  <span class="c1"># p Readline::HISTORY.to_a
+</span>  <span class="nb">print</span> <span class="s2">"</span><span class="s2">-&gt; </span><span class="s2">"</span>, buf, <span class="s2">"</span><span class="s2">\n</span><span class="s2">"</span>
+<span class="k">end</span>
+</code></pre>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/vi_editing_mode.html">Readline.vi_editing_mode</a>、<a href="../method/Readline/s/emacs_editing_mode.html">Readline.emacs_editing_mode</a>、
+<a href="../class/Readline=3a=3aHISTORY.html">Readline::HISTORY</a>
+</p>
+</dd>
+
+
+</dl>
+
+<h2>定数</h2>
+<dl>
+
+<dt class="method-heading" id="C_-F-I-L-E-N-A-M-E_-C-O-M-P-L-E-T-I-O-N_-P-R-O-C"><code>FILENAME_COMPLETION_PROC -&gt; Proc</code><span class="permalink">[<a href="../method/Readline/c/FILENAME_COMPLETION_PROC.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-FILENAME_COMPLETION_PROC">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+GNU Readline で定義されている関数を使用してファイル名の補完を行うための
+<a href="../class/Proc.html">Proc</a> オブジェクトです。
+<a href="../method/Readline/s/completion_proc=3d.html">Readline.completion_proc=</a> で使用します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/completion_proc=3d.html">Readline.completion_proc=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-U-S-E-R-N-A-M-E_-C-O-M-P-L-E-T-I-O-N_-P-R-O-C"><code>USERNAME_COMPLETION_PROC -&gt; Proc</code><span class="permalink">[<a href="../method/Readline/c/USERNAME_COMPLETION_PROC.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-USERNAME_COMPLETION_PROC">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+GNU Readline で定義されている関数を使用してユーザ名の補完を行うための
+<a href="../class/Proc.html">Proc</a> オブジェクトです。
+<a href="../method/Readline/s/completion_proc=3d.html">Readline.completion_proc=</a> で使用します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Readline/s/completion_proc=3d.html">Readline.completion_proc=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-V-E-R-S-I-O-N"><code>VERSION -&gt; String</code><span class="permalink">[<a href="../method/Readline/c/VERSION.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Readline.html#method-c-VERSION">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+Readlineモジュールが使用している GNU Readline や libedit のバージョンを示す文字列です。
+</p>
+</dd>
+
+
+</dl>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/readline/Readline.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

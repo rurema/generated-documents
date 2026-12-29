@@ -1,0 +1,31 @@
+names=+,merge
+visibility=public
+kind=defined
+source_location=manual/api/uri/Generic.md
+since_by_name=
+until_by_name=
+rbs_sig=(uninitialized)
+
+### def merge(rel)     -> URI::Generic
+### def +(rel)         -> URI::Generic
+
+自身と与えられたパス rel を連結した新しい URI オブジェクトを生成して返します。
+
+[RFC:3986] の Section 5.2 の仕様に従います。
+rel が文字列の場合は URI.parse(rel) によって、URI に変換してから連結します。
+
+- **param** `rel` -- 連結したいパスを文字列か URI オブジェクトで与えます。
+
+- **raise** `URI::BadURIError` -- 自身と `rel` がどちらも相対 URI の場合に発生します。
+
+```ruby title="例"
+require 'uri'
+p URI('http://example.com/') + '/foo/bar.html'
+# => #<URI::HTTP http://example.com/foo/bar.html>
+p URI('http://a/b/c/d;p?q').merge('?y')             # => #<URI::HTTP http://a/b/c/d;p?y>
+p URI('http://a/b/c/d;p?q').merge('/./g')           # => #<URI::HTTP http://a/g>
+p URI('http://a/b/c/d;p?q').merge('/../g')          # => #<URI::HTTP http://a/g>
+p URI('http://a/b/c/d;p?q').merge('../../../g')     # => #<URI::HTTP http://a/g>
+p URI('http://a/b/c/d;p?q').merge('../../../../g')  # => #<URI::HTTP http://a/g>
+```
+

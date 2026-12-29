@@ -1,0 +1,33 @@
+names=to_regexp
+visibility=public
+kind=nomethod
+source_location=manual/api/_builtin/Object.md
+since_by_name=
+until_by_name=
+rbs_sig=(uninitialized)
+
+### def to_regexp -> Regexp
+{: nomethod}
+
+オブジェクトの [c:Regexp] への暗黙の変換が必要なときに内部で呼ばれます。
+デフォルトでは定義されていません。
+
+説明のためここに記載してありますが、このメソッドは実際には Object クラスには定義されていません。
+必要に応じてサブクラスで定義すべきものです。
+
+このメソッドを定義する条件は、
+- 正規表現が使われるすべての場面で代置可能であるような、
+- 正規表現そのものとみなせるようなもの
+という厳しいものになっています。
+
+```ruby
+class Foo
+  def to_regexp
+    /[\d]+/
+  end
+end
+
+it = Foo.new
+p Regexp.union(/^at/, it) # => /(?-mix:^at)|(?-mix:[\d]+)/
+```
+

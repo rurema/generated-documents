@@ -1,0 +1,26 @@
+names=binding
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/TracePoint.md
+since_by_name=binding=2.0.0
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","() -> "],["c","Binding"],["t","?"]],"params":[],"arity":[0,0]}]}
+
+### def binding -> Binding | nil
+
+発生したイベントによって生成された [c:Binding] オブジェクトを返します。
+
+C で記述されたメソッドは binding を生成しないため、
+:c_call および :c_return イベントに対しては nil を返すことに注意してください。
+
+```ruby title="例"
+def foo(ret)
+  ret
+end
+trace = TracePoint.new(:call) do |tp|
+  p tp.binding.local_variables # => [:ret]
+end
+trace.enable
+foo 1
+```
+

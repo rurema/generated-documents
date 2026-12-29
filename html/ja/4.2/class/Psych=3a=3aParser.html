@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/class/Psych=3a=3aParser.html">
+
+<title>class Psych::Parser (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="YAML のパーサ。">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/psych.html","name":"psychライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/Psych=3a=3aParser.html","name":"Psych::Parserクラス","position":4}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../library/psych.html">psychライブラリ</a>
+      </li>
+      <li>
+        Psych::Parserクラス
+      </li>
+    </ol>
+  </nav>
+
+<h1>class Psych::Parser</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Parser.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+
+
+  <nav>
+    クラス・モジュールの継承リスト:
+    <ol class="inline-ancestors-list">
+      
+        <li>
+          <a href="../class/BasicObject.html">BasicObject</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Kernel.html">Kernel</a>
+        </li>
+        
+      
+        <li>
+          <a href="../class/Object.html">Object</a>
+        </li>
+        
+      
+      <li>
+        Psych::Parser
+      </li>
+    </ol>
+  </nav>
+
+
+
+
+
+
+
+
+
+
+
+<h2>要約</h2>
+<p>
+YAML のパーサ。
+</p>
+<p>
+このクラスは YAML ドキュメントをパースし、コンストラクタに渡されたハンドラにイベントを通知(呼び出し)します。このイベントを使って YAML の AST を構築したり YAML ドキュメントを別のフォーマット変換したりします。
+<a href="../class/Psych=3a=3aEmitter.html">Psych::Emitter</a> を使うとパースしたドキュメントを元通りに出力することもできます。
+</p>
+<p>
+<a href="../class/Psych=3a=3aParser.html">Psych::Parser</a> が生成するイベントは <a href="../class/Psych=3a=3aHandler.html">Psych::Handler</a>
+を見てください。
+</p>
+<p>
+以下の例では YAML ドキュメント に含まれているスカラー値を表示します。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'psych'</span>
+
+<span class="c1"># Handler for detecting scalar values
+</span><span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">ScalarHandler</span> <span class="o">&lt;</span> <span class="no">Psych</span><span class="o">::</span><span class="no">Handler</span>
+  <span class="k">def</span> <span class="nf">scalar</span> value, anchor, tag, plain, quoted, style
+    <span class="nb">puts</span> value
+  <span class="k">end</span>
+<span class="k">end</span>
+
+parser <span class="o">=</span> <span class="no">Psych</span><span class="o">::</span><span class="no">Parser</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="no">ScalarHandler</span><span class="p">.</span><span class="nf">new</span><span class="p">)</span>
+parser<span class="p">.</span><span class="nf">parse</span><span class="p">(</span>yaml_document<span class="p">)</span>
+</code></pre>
+<p>
+次の例は <a href="../class/Psych=3a=3aEmitter.html">Psych::Emitter</a> にパースの結果を戻しています。
+STDIN からの入力をパース→YAMLフォーマットで STDERR に出力という流れになっています。
+</p>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'psych'</span>
+
+parser <span class="o">=</span> <span class="no">Psych</span><span class="o">::</span><span class="no">Parser</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="no">Psych</span><span class="o">::</span><span class="no">Emitter</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="vg">$stderr</span><span class="p">)</span><span class="p">)</span>
+parser<span class="p">.</span><span class="nf">parse</span><span class="p">(</span><span class="vg">$stdin</span><span class="p">)</span>
+</code></pre>
+<p>
+<a href="../class/Psych=3a=3aParser.html">Psych::Parser</a> と <a href="../class/Psych=3a=3aTreeBuilder.html">Psych::TreeBuilder</a> を組み合わせると
+YAML の AST を構築できます。
+</p>
+
+
+
+<h2>目次</h2>
+<dl>
+
+<dt>特異メソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#S_NEW">new</a></li>
+
+</ul>
+</dd>
+
+<dt>インスタンスメソッド</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#I_HANDLER">handler</a></li>
+
+<li><a href="#I_HANDLER--3D">handler=</a></li>
+
+<li><a href="#I_MARK">mark</a></li>
+
+<li><a href="#I_PARSE">parse</a></li>
+
+</ul>
+</dd>
+
+<dt>定数</dt>
+<dd>
+<ul class="class-toc">
+
+<li><a href="#C_-A-N-Y">ANY</a></li>
+
+<li><a href="#C_-U-T-F16-B-E">UTF16BE</a></li>
+
+<li><a href="#C_-U-T-F16-L-E">UTF16LE</a></li>
+
+<li><a href="#C_-U-T-F8">UTF8</a></li>
+
+</ul>
+</dd>
+
+</dl>
+
+
+
+
+  <h2>継承しているメソッド</h2>
+
+
+
+<p class="ancestor-hint">このほか <a href="../class/Object.html">Object</a> / <a href="../class/Kernel.html">Kernel</a> / <a href="../class/BasicObject.html">BasicObject</a> で定義されたメソッドも使えます。</p>
+
+
+
+
+
+
+<h2>特異メソッド</h2>
+<dl>
+
+<dt class="method-heading" id="S_NEW"><code>new(handler = Handler.new) -&gt; Psych::Parser</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Psych=3a=3aParser/s/new.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Psych/Parser.html#method-c-new">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Parser.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+新たなパーサオブジェクトを生成して返します。
+</p>
+<p>
+handler で YAML のイベントを処理するハンドラを指定します。詳しくは <a href="../class/Psych=3a=3aParser.html">Psych::Parser</a> を参照してください。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>handler</code>:</dt>
+<dd>
+YAML のイベントを処理するハンドラ
+</dd>
+</dl>
+</dd>
+
+
+</dl>
+
+<h2>インスタンスメソッド</h2>
+<dl>
+
+<dt class="method-heading" id="I_HANDLER"><code>handler -&gt; Psych::Handler</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Psych=3a=3aParser/i/handler.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Psych/Parser.html#method-i-handler">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Parser.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+セットされているイベントハンドラを返します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Psych=3a=3aParser/i/handler=3d.html">Psych::Parser#handler=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_HANDLER--3D"><code>handler=(val)</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Psych=3a=3aParser/i/handler=3d.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Psych/Parser.html#method-i-handler-3D">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Parser.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+イベントハンドラをセットします。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>val</code>:</dt>
+<dd>
+セットするハンドラ
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Psych=3a=3aParser/i/handler=3d.html">Psych::Parser#handler=</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_MARK"><code>mark -&gt; Psych::Parser::Mark</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Psych=3a=3aParser/i/mark.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Psych/Parser.html#method-i-mark">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Parser.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+パーサが現在読み込んでいる入力上の位置を <a href="../class/Psych=3a=3aParser=3a=3aMark.html">Psych::Parser::Mark</a> オブジェクトで返します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="I_PARSE"><code>parse(yaml) -&gt; self</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Psych=3a=3aParser/i/parse.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Psych/Parser.html#method-i-parse">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Parser.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>parse(yaml, path) -&gt; self</code></dt>
+<dd class="method-description">
+<p>
+YAML ドキュメントをパースし、イベントハンドラにイベントを逐次通知します。
+</p>
+<p>
+<code>path</code> はパース中に発生した例外 <a href="../class/Psych=3a=3aSyntaxError.html">Psych::SyntaxError</a> のメッセージと <a href="../method/Psych=3a=3aSyntaxError/i/file.html">Psych::SyntaxError#file</a> に用います。省略した場合は、<code>yaml</code> が <code>path</code> メソッドを持つ(<a href="../class/File.html">File</a> オブジェクトなど)ときはその値を、そうでなければ <code>&quot;&lt;unknown&gt;&quot;</code> を用います。
+</p>
+<dl>
+<dt class='method-param'>[PARAM] <code>yaml</code>:</dt>
+<dd>
+YAML ドキュメント(文字列 or <a href="../class/IO.html">IO</a> オブジェクト)
+</dd>
+<dt class='method-param'>[PARAM] <code>path</code>:</dt>
+<dd>
+<a href="../class/Psych=3a=3aSyntaxError.html">Psych::SyntaxError</a> 発生時にファイル名として表示する文字列
+</dd>
+<dt>[EXCEPTION] <code>Psych::SyntaxError</code>:</dt>
+<dd>
+YAMLドキュメントに文法エラーが発見されたときに発生します
+</dd>
+</dl>
+<p>
+[SEE_ALSO] <a href="../method/Psych=3a=3aParser/s/new.html">Psych::Parser.new</a>, <a href="../class/Psych=3a=3aHandler.html">Psych::Handler</a>, <a href="../method/Psych=3a=3aParser/i/handler.html">Psych::Parser#handler</a>
+</p>
+</dd>
+
+
+</dl>
+
+<h2>定数</h2>
+<dl>
+
+<dt class="method-heading" id="C_-A-N-Y"><code>ANY -&gt; Integer</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Psych=3a=3aParser/c/ANY.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Psych/Parser.html#method-c-ANY">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Parser.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+「任意の」エンコーディングを意味します。
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-U-T-F16-B-E"><code>UTF16BE -&gt; Integer</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Psych=3a=3aParser/c/UTF16BE.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Psych/Parser.html#method-c-UTF16BE">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Parser.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+UTF-16BE エンコーディングを表します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Psych=3a=3aHandler/i/start_stream.html">Psych::Handler#start_stream</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-U-T-F16-L-E"><code>UTF16LE -&gt; Integer</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Psych=3a=3aParser/c/UTF16LE.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Psych/Parser.html#method-c-UTF16LE">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Parser.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+UTF-16LE エンコーディングを表します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Psych=3a=3aHandler/i/start_stream.html">Psych::Handler#start_stream</a>
+</p>
+</dd>
+
+
+<dt class="method-heading" id="C_-U-T-F8"><code>UTF8 -&gt; Integer</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Psych=3a=3aParser/c/UTF8.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Psych/Parser.html#method-c-UTF8">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Parser.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+UTF-8 エンコーディングを表します。
+</p>
+<p>
+[SEE_ALSO] <a href="../method/Psych=3a=3aHandler/i/start_stream.html">Psych::Handler#start_stream</a>
+</p>
+</dd>
+
+
+</dl>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/psych/Psych__Parser.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

@@ -21,7 +21,7 @@
 <link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/method/Net=3a=3aIMAP/i/setquota.html">
 
 <title>Net::IMAP#setquota (Ruby 4.1 リファレンスマニュアル)</title>
-<meta name="description" content="SETQUOTA コマンドを送り、指定したメールボックスに quota を設定します。">
+<meta name="description" content="SETQUOTA コマンドを送り、指定した quota root に上限を設定します。">
 <script src="../../../script.js"></script>
 <script>var index_rel_prefix = "../../../";</script>
 <script src="../../../js/search_data.js"></script>
@@ -30,6 +30,10 @@
 <script src="../../../js/search_controller.js"></script>
 <script src="../../../js/search_init.js"></script>
 <script defer src="../../../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.11.1-1/ruby-4.1.wasm">
+<meta name="rurema-run-help" content="../../../doc/help.html#run">
+<script type="module" src="../../../js/run.js"></script>
 
 </head>
 <body>
@@ -77,32 +81,60 @@
 <main>
 <dl class="methodlist">
 
-<dt class="method-heading" id="I_SETQUOTA"><code>setquota(mailbox, quota) -&gt; Net::IMAP::TaggedResponse</code><span class="permalink">[<a href="../../../method/Net=3a=3aIMAP/i/setquota.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Net/IMAP.html#method-i-setquota">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_SETQUOTA"><code>setquota(quota_root_or_data, limits) -&gt; Net::IMAP::TaggedResponse</code><span class="permalink">[<a href="../../../method/Net=3a=3aIMAP/i/setquota.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Net/IMAP.html#method-i-setquota">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
-SETQUOTA コマンドを送り、指定したメールボックスに
-quota を設定します。
+SETQUOTA コマンドを送り、指定した quota root に上限を設定します。
 </p>
 <p>
-quota が nil ならば、mailbox の quota を破棄します。
-quota が整数なら STORAGE をその値に変更します。
+quota root はメールボックスの集まりに上限を適用する単位で、その名前はメールボックス名と同じとは限りません。指定しなかったリソースの上限は破棄されます。
 </p>
 <p>
-詳しくは <a class="external" href="https://tools.ietf.org/html/rfc2087">[RFC2087]</a> を見てください。このコマンドは <a href="../../../method/Net=3a=3aIMAP/i/capability.html">Net::IMAP#capability</a> の返り値を見ることで利用可能かどうか判断できます。
+<code>limits</code> には次のいずれかを指定します。
 </p>
+<ul>
+<li>nil: すべてのリソースの上限を破棄します。</li>
+<li>整数: STORAGE の上限を設定し、ほかのリソースの上限は破棄します。</li>
+<li>ハッシュ: リソース名と上限の組を指定します。シンボルのリソース名の <code>_</code> は <code>-</code> に変換するので、<code>:annotation_storage</code> は ANNOTATION-STORAGE になります。値が nil のリソースは指定しなかったものとみなします。</li>
+<li>配列: <code>[[:storage, 1024], [:message, 100]]</code> や <code>[:storage, 1024, :message, 100]</code> のように、リソース名と上限を並べて指定します。</li>
+</ul>
+<p>
+第 1 引数には quota root 名のかわりに <a href="../../../class/Net=3a=3aIMAP=3a=3aQuotaData.html">Net::IMAP::QuotaData</a> オブジェクトも指定できます。この場合は quota root 名をそのオブジェクトから取り、そのオブジェクトが持つ上限に <code>limits</code> を上書きした内容を設定します。
+<code>limits</code> はハッシュでなければならず、値に nil を指定したリソースの上限は破棄されます。
+</p>
+<p>
+詳しくは <a class="external" href="https://tools.ietf.org/html/rfc2087">[RFC2087]</a> と <a class="external" href="https://tools.ietf.org/html/rfc9208">[RFC9208]</a> を見てください。このコマンドは <a href="../../../method/Net=3a=3aIMAP/i/capability.html">Net::IMAP#capability</a> の返り値を見ることで利用可能かどうか判断できます。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>imap<span class="p">.</span><span class="nf">setquota</span><span class="p">(</span><span class="s2">"</span><span class="s2">#user/alice</span><span class="s2">"</span>, <span class="ss">storage:</span> <span class="mi">1024</span>, <span class="ss">message:</span> <span class="mi">100</span><span class="p">)</span>
+quota <span class="o">=</span> imap<span class="p">.</span><span class="nf">getquota</span><span class="p">(</span><span class="s2">"</span><span class="s2">#user/alice</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">first</span>
+<span class="c1"># STORAGE の上限はそのままで、MESSAGE の上限を破棄する
+</span>imap<span class="p">.</span><span class="nf">setquota</span><span class="p">(</span>quota, <span class="ss">message:</span> <span class="k">nil</span><span class="p">)</span>
+</code></pre>
 <dl>
-<dt class='method-param'>[PARAM] <code>mailbox</code>:</dt>
+<dt class='method-param'>[PARAM] <code>quota_root_or_data</code>:</dt>
 <dd>
-quota を設定するメールボックス名(文字列)
+quota root 名(文字列)か <a href="../../../class/Net=3a=3aIMAP=3a=3aQuotaData.html">Net::IMAP::QuotaData</a> オブジェクト
 </dd>
-<dt class='method-param'>[PARAM] <code>quota</code>:</dt>
+<dt class='method-param'>[PARAM] <code>limits</code>:</dt>
 <dd>
-quotaの値(ストレージのサイズ、もしくは nil)
+設定する上限(nil、整数、ハッシュ、配列)
 </dd>
 <dt>[EXCEPTION] <code>Net::IMAP::NoResponseError</code>:</dt>
 <dd>
-指定したメールボックスが quota root
-でない場合、もしくは権限が存在しない場合に発生します。
+指定した quota root がない場合や、権限がない場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>TypeError</code>:</dt>
+<dd>
+<a href="../../../class/Net=3a=3aIMAP=3a=3aQuotaData.html">Net::IMAP::QuotaData</a> オブジェクトと一緒にハッシュでない <code>limits</code> を指定した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+配列の要素の形式が正しくない場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>Net::IMAP::DataFormatError</code>:</dt>
+<dd>
+上限の値を 0 以上の整数として解釈できない場合に発生します。
 </dd>
 </dl>
 </dd>

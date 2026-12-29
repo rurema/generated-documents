@@ -31,6 +31,10 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
+<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.11.1-1/ruby-4.1.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
 </head>
 <body>
 
@@ -313,6 +317,9 @@ yaml <span class="o">=</span> <span class="s2">"</span><span class="s2">--- 2024
 <code>yaml</code> がエイリアスを含んでいてキーワード引数 <code>aliases</code> が false の時、<a href="../class/Psych=3a=3aBadAlias.html">Psych::BadAlias</a> 例外が発生します。
 </p>
 <p>
+<code>yaml</code> が <a href="../class/String.html">String</a> や <a href="../class/Hash.html">Hash</a> のオブジェクトにインスタンス変数を設定する内容の場合は、そのクラスを <code>permitted_classes</code> に含めていないと <a href="../class/Psych=3a=3aDisallowedInstanceVariables.html">Psych::DisallowedInstanceVariables</a> 例外が発生します。
+</p>
+<p>
 クラスを制限せずに変換するには <a href="../method/Psych/s/unsafe_load.html">Psych.unsafe_load</a> を使います。
 </p>
 <p>
@@ -372,6 +379,10 @@ YAMLドキュメントに文法エラーが発見されたときに発生しま�
 <dd>
 <code>yaml</code> がエイリアスを含んでいて <code>aliases</code> が false のときに発生します
 </dd>
+<dt>[EXCEPTION] <code>Psych::DisallowedInstanceVariables</code>:</dt>
+<dd>
+<code>yaml</code> が <code>permitted_classes</code> に含まれない <a href="../class/String.html">String</a> や <a href="../class/Hash.html">Hash</a> のオブジェクトにインスタンス変数を設定する内容のときに発生します
+</dd>
 <dt>[EXCEPTION] <code>TypeError</code>:</dt>
 <dd>
 <code>yaml</code> に nil を指定したときに発生します
@@ -422,6 +433,10 @@ Ruby のオブジェクトに変換します。
 <dt>[EXCEPTION] <code>Psych::SyntaxError</code>:</dt>
 <dd>
 YAMLドキュメントに文法エラーが発見されたときに発生します
+</dd>
+<dt>[EXCEPTION] <code>Psych::DisallowedInstanceVariables</code>:</dt>
+<dd>
+ファイルの内容が <code>permitted_classes</code> に含まれない <a href="../class/String.html">String</a> や <a href="../class/Hash.html">Hash</a> のオブジェクトにインスタンス変数を設定する内容のときに発生します
 </dd>
 </dl>
 </dd>
@@ -730,6 +745,26 @@ yaml <span class="o">=</span> <span class="no">Psych</span><span class="p">.</sp
 <a href="../class/Psych=3a=3aBadAlias.html">Psych::BadAlias</a> 例外が発生します。
 </p>
 <p>
+<code>yaml</code> が <a href="../class/String.html">String</a> や <a href="../class/Hash.html">Hash</a> のオブジェクトにインスタンス変数を設定する内容の場合は、そのクラスを <code>permitted_classes</code> に含めていないと <a href="../class/Psych=3a=3aDisallowedInstanceVariables.html">Psych::DisallowedInstanceVariables</a> 例外が発生します。
+</p>
+<p>
+<code>permitted_classes</code> で許可したクラスのオブジェクトには、<code>yaml</code> の内容に従って任意のインスタンス変数が設定されます。新しいインスタンス変数名ごとに作られる <a href="../class/Symbol.html">Symbol</a> はガベージコレクトされないため、信頼できない入力では、メモリ使用量が際限なく増えるおそれがあります。
+</p>
+<span class="caption">インスタンス変数を含む YAML の例</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'psych'</span>
+
+yaml <span class="o">=</span> <span class="no">&lt;&lt;~YAML</span>
+  <span class="sh">--- !ruby/string
+</span>  <span class="sh">str: hello
+</span>  <span class="sh">&quot;@foo&quot;: 1
+</span><span class="no">YAML
+</span><span class="no">Psych</span><span class="p">.</span><span class="nf">safe_load</span><span class="p">(</span>yaml<span class="p">)</span> <span class="c1"># ~&gt; Psych::DisallowedInstanceVariables: Tried to set instance variables on unspecified class: String
+</span>
+str <span class="o">=</span> <span class="no">Psych</span><span class="p">.</span><span class="nf">safe_load</span><span class="p">(</span>yaml, <span class="ss">permitted_classes:</span> <span class="p">[</span><span class="no">String</span><span class="p">]</span><span class="p">)</span>
+<span class="nb">p</span> str                              <span class="c1"># =&gt; &quot;hello&quot;
+</span><span class="nb">p</span> str<span class="p">.</span><span class="nf">instance_variable_get</span><span class="p">(</span><span class="ss">:@foo</span><span class="p">)</span> <span class="c1"># =&gt; 1
+</span></code></pre>
+<p>
 <code>filename</code> はパース中に発生した例外のメッセージに用います。
 </p>
 <p>
@@ -824,6 +859,10 @@ false を指定すると、&quot;:foo&quot; のような文字列を <a href="..
 <dd>
 YAML ドキュメントに文法エラーが発見されたときに発生します
 </dd>
+<dt>[EXCEPTION] <code>Psych::DisallowedInstanceVariables</code>:</dt>
+<dd>
+ファイルの内容が <code>permitted_classes</code> に含まれない <a href="../class/String.html">String</a> や <a href="../class/Hash.html">Hash</a> のオブジェクトにインスタンス変数を設定する内容のときに発生します
+</dd>
 </dl>
 <p>
 [SEE_ALSO] <a href="../method/Psych/s/safe_load.html">Psych.safe_load</a>, <a href="../method/Psych/s/load_file.html">Psych.load_file</a>
@@ -870,6 +909,10 @@ YAML ドキュメント(文字列 or <a href="../class/IO.html">IO</a> オブジ
 <dt>[EXCEPTION] <code>Psych::BadAlias</code>:</dt>
 <dd>
 <code>yaml</code> がエイリアスを含み、かつ <code>aliases</code> が false のときに発生します
+</dd>
+<dt>[EXCEPTION] <code>Psych::DisallowedInstanceVariables</code>:</dt>
+<dd>
+<code>yaml</code> が <code>permitted_classes</code> に含まれない <a href="../class/String.html">String</a> や <a href="../class/Hash.html">Hash</a> のオブジェクトにインスタンス変数を設定する内容のときに発生します
 </dd>
 </dl>
 <p>

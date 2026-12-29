@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../../../style.css">
+<link rel="stylesheet" href="../../../syntax-highlight.css">
+<link rel="stylesheet" href="../../../search.css">
+<link rel="icon" type="image/png" href="../../../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/method/Net=3a=3aIMAP/i/setquota.html">
+
+<title>Net::IMAP#setquota (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="SETQUOTA コマンドを送り、指定した quota root に上限を設定します。">
+<script src="../../../script.js"></script>
+<script>var index_rel_prefix = "../../../";</script>
+<script src="../../../js/search_data.js"></script>
+<script src="../../../js/search_navigation.js"></script>
+<script src="../../../js/search_ranker.js"></script>
+<script src="../../../js/search_controller.js"></script>
+<script src="../../../js/search_init.js"></script>
+<script defer src="../../../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../../../doc/help.html#run">
+<script type="module" src="../../../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../../../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/index.html","name":"ライブラリ一覧","position":2},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/library/net=2fimap.html","name":"net/imapライブラリ","position":3},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/class/Net=3a=3aIMAP.html","name":"Net::IMAPクラス","position":4},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/method/Net=3a=3aIMAP/i/setquota.html","name":"setquota","position":5}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      <li>
+        <a href="../../../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+      </li>
+      <li>
+        <a href="../../../library/index.html">ライブラリ一覧</a>
+      </li>
+      <li>
+        <a href="../../../library/net=2fimap.html">net/imapライブラリ</a>
+      </li>
+      <li>
+        <a href="../../../class/Net=3a=3aIMAP.html">Net::IMAPクラス</a>
+      </li>
+      <li>
+        setquota 
+      </li>
+    </ol>
+  </nav>
+
+<h1>instance method Net::IMAP#setquota</h1>
+</header>
+
+<main>
+<dl class="methodlist">
+
+<dt class="method-heading" id="I_SETQUOTA"><code>setquota(quota_root_or_data, limits) -&gt; Net::IMAP::TaggedResponse</code><span class="permalink">[<a href="../../../method/Net=3a=3aIMAP/i/setquota.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.2/Net/IMAP.html#method-i-setquota">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
+<dd class="method-description">
+<p>
+SETQUOTA コマンドを送り、指定した quota root に上限を設定します。
+</p>
+<p>
+quota root はメールボックスの集まりに上限を適用する単位で、その名前はメールボックス名と同じとは限りません。指定しなかったリソースの上限は破棄されます。
+</p>
+<p>
+<code>limits</code> には次のいずれかを指定します。
+</p>
+<ul>
+<li>nil: すべてのリソースの上限を破棄します。</li>
+<li>整数: STORAGE の上限を設定し、ほかのリソースの上限は破棄します。</li>
+<li>ハッシュ: リソース名と上限の組を指定します。シンボルのリソース名の <code>_</code> は <code>-</code> に変換するので、<code>:annotation_storage</code> は ANNOTATION-STORAGE になります。値が nil のリソースは指定しなかったものとみなします。</li>
+<li>配列: <code>[[:storage, 1024], [:message, 100]]</code> や <code>[:storage, 1024, :message, 100]</code> のように、リソース名と上限を並べて指定します。</li>
+</ul>
+<p>
+第 1 引数には quota root 名のかわりに <a href="../../../class/Net=3a=3aIMAP=3a=3aQuotaData.html">Net::IMAP::QuotaData</a> オブジェクトも指定できます。この場合は quota root 名をそのオブジェクトから取り、そのオブジェクトが持つ上限に <code>limits</code> を上書きした内容を設定します。
+<code>limits</code> はハッシュでなければならず、値に nil を指定したリソースの上限は破棄されます。
+</p>
+<p>
+詳しくは <a class="external" href="https://tools.ietf.org/html/rfc2087">[RFC2087]</a> と <a class="external" href="https://tools.ietf.org/html/rfc9208">[RFC9208]</a> を見てください。このコマンドは <a href="../../../method/Net=3a=3aIMAP/i/capability.html">Net::IMAP#capability</a> の返り値を見ることで利用可能かどうか判断できます。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code>imap<span class="p">.</span><span class="nf">setquota</span><span class="p">(</span><span class="s2">"</span><span class="s2">#user/alice</span><span class="s2">"</span>, <span class="ss">storage:</span> <span class="mi">1024</span>, <span class="ss">message:</span> <span class="mi">100</span><span class="p">)</span>
+quota <span class="o">=</span> imap<span class="p">.</span><span class="nf">getquota</span><span class="p">(</span><span class="s2">"</span><span class="s2">#user/alice</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">first</span>
+<span class="c1"># STORAGE の上限はそのままで、MESSAGE の上限を破棄する
+</span>imap<span class="p">.</span><span class="nf">setquota</span><span class="p">(</span>quota, <span class="ss">message:</span> <span class="k">nil</span><span class="p">)</span>
+</code></pre>
+<dl>
+<dt class='method-param'>[PARAM] <code>quota_root_or_data</code>:</dt>
+<dd>
+quota root 名(文字列)か <a href="../../../class/Net=3a=3aIMAP=3a=3aQuotaData.html">Net::IMAP::QuotaData</a> オブジェクト
+</dd>
+<dt class='method-param'>[PARAM] <code>limits</code>:</dt>
+<dd>
+設定する上限(nil、整数、ハッシュ、配列)
+</dd>
+<dt>[EXCEPTION] <code>Net::IMAP::NoResponseError</code>:</dt>
+<dd>
+指定した quota root がない場合や、権限がない場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>TypeError</code>:</dt>
+<dd>
+<a href="../../../class/Net=3a=3aIMAP=3a=3aQuotaData.html">Net::IMAP::QuotaData</a> オブジェクトと一緒にハッシュでない <code>limits</code> を指定した場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+配列の要素の形式が正しくない場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>Net::IMAP::DataFormatError</code>:</dt>
+<dd>
+上限の値を 0 以上の整数として解釈できない場合に発生します。
+</dd>
+</dl>
+</dd>
+
+
+</dl>
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

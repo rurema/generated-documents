@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/doc/spec=2flexical.html">
+
+<title>字句構造 (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="* identifier * comment * embed * reserved">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/spec=2flexical.html","name":"字句構造","position":2}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      
+        <li>
+          <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+        </li>
+        <li>
+          字句構造
+        </li>
+      
+    </ol>
+  </nav>
+
+<h1>字句構造</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/doc/spec/lexical.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+<ul>
+<li><a href="#identifier">識別子</a></li>
+<li><a href="#comment">コメント</a></li>
+<li><a href="#embed">埋め込みドキュメント</a></li>
+<li><a href="#reserved">予約語</a></li>
+</ul>
+<p>
+Rubyのソースコードのエンコーディング(スクリプトエンコーディング)は、マジックコメントを指定しない場合 UTF-8 です。マジックコメントを使うことで UTF-8 以外のエンコーディングも指定できます(詳細は
+<a href="../doc/spec=2fcomment.html">コメント</a>、<a href="../doc/spec=2fm17n.html">多言語化</a> を参照してください)。アルファベットの大文字と小文字は区別されます。識別子と一部のリテラルの途中を除いては任意の場所に空白文字やコメントを置くことができます。空白文字とはスペース、タブ、垂直タブ、バックスペース、キャリッジリターン、ラインフィード、改ページです。改行は行が明らかに次の行に継続する時だけ、空白文字として、それ以外では文の区切りとして解釈されます。行が演算子などで終わっていて明らかに継続する場合の他、次の行が <code>.</code> または <code>&amp;.</code> から始まる場合も前の行の継続とみなされます。
+</p>
+<span class="caption">行頭ドットによる行継続の例</span>
+<pre class="highlight ruby"><code><span class="s2">"</span><span class="s2">abc</span><span class="s2">"</span>
+  <span class="p">.</span><span class="nf">upcase</span>   <span class="c1"># =&gt; &quot;ABC&quot;（前の行に継続するので1つの式になる）
+</span></code></pre>
+<p>
+改行と認識されるのは、キャリッジリターン+ラインフィードかラインフィードです。
+</p>
+<h2 id='identifier'>識別子</h2>
+<span class="caption">例</span>
+<pre class="highlight text"><code>foobar
+ruby_is_simple
+ねこ
+_x1
+</code></pre>
+<p>
+Ruby の識別子は英字またはアンダースコア(<code>_</code>)から始まり、英字、アンダースコア(<code>_</code>)または数字からなります。識別子の長さに制限はありません。大文字と小文字は区別されます。
+</p>
+<p>
+ソースコードのエンコーディングが ASCII 以外の場合、ASCII の範囲外の文字は文字の種類を問わずすべて識別子を構成する文字として扱われ、識別子の先頭にも使えます(ソースコードのエンコーディングについては <a href="../doc/spec=2fm17n.html">多言語化</a> を参照してください)。漢字・仮名のような文字だけでなく、全角数字や <code>→</code> のような記号、全角スペース(U+3000)も識別子の一部になります。見た目では空白や記号に見える文字が識別子に含まれてしまうことがあるので注意してください(全角スペースの例は <a href="../doc/spec=2fvariables.html">変数と定数</a> を参照してください)。
+</p>
+<span class="caption">ASCII の範囲外の文字を含む識別子</span>
+<pre class="highlight ruby"><code>ねこ <span class="o">=</span> <span class="mi">1</span>
+→ <span class="o">=</span> <span class="mi">2</span>              <span class="c1"># 記号も識別子になる
+</span>１２ <span class="o">=</span> <span class="mi">3</span>            <span class="c1"># 全角数字から始まる識別子
+</span><span class="nb">p</span> <span class="nb">local_variables</span>  <span class="c1"># =&gt; [:ねこ, :→, :１２]
+</span></code></pre>
+<p>
+アルファベット大文字(<code>A</code>〜<code>Z</code>)で始まる識別子、および(ソースコードのエンコーディングが Unicode の場合)Unicode の大文字またはタイトルケース文字で始まる識別子は定数と解釈されます。それ以外の識別子はローカル変数またはメソッド名と解釈されます(詳細は <a href="../doc/spec=2fvariables.html#const">変数と定数/定数</a> を参照してください)。
+</p>
+<p>
+インスタンス変数・クラス変数・グローバル変数を表す接頭辞 <code>@</code>、<code>@@</code>、<code>$</code> は識別子には含まれません。例えば <code>@foo</code> の識別子の部分は <code>foo</code> で、変数名としては接頭辞を含めた <code>@foo</code> 全体を使います(<a href="../doc/spec=2fvariables.html">変数と定数</a> を参照してください)。予約語は変数名などの識別子としては使えません(接頭辞付きの変数名やメソッド名として使える場合については <a href="#reserved">予約語</a> を参照してください)。
+</p>
+<p>
+メソッド名にはこの識別子の他に、識別子の末尾に <code>?</code> や <code>!</code> を付けたもの、末尾に <code>=</code> を付けた代入形式のメソッド名(<code>foo=</code>)、<code>==</code> や <code>+</code> のような再定義可能な演算子も使えます
+(<a href="../doc/spec=2fcall.html">メソッド呼び出し</a>、<a href="../doc/spec=2fdef.html#method">クラス／メソッドの定義/メソッド定義</a> を参照してください)。
+</p>
+<h2 id='comment'>コメント</h2>
+<span class="caption">例</span>
+<pre class="highlight text"><code># this is a comment line
+</code></pre>
+<p>
+スクリプト言語の習慣にならい、文字列中や文字リテラル <code>?#</code> 以外の
+#から行末までをコメントと見なします。
+</p>
+<p>
+コメントの詳細やマジックコメント(ファイル先頭の特別な形式のコメント)
+については <a href="../doc/spec=2fcomment.html">コメント</a> を参照してください。
+</p>
+<h2 id='embed'>埋め込みドキュメント</h2>
+<span class="caption">例</span>
+<pre class="highlight text"><code>=begin
+the everything between a line beginning with `=begin' and
+that with `=end' will be skipped by the interpreter.
+=end
+</code></pre>
+<p>
+Rubyのソースコードにドキュメントを埋め込む事ができます。文が始まる部分の行頭の=beginから、=endで始まる行までが埋め込みドキュメントです。Ruby インタプリタとしては内容に縛りはかけませんが、通常は RD 形式でドキュメントを埋め込むことを期待しています(詳細は <a href="../doc/spec=2fcomment.html">コメント</a> を参照してください)。
+</p>
+<h2 id='reserved'>予約語</h2>
+<p>
+予約語は以下のものです。
+</p>
+<pre class="highlight text"><code>BEGIN    class    ensure   nil      self     when
+END      def      false    not      super    while
+alias    defined? for      or       then     yield
+and      do       if       redo     true     __LINE__
+begin    else     in       rescue   undef    __FILE__
+break    elsif    module   retry    unless   __ENCODING__
+case     end      next     return   until
+</code></pre>
+<p>
+予約語はクラス名、変数名などに用いることはできません。ただし接頭辞 <code>$</code>、<code>@</code>、<code>@@</code> が先頭についたものは予約語とは見なされません。また、<code>def</code> のあとやメソッド呼び出しのピリオドのあとなどメソッド名であるとはっきり分かる場所ではメソッド名として用いることができます。
+</p>
+<p>
+また、番号指定パラメータは変数名、def で定義するメソッド名に用いることはできません。
+</p>
+<pre class="highlight text"><code>_1 _2 _3 _4 _5 _6 _7 _8 _9
+</code></pre>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/doc/spec/lexical.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

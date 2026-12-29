@@ -1,0 +1,31 @@
+names=autoclose=
+visibility=public
+kind=defined
+source_location=manual/api/_builtin/IO.md
+since_by_name=autoclose=3d=1.9.3
+until_by_name=
+rbs_sig={"overloads":[{"segments":[["t","(boolish bool) -> boolish"]],"params":["bool"],"arity":[1,1]}]}
+
+### def autoclose=(bool)
+
+auto-close フラグを設定します。
+
+フラグが設定されているオブジェクトは
+close時/GCでのファイナライザ呼出時にファイルデスクリプタを close します。
+偽を設定すると close しません。
+
+- **param** `bool` -- 真偽値でフラグを設定します
+- **SEE** [m:IO#autoclose?]
+
+```ruby
+f = open("/dev/null")
+IO.for_fd(f.fileno)
+# ...
+f.gets # may cause Errno::EBADF
+
+f = open("/dev/null")
+IO.for_fd(f.fileno).autoclose = false
+# ...
+f.gets # won't cause Errno::EBADF
+```
+

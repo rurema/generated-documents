@@ -3,7 +3,7 @@ visibility=public
 kind=defined
 source_location=manual/api/rubygems/command.md
 since_by_name=merge_options=1.9.3
-until_by_name=
+until_by_name=merge_options=4.1
 rbs_sig=(uninitialized)
 
 ### def merge_options(new_options) -> Hash

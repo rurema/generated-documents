@@ -31,6 +31,10 @@
 <script src="../../../js/search_init.js"></script>
 <script defer src="../../../js/version_switcher.js"></script>
 
+<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.11.1-1/ruby-4.1.wasm">
+<meta name="rurema-run-help" content="../../../doc/help.html#run">
+<script type="module" src="../../../js/run.js"></script>
+
 </head>
 <body>
 
@@ -90,6 +94,9 @@
 <p>
 作成される <a href="../../../class/Proc.html">Proc</a> の <code>self</code> は、キーワード引数 <code>self</code> で指定したオブジェクトになります。ブロックが外側のローカル変数を参照している場合、その値も shareable でなければなりません。
 </p>
+<p>
+<code>&amp;</code> で <a href="../../../method/Method/i/to_proc.html">Method#to_proc</a> が作った <a href="../../../class/Proc.html">Proc</a>（<code>&amp;2.method(:to_s)</code> など）を渡すこともできます。この場合は、そのメソッドのレシーバが shareable でなければなりません。レシーバは変えられないため、<code>self</code> は指定できません。<a class="external" href="https://bugs.ruby-lang.org/issues/22507">[bug#22507]</a>
+</p>
 <dl>
 <dt class='method-param'>[PARAM] <code>self</code>:</dt>
 <dd>
@@ -98,6 +105,14 @@
 <dt>[EXCEPTION] <code>Ractor::IsolationError</code>:</dt>
 <dd>
 <code>self</code> が shareable でない場合や、ブロックが shareable でないオブジェクトを参照している場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>Ractor::IsolationError</code>:</dt>
+<dd>
+<a href="../../../method/Method/i/to_proc.html">Method#to_proc</a> が作った <a href="../../../class/Proc.html">Proc</a> を渡し、そのメソッドのレシーバが shareable でない場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<a href="../../../method/Method/i/to_proc.html">Method#to_proc</a> が作った <a href="../../../class/Proc.html">Proc</a> を渡して <code>self</code> を指定した場合（nil を指定した場合も含みます）に発生します。
 </dd>
 </dl>
 <pre class="highlight ruby"><code>pr <span class="o">=</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span> <span class="p">{</span> <span class="mi">42</span> <span class="p">}</span>
@@ -117,6 +132,11 @@ x <span class="o">=</span> <span class="mi">1</span>
 <span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span> <span class="p">{</span> x <span class="p">}</span><span class="p">.</span><span class="nf">call</span> <span class="c1"># =&gt; 1
 </span>
 <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span><span class="p">(</span><span class="ss">self:</span> <span class="no">Object</span><span class="p">.</span><span class="nf">new</span><span class="p">)</span> <span class="p">{</span> <span class="nc">self</span> <span class="p">}</span> <span class="c1"># ~&gt; Ractor::IsolationError
+</span></code></pre>
+<span class="caption">例: Method#to_proc が作った Proc を渡す</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span><span class="p">(</span><span class="o">&amp;</span><span class="mi">2</span><span class="p">.</span><span class="nf">method</span><span class="p">(</span><span class="ss">:to_s</span><span class="p">)</span><span class="p">)</span><span class="p">.</span><span class="nf">call</span>      <span class="c1"># =&gt; &quot;2&quot;
+</span><span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span><span class="p">(</span><span class="ss">self:</span> <span class="mi">1</span>, <span class="o">&amp;</span><span class="mi">2</span><span class="p">.</span><span class="nf">method</span><span class="p">(</span><span class="ss">:to_s</span><span class="p">)</span><span class="p">)</span>    <span class="c1"># ~&gt; ArgumentError
+</span><span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span><span class="p">(</span><span class="o">&amp;</span><span class="no">Object</span><span class="p">.</span><span class="nf">new</span><span class="p">.</span><span class="nf">method</span><span class="p">(</span><span class="ss">:to_s</span><span class="p">)</span><span class="p">)</span>    <span class="c1"># ~&gt; Ractor::IsolationError
 </span></code></pre>
 <p>
 [SEE_ALSO] <a href="../../../method/Ractor/s/shareable_lambda.html">Ractor.shareable_lambda</a>, <a href="../../../method/Ractor/s/make_shareable.html">Ractor.make_shareable</a>

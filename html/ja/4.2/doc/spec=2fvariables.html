@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ja-JP">
+<head>
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HBG2MP4NRL"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments)};
+  gtag('js', new Date());
+
+  gtag('config', 'G-HBG2MP4NRL');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../syntax-highlight.css">
+<link rel="stylesheet" href="../search.css">
+<link rel="icon" type="image/png" href="../rurema.png">
+
+<link rel="canonical" href="https://docs.ruby-lang.org/ja/latest/doc/spec=2fvariables.html">
+
+<title>変数と定数 (Ruby 4.2 リファレンスマニュアル)</title>
+<meta name="description" content="* local * instance * class * class_var_scope * global * pseudo * const * prio">
+<script src="../script.js"></script>
+<script>var index_rel_prefix = "../";</script>
+<script src="../js/search_data.js"></script>
+<script src="../js/search_navigation.js"></script>
+<script src="../js/search_ranker.js"></script>
+<script src="../js/search_controller.js"></script>
+<script src="../js/search_init.js"></script>
+<script defer src="../js/version_switcher.js"></script>
+
+<meta name="rurema-run-ruby-wasm" content="https://cdn.jsdelivr.net/npm/@ruby/head-wasm-wasi@2.11.1-2026-12-28-a/dist/ruby+stdlib.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
+</head>
+<body>
+
+<div id="rurema-topbar">
+  <div id="rurema-brand"><a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a></div>
+  <div id="version-switcher"></div>
+  <div id="search-section" role="search">
+    <input id="search-field" type="text" autocomplete="off" spellcheck="false"
+           placeholder="クラス・メソッドを検索 (/)"
+           aria-label="検索" aria-autocomplete="list" aria-controls="search-results">
+    <ul id="search-results" class="search-results" aria-expanded="false"></ul>
+  </div>
+</div>
+
+
+<script type="application/ld+json">
+{"@context":"http://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/index.html","name":"Ruby 4.2 リファレンスマニュアル","position":1},{"@type":"ListItem","item":"https://docs.ruby-lang.org/ja/latest/doc/spec=2fvariables.html","name":"変数と定数","position":2}]}
+</script>
+
+<header>
+  <nav>
+    <ol class="inline-breadcrumb-list">
+      
+        <li>
+          <a href="../doc/index.html">Ruby 4.2 リファレンスマニュアル</a>
+        </li>
+        <li>
+          変数と定数
+        </li>
+      
+    </ol>
+  </nav>
+
+<h1>変数と定数</h1><span class="permalink">[<a href="https://github.com/rurema/doctree/edit/master/manual/doc/spec/variables.md">edit</a>]</span>
+
+</header>
+
+<main>
+
+<ul>
+<li><a href="#local">ローカル変数</a></li>
+<li><a href="#instance">インスタンス変数</a></li>
+<li><a href="#class">クラス変数</a></li>
+<li><a href="#class_var_scope">クラス変数のスコープ</a></li>
+<li><a href="#global">グローバル変数</a></li>
+<li><a href="#pseudo">擬似変数</a></li>
+<li><a href="#const">定数</a></li>
+<li><a href="#prio">定数参照の優先順位</a></li>
+</ul>
+<p>
+Ruby の変数と定数の種別は変数名の最初の一文字によって、以下のいずれかに区別されます。
+</p>
+<ul>
+<li>ローカル変数</li>
+<li>インスタンス変数</li>
+<li>クラス変数</li>
+<li>グローバル変数</li>
+<li>定数</li>
+</ul>
+<p>
+通常の変数の二文字目以降は英数字または
+<code>_</code> ですが、組み込み変数の一部には「<code>$</code> + 1 文字の記号」という変数があります（<a href="#builtin">組み込み変数</a>を参照）。変数名の長さにはメモリのサイズ以外の制限はありません。
+</p>
+<p>
+<code>@</code> などの種別を表す記号も含めた全体が変数名です。名前の本体には
+<a href="../doc/spec=2flexical.html">字句構造</a> の識別子が使えます。ソースエンコーディングが
+ASCII 以外の場合、識別子には漢字・仮名などの ASCII 範囲外の文字も広く使えますが、全角スペース（U+3000）のような見た目で区別しにくい文字も識別子の一部になれる点には注意してください。例えば
+<code>あ　い = 42</code> は、全角スペースを 1 文字含む名前のローカル変数
+<code>あ　い</code> への代入として解釈されます。
+</p>
+<h2 id='local'>ローカル変数</h2>
+<span class="caption">ローカル変数として使えるさまざまな識別子</span>
+<pre class="highlight ruby"><code>foo_bar
+_
+_foo
+ω
+</code></pre>
+<p>
+ローカル変数の名前は、小文字または <code>_</code> で始まる識別子です。ローカル変数スコープ（クラス、モジュール、メソッド定義の本体）における小文字で始まる識別子への最初の代入が、そのスコープに属するローカル変数の宣言になります。宣言のための特別な構文はありません。
+</p>
+<p>
+なお、小文字で始まる識別子の参照は、メソッド呼び出しのこともあります。その識別子がローカル変数として宣言済みならローカル変数の参照、宣言されていなければ引数の無いメソッド呼び出しとみなされます（<a href="../doc/spec=2fcall.html">メソッド呼び出し</a> を参照）。
+</p>
+<p>
+ローカル変数のスコープは、宣言した位置からその変数が宣言されたブロック、メソッド定義、またはクラス/モジュール定義の終りまでです。寿命もそのブロックの終りまで（トップレベルのローカル変数はプログラムの終了まで）ですが、例外としてブロックが手続きオブジェクト化された場合は、そのオブジェクトが消滅するまで存在します。同じスコープを参照する手続きオブジェクト間ではローカル変数は共有されます。
+</p>
+<pre class="highlight ruby"><code><span class="c1"># (A) の部分はスコープに入らない
+</span><span class="mi">2</span><span class="p">.</span><span class="nf">times</span> <span class="k">do</span>
+  <span class="nb">p</span> <span class="k">defined?</span><span class="p">(</span>v<span class="p">)</span>    <span class="c1"># (A)
+</span>  v <span class="o">=</span> <span class="mi">1</span>            <span class="c1"># ここ（宣言開始）から
+</span>  <span class="nb">p</span> v              <span class="c1"># ここ（ブロックの終り）までが v のスコープ
+</span><span class="k">end</span>
+<span class="c1"># =&gt; nil
+</span><span class="c1">#    1
+</span><span class="c1">#    nil           &lt;- これが nil であることに注意
+</span><span class="c1">#    1
+</span></code></pre>
+<p>
+宣言は、たとえ実行されなくても宣言とみなされます。
+</p>
+<pre class="highlight ruby"><code>v <span class="o">=</span> <span class="mi">1</span> <span class="k">if</span> <span class="k">false</span> <span class="c1"># 代入は行われないが宣言は有効
+</span><span class="nb">p</span> <span class="k">defined?</span><span class="p">(</span>v<span class="p">)</span>  <span class="c1"># =&gt; &quot;local-variable&quot;
+</span><span class="nb">p</span> v            <span class="c1"># =&gt; nil
+</span></code></pre>
+<h2 id='instance'>インスタンス変数</h2>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="vi">@foobar</span>
+</code></pre>
+<p>
+<code>@</code> で始まる変数はインスタンス変数であり、特定のオブジェクトに所属しています。インスタンス変数はそのクラスまたはサブクラスのメソッドから参照できます。
+</p>
+<p>
+初期化されていないインスタンス変数を参照したときの値は <code>nil</code> です。
+</p>
+<h2 id='class'>クラス変数</h2>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">Foo</span>
+  <span class="vc">@@foo</span> <span class="o">=</span> <span class="mi">1</span>
+
+  <span class="k">def</span> <span class="nf">bar</span>
+    <span class="nb">puts</span> <span class="vc">@@foo</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+</code></pre>
+<p>
+<code>@@</code> で始まる変数はクラス変数です。クラス変数はクラス定義の中で定義され、クラスの特異メソッド、インスタンスメソッドなどから参照／代入できます。
+</p>
+<p>
+クラス変数は定数と以下の点で異なります。
+</p>
+<ul>
+<li>再代入可能（定数は警告を出す）</li>
+<li>クラスの外から直接参照できない（継承されたクラスからは参照／代入可能）</li>
+</ul>
+<p>
+クラス変数はクラス自身のインスタンス変数とは以下の点で異なります。
+</p>
+<ul>
+<li>サブクラスから参照／代入が可能</li>
+<li>インスタンスメソッドから参照／代入が可能</li>
+</ul>
+<p>
+言い換えると、クラス変数は「そのクラスを頂点とする継承ツリーと、そのインスタンス」という範囲の中でならどこからでも参照・代入できる、共有された変数です（プログラム全体から見えるわけではない点がグローバル変数と異なります）。
+</p>
+<pre class="highlight ruby"><code><span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">Foo</span>
+  <span class="vc">@@foo</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="k">end</span>
+
+<span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">Bar</span> <span class="o">&lt;</span> <span class="no">Foo</span>
+  <span class="nb">p</span> <span class="vc">@@foo</span> <span class="o">+=</span> <span class="mi">1</span>          <span class="c1"># =&gt; 2
+</span><span class="k">end</span>
+
+<span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">Baz</span> <span class="o">&lt;</span> <span class="no">Bar</span>
+  <span class="nb">p</span> <span class="vc">@@foo</span> <span class="o">+=</span> <span class="mi">1</span>          <span class="c1"># =&gt; 3
+</span><span class="k">end</span>
+</code></pre>
+<p>
+モジュールで定義されたクラス変数（モジュール変数）は、そのモジュールをインクルードしたクラス間でも共有されます。
+</p>
+<pre class="highlight ruby"><code><span class="k">module</span> <span class="nn">Foo</span>
+  <span class="vc">@@foo</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="k">end</span>
+
+<span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">Bar</span>
+  include <span class="no">Foo</span>
+  <span class="nb">p</span> <span class="vc">@@foo</span> <span class="o">+=</span> <span class="mi">1</span>          <span class="c1"># =&gt; 2
+</span><span class="k">end</span>
+
+<span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">Baz</span>
+  include <span class="no">Foo</span>
+  <span class="nb">p</span> <span class="vc">@@foo</span> <span class="o">+=</span> <span class="mi">1</span>          <span class="c1"># =&gt; 3
+</span><span class="k">end</span>
+</code></pre>
+<p>
+親クラスに、子クラスで既に定義されている同名のクラス変数を追加した場合、子クラスが、そのクラス変数を参照した際に例外 <a href="../class/RuntimeError.html">RuntimeError</a> が発生します。
+</p>
+<pre class="highlight ruby"><code><span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">Foo</span>
+<span class="k">end</span>
+
+<span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">Bar</span> <span class="o">&lt;</span> <span class="no">Foo</span>
+  <span class="vc">@@v</span> <span class="o">=</span> <span class="ss">:bar</span>
+<span class="k">end</span>
+
+<span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">Foo</span>
+  <span class="vc">@@v</span> <span class="o">=</span> <span class="ss">:foo</span>
+<span class="k">end</span>
+
+<span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">Bar</span>
+  <span class="vc">@@v</span>         <span class="c1"># ~&gt; RuntimeError: class variable @@v of Bar is overtaken by Foo
+</span><span class="k">end</span>
+</code></pre>
+<h3 id='class_var_scope'>クラス変数のスコープ</h3>
+<p>
+クラス変数は、その場所を囲むもっとも内側の（特異クラスでない）クラス定義式またはモジュール定義式のボディをスコープとして持ちます。
+</p>
+<p>
+クラス定義式にもモジュール定義式にも囲まれていないトップレベルでクラス変数を参照・代入すると、例外 <a href="../class/RuntimeError.html">RuntimeError</a> が発生します。
+</p>
+<pre class="highlight ruby"><code><span class="vc">@@foo</span> <span class="o">=</span> <span class="mi">1</span>   <span class="c1"># ~&gt; RuntimeError: class variable access from toplevel
+</span></code></pre>
+<pre class="highlight ruby"><code><span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">Foo</span>
+  <span class="vc">@@a</span> <span class="o">=</span> <span class="ss">:a</span>
+
+  <span class="k">class</span> <span class="o">&lt;&lt;</span> <span class="no">Foo</span>
+    <span class="nb">p</span> <span class="vc">@@a</span>       <span class="c1"># =&gt; :a
+</span>  <span class="k">end</span>
+
+  <span class="k">def</span> <span class="no">Foo</span><span class="p">.</span><span class="nf">a1</span>
+    <span class="nf">p</span> <span class="vc">@@a</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="nb">p</span> <span class="no">Foo</span><span class="p">.</span><span class="nf">a1</span>        <span class="c1"># =&gt; :a
+</span>
+<span class="k">def</span> <span class="no">Foo</span><span class="p">.</span><span class="nf">a2</span>
+  <span class="nf">p</span> <span class="vc">@@a</span>
+<span class="k">end</span>
+<span class="no">Foo</span><span class="p">.</span><span class="nf">a2</span>          <span class="c1"># ~&gt; RuntimeError: class variable access from toplevel
+</span>
+<span class="k">class</span> <span class="o">&lt;&lt;</span> <span class="no">Foo</span>
+  <span class="nb">p</span> <span class="vc">@@a</span>         <span class="c1"># ~&gt; RuntimeError: class variable access from toplevel
+</span><span class="k">end</span>
+</code></pre>
+<h2 id='global'>グローバル変数</h2>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="vg">$foobar</span>
+<span class="vg">$/</span>
+</code></pre>
+<p>
+<code>$</code> で始まる変数はグローバル変数で、プログラムのどこからでも参照できます（その分、利用には注意が必要です）。
+</p>
+<p>
+グローバル変数には宣言は必要ありません。初期化されていないグローバル変数を参照したときの値は <code>nil</code> です。
+</p>
+<h3 id='builtin'>組み込み変数</h3>
+<p>
+<code>$</code> で始まる変数のうち、Ruby 処理系によってあらかじめ特殊な意味を与えられているものを組み込み変数と呼びます。
+</p>
+<p>
+詳細は <a href="../class/Kernel.html">Kernel</a> の特殊変数を参照してください。
+</p>
+<h3 >識別子と分類</h3>
+<p>
+「特殊変数」「オプション変数」は、いずれも組み込み変数のうち名前に特徴があるものを指す呼び名です。
+</p>
+<p>
+組み込み変数の一部は、通常の変数としては使用できない特殊な名前を持っています。例えば、<code>$'</code> や <code>$&amp;</code> あるいは <code>$1</code>, <code>$2</code>, <code>$3</code> がそうです。このように 「<code>$</code> + 特殊文字一文字」、または「<code>$</code> + 10進数字列」という名前を持つ組み込み変数を特殊変数と呼びます。
+</p>
+<p>
+また、<code>$-F</code> や <code>$-I</code> のような変数もあります。これらは Ruby の起動オプション <code>-F</code> や <code>-I</code> などと対応しており、オプション変数と呼ばれます。
+</p>
+<h3 >スコープ</h3>
+<p>
+組み込み変数は文法解析上はグローバル変数として扱われます。しかし、実際のスコープは必ずしもグローバルとは限りません。
+</p>
+<p>
+組み込み変数には次の種類のスコープがありえます。
+</p>
+<dl>
+<dt>グローバルスコープ</dt>
+<dd>
+<p>
+通常のグローバル変数と同じ大域的なスコープを持ちます。
+</p>
+</dd>
+<dt>ローカルスコープ</dt>
+<dd>
+<p>
+通常のローカル変数と同じスコープを持ちます。つまり、クラス定義式本体やメソッド本体で行われた代入はその外側には影響しません。プログラム内のすべての場所において代入を行わずともアクセスできることを除いて、通常のローカル変数と同じです。
+</p>
+</dd>
+<dt>スレッドローカルスコープ</dt>
+<dd>
+<p>
+スレッドごとの値を持ちます。他のスレッドで異なる値が割り当てられても影響しません。
+</p>
+</dd>
+</dl>
+<p>
+また、一部の変数は読み取り専用です。ユーザープログラムから変更できません。代入しようとすると実行時に例外を生じます。
+</p>
+<h2 id='pseudo'>擬似変数</h2>
+<p>
+通常の変数以外に擬似変数と呼ばれる特殊な変数があります。
+</p>
+<dl>
+<dt><code>self</code></dt>
+<dd>
+<p>
+現在のメソッドの実行主体。
+</p>
+</dd>
+<dt><code>nil</code></dt>
+<dd>
+<p>
+<a href="../class/NilClass.html">NilClass</a>クラスの唯一のインスタンス。
+<a href="../method/Object/i/frozen=3f.html">Object#frozen?</a> は <code>true</code> を返します。
+</p>
+</dd>
+<dt><code>true</code></dt>
+<dd>
+<p>
+<a href="../class/TrueClass.html">TrueClass</a>クラスの唯一のインスタンス。真の代表値。
+<a href="../method/Object/i/frozen=3f.html">Object#frozen?</a> は <code>true</code> を返します。
+</p>
+</dd>
+<dt><code>false</code></dt>
+<dd>
+<p>
+<a href="../class/FalseClass.html">FalseClass</a>クラスの唯一のインスタンス。<code>nil</code> と <code>false</code> は偽を表します。
+<a href="../method/Object/i/frozen=3f.html">Object#frozen?</a> は <code>true</code> を返します。
+</p>
+</dd>
+<dt><code>__FILE__</code></dt>
+<dd>
+<p>
+現在のソースファイル名
+</p>
+<p>
+フルパスとは限らないため、フルパスが必要な場合は
+<code>File.expand_path(__FILE__)</code> とする必要があります。
+</p>
+<p>
+なお、現在のソースファイルのあるディレクトリの絶対パスは <a href="../method/Kernel/m/__dir__.html">Kernel?.__dir__</a> メソッドで得られます。
+</p>
+</dd>
+<dt><code>__LINE__</code></dt>
+<dd>
+<p>
+現在のソースファイル中の行番号
+</p>
+</dd>
+<dt><code>__ENCODING__</code></dt>
+<dd>
+<p>
+現在のソースファイルのスクリプトエンコーディング
+</p>
+</dd>
+</dl>
+<p>
+擬似変数の値を変更することはできません。擬似変数へ代入すると文法エラーになります。
+</p>
+<h2 id='const'>定数</h2>
+<span class="caption">定数として使えるさまざまな識別子</span>
+<pre class="highlight ruby"><code><span class="no">Foo</span>    <span class="c1"># ASCII の範囲の大文字で始まる
+</span><span class="no">Ｆｏｏ</span>  <span class="c1"># 全角ラテン文字大文字で始まる
+</span><span class="no">Ĉapelo</span> <span class="c1"># 非 ASCII のラテン文字大文字で始まる
+</span><span class="no">Στιλό</span>  <span class="c1"># ギリシャ文字大文字で始まる
+</span><span class="no">Думи</span>   <span class="c1"># キリル文字大文字で始まる
+</span></code></pre>
+<p>
+アルファベット大文字（[A-Z]）で始まる識別子は定数です。他にも、ソースエンコーディングが Unicode のときは Unicode の大文字またはタイトルケース文字（ǈ〔U+01C8〕のように大文字＋小文字の形の合字）から始まる識別子も定数です。
+Unicode 以外のときは、そのエンコーディングが大文字と分類する文字（CP932 の全角ラテン大文字など）から始まる識別子が定数です。この分類は文字の種類（ctype）によるもので、<a href="../method/String/i/downcase.html">String#downcase</a> などの大文字小文字変換ができるかどうかとは独立です（例えば CP932 の <code>Ａ</code> は
+downcase では変換されませんが、<code>Ａ</code> で始まる識別子は定数になります）。
+</p>
+<p>
+定数の定義（と初期化）は代入によって行われますが、メソッドの中では定義できません。
+</p>
+<p>
+一度定義された定数に再び代入を行おうとすると警告メッセージが出ます。
+</p>
+<p>
+定義されていない定数にアクセスすると例外 <a href="../class/NameError.html">NameError</a> が発生します。
+</p>
+<p>
+定数はその定数が定義されたクラス/モジュール定義の中（メソッド本体やネストしたクラス/モジュール定義中を含みます）、クラスを継承しているクラス、モジュールをインクルードしているクラスまたはモジュールから参照できます。クラス定義の外（トップレベル）で定義された定数は <a href="../class/Object.html">Object</a> に所属することになります。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">Foo</span>
+  <span class="no">FOO</span> <span class="o">=</span> <span class="s1">'FOO'</span>       <span class="c1"># クラス Foo の定数 FOO を定義（Foo::FOO）
+</span><span class="k">end</span>
+
+<span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">Bar</span> <span class="o">&lt;</span> <span class="no">Foo</span>
+  <span class="no">BAR</span> <span class="o">=</span> <span class="s1">'BAR'</span>       <span class="c1"># クラス Bar の定数 BAR を定義（Bar::BAR）
+</span>
+  <span class="c1"># 親クラスの定数は直接参照できる
+</span>  <span class="nb">p</span> <span class="no">FOO</span>             <span class="c1"># =&gt; &quot;FOO&quot;
+</span>  <span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">Baz</span>
+
+    <span class="c1"># ネストしたクラスはクラスの継承関係上は無関係であるがネス
+</span>    <span class="c1"># トの外側の定数も直接参照できる
+</span>    <span class="nb">p</span> <span class="no">BAR</span>           <span class="c1"># =&gt; &quot;BAR&quot;
+</span>  <span class="k">end</span>
+<span class="k">end</span>
+</code></pre>
+<p>
+またクラス定義式はクラスオブジェクトの生成を行うと同時に、名前がクラス名である定数にクラスオブジェクトを代入する動作をします。クラス名を参照することは文法上は定数を参照していることになります。
+</p>
+<pre class="highlight ruby"><code><span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">C</span>
+<span class="k">end</span>
+<span class="nb">p</span> <span class="no">C</span>    <span class="c1"># =&gt; C
+</span></code></pre>
+<p>
+あるクラスまたはモジュールで定義された定数を外部から参照するためには <code>::</code> 演算子を用います。また <a href="../class/Object.html">Object</a> クラスで定義されている定数（トップレベルの定数と言う）を確実に参照するためには左辺無しの <code>::</code> 演算子が使えます。
+</p>
+<span class="caption">例</span>
+<pre class="highlight ruby"><code><span class="k">module</span> <span class="nn">M</span>
+  <span class="no">I</span> <span class="o">=</span> <span class="mi">35</span>
+
+  <span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">C</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="nb">p</span> <span class="no">M</span><span class="o">::</span><span class="no">I</span> <span class="c1"># =&gt; 35
+</span><span class="nb">p</span> <span class="no">M</span><span class="o">::</span><span class="no">C</span> <span class="c1"># =&gt; M::C
+</span><span class="nb">p</span> <span class="o">::</span><span class="no">M</span>  <span class="c1"># =&gt; M
+</span>
+<span class="no">M</span><span class="o">::</span><span class="no">NewConst</span> <span class="o">=</span> <span class="mi">777</span>   <span class="c1"># =&gt; 777
+</span></code></pre>
+<h3 id='prio'>定数参照の優先順位</h3>
+<p>
+定数参照時の定数の探索順序には、以下の3つの場合があります。
+</p>
+<ul>
+<li><code>::</code> で始まる定数参照</li>
+<li><code>::</code> を含まない定数参照</li>
+<li>他の値から <code>::</code> で繋げられた定数参照</li>
+</ul>
+<h4 >:: で始まる定数参照</h4>
+<p>
+定数参照が <code>::</code> で始まる場合、<a href="../class/Object.html">Object</a> クラスを起点としてそのスーパークラスを順番に探索し、最初に見つかった定数を参照します。
+</p>
+<pre class="highlight ruby"><code><span class="no">X</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="c1"># 以下のように書いても同じ
+</span><span class="c1"># class Object
+</span><span class="c1">#   X = 1
+</span><span class="c1"># end
+</span>
+<span class="k">module</span> <span class="nn">M</span>
+  <span class="no">X</span> <span class="o">=</span> <span class="mi">2</span>
+  <span class="nb">p</span> <span class="o">::</span><span class="no">X</span> <span class="c1"># =&gt; 1
+</span><span class="k">end</span>
+</code></pre>
+<pre class="highlight ruby"><code><span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">BasicObject</span>
+  <span class="no">X</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="k">end</span>
+
+<span class="k">module</span> <span class="nn">M</span>
+  <span class="no">X</span> <span class="o">=</span> <span class="mi">2</span>
+  <span class="nb">p</span> <span class="o">::</span><span class="no">X</span> <span class="c1"># =&gt; 1
+</span><span class="k">end</span>
+</code></pre>
+<h4 >:: を含まない定数参照</h4>
+<p>
+定数参照が <code>::</code> を含まない場合、定数参照の場所を起点としてソースコードにおけるクラス（あるいはモジュール。以下同じ）のネストを外側に向かって探索し、最初に見つかった定数を参照します。一番外側のクラスまで探索しても定数が見つからなかった場合、起点のクラスのスーパークラスを順番に探索します。
+</p>
+<pre class="highlight ruby"><code><span class="no">X</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">Object</span><span class="s2">"</span> <span class="c1"># Object::X として定義される
+</span>
+<span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">C</span>
+  <span class="no">X</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">C</span><span class="s2">"</span>
+<span class="k">end</span>
+
+<span class="k">module</span> <span class="nn">M1</span>
+  <span class="no">X</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">M1</span><span class="s2">"</span>
+
+  <span class="k">module</span> <span class="nn">M2</span>
+    <span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">C3</span> <span class="o">&lt;</span> <span class="no">C</span>
+      <span class="c1"># C3 -&gt; M2 -&gt; M1 -&gt; C -&gt; Object の順で探索される
+</span>      <span class="nb">p</span> <span class="no">X</span> <span class="c1"># =&gt; &quot;M1&quot;
+</span>    <span class="k">end</span>
+  <span class="k">end</span>
+<span class="k">end</span>
+</code></pre>
+<p>
+なお以下の例では <code>X</code> の参照箇所からソースコード上でクラスのネストを外側にたどると <code>M2</code> のみに遭遇するため、
+<code>M1</code> は探索されないことに注意してください。
+</p>
+<pre class="highlight ruby"><code><span class="no">X</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">Object</span><span class="s2">"</span>
+
+<span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">C</span>
+  <span class="no">X</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">C</span><span class="s2">"</span>
+<span class="k">end</span>
+
+<span class="k">module</span> <span class="nn">M1</span>
+  <span class="no">X</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">M1</span><span class="s2">"</span>
+<span class="k">end</span>
+
+<span class="k">module</span> <span class="nn">M1::M2</span>
+  <span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">C3</span> <span class="o">&lt;</span> <span class="no">C</span>
+    <span class="c1"># C3 -&gt; M2 -&gt; C -&gt; Object の順で探索される
+</span>    <span class="nb">p</span> <span class="no">X</span> <span class="c1"># =&gt; &quot;C&quot;
+</span>  <span class="k">end</span>
+<span class="k">end</span>
+</code></pre>
+<p>
+ネストしているクラスの一覧は <code>Class.nesting</code>（あるいは <a href="../method/Module/s/nesting.html">Module.nesting</a>）で取得できます。
+</p>
+<pre class="highlight ruby"><code><span class="k">module</span> <span class="nn">M1</span>
+  <span class="k">module</span> <span class="nn">M2</span>
+    <span class="nb">p</span> <span class="no">Module</span><span class="p">.</span><span class="nf">nesting</span> <span class="c1"># =&gt; [M1::M2, M1]
+</span>  <span class="k">end</span>
+<span class="k">end</span>
+
+<span class="k">module</span> <span class="nn">M1::M2</span>
+  <span class="nb">p</span> <span class="no">Module</span><span class="p">.</span><span class="nf">nesting</span> <span class="c1"># =&gt; [M1::M2]
+</span><span class="k">end</span>
+</code></pre>
+<h4 >他の値から :: で繋げられた定数参照</h4>
+<p>
+他の値から <code>::</code> で繋げられた定数参照の場合、<code>::</code> の前にあるクラスを起点としてそのスーパークラスを順番に探索し、最初に見つかった定数を参照します。ただし、<a href="../class/Object.html">Object</a> クラスとそのスーパークラスは探索対象となりません。
+</p>
+<pre class="highlight ruby"><code><span class="no">X</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">Object</span><span class="s2">"</span>
+<span class="no">Y</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">Object</span><span class="s2">"</span>
+
+<span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">C</span>
+  <span class="no">X</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">C</span><span class="s2">"</span>
+<span class="k">end</span>
+
+<span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">D</span> <span class="o">&lt;</span> <span class="no">C</span>
+<span class="k">end</span>
+
+<span class="nb">p</span> <span class="no">D</span><span class="o">::</span><span class="no">X</span> <span class="c1"># =&gt; &quot;C&quot;
+</span><span class="nb">p</span> <span class="no">D</span><span class="o">::</span><span class="no">Y</span> <span class="c1"># ~&gt; NameError: uninitialized constant D::Y
+</span></code></pre>
+<p>
+<code>::</code> を含まない定数参照と異なり、クラスのネストの外側は探索対象となりません。
+</p>
+<pre class="highlight ruby"><code><span class="k">module</span> <span class="nn">M</span>
+  <span class="no">X</span> <span class="o">=</span> <span class="s2">"</span><span class="s2">M</span><span class="s2">"</span>
+
+  <span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">C</span>
+  <span class="k">end</span>
+
+  <span class="nb">p</span> <span class="no">C</span><span class="o">::</span><span class="no">X</span> <span class="c1"># ~&gt; NameError: uninitialized constant M::C::X
+</span><span class="k">end</span>
+</code></pre>
+
+</main>
+
+<footer id="footer">
+  <a rel="license" href="https://creativecommons.org/licenses/by/3.0/"><img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/3.0/88x31.png" /></a>
+
+  <a href="https://github.com/rurema/doctree/issues/new" id="feedback-link">フィードバックを送る</a>
+  
+    / <a href="https://github.com/rurema/doctree/edit/master/manual/doc/spec/variables.md">このマニュアルを編集する</a>
+  
+  <script>if (window.URLSearchParams) { document.getElementById("feedback-link").search = new URLSearchParams({'body': document.location}); }</script>
+</footer>
+</body>
+</html>

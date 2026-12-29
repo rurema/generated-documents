@@ -31,6 +31,10 @@
 <script src="../js/search_init.js"></script>
 <script defer src="../js/version_switcher.js"></script>
 
+<meta name="rurema-run-ruby-wasm" content="https://docs.ruby-lang.org/wasm/2.11.1-1/ruby-4.1.wasm">
+<meta name="rurema-run-help" content="../doc/help.html#run">
+<script type="module" src="../js/run.js"></script>
+
 </head>
 <body>
 
@@ -116,7 +120,24 @@
 並列プログラミングの仕組みを提供するクラスです。
 </p>
 <p>
-Ruby 4.1 から、クラスやモジュールを変更できるのは、それを作成した Ractor（owner）だけになりました。メソッドの定義・削除、<code>alias</code>、可視性の変更、<code>include</code> / <code>prepend</code>、定数の定義・削除、クラス自身のインスタンス変数・クラス変数への書き込みなどを他の Ractor から行うと、<a href="../class/Ractor=3a=3aIsolationError.html">Ractor::IsolationError</a> が発生します。読み取りは従来どおりできます。起動時や main Ractor で定義されたクラス（require したライブラリのものを含む）の owner は main Ractor なので、main 以外の Ractor からは変更できません。一方、Ractor が自分で作成したクラスは、shareable でない定数・インスタンス変数・クラス変数も含めて自由に使えます。<a class="external" href="https://bugs.ruby-lang.org/issues/22226">[feature#22226]</a>
+Ruby 4.1 から、クラスやモジュールを変更できるのは、それを作成した Ractor（owner）だけになりました。メソッドの定義・削除、<code>alias</code>、可視性の変更、<code>include</code> / <code>prepend</code>、定数の定義・削除、クラス自身のインスタンス変数・クラス変数への書き込みなどを他の Ractor から行うと、<a href="../class/Ractor=3a=3aIsolationError.html">Ractor::IsolationError</a> が発生します。読み取りは従来どおりできます。また、他の Ractor が作成したクラスやモジュールを <a href="../method/Object/i/dup.html">Object#dup</a> や <a href="../method/Object/i/clone.html">Object#clone</a> で複製しようとしても <a href="../class/Ractor=3a=3aIsolationError.html">Ractor::IsolationError</a> が発生します。起動時や main Ractor で定義されたクラス（require したライブラリのものを含む）の owner は main Ractor なので、main 以外の Ractor からは変更できません。一方、Ractor が自分で作成したクラスは、shareable でない定数・インスタンス変数・クラス変数も含めて自由に使えます。<a class="external" href="https://bugs.ruby-lang.org/issues/22226">[feature#22226]</a>
+</p>
+<p>
+クラス変数は、Ruby 4.1 から、値が shareable であれば main 以外の Ractor からも読めます。他の Ractor が作成したクラスの、shareable でないクラス変数を読むと <a href="../class/Ractor=3a=3aIsolationError.html">Ractor::IsolationError</a> が発生します。<a class="external" href="https://bugs.ruby-lang.org/issues/21942">[feature#21942]</a>
+</p>
+<span class="caption">例: クラス変数の読み取り</span>
+<pre class="highlight ruby"><code><span class="k">class</span> <span class="nn"></span><span class="o"></span><span class="nc">Config</span>
+  <span class="vc">@@port</span> <span class="o">=</span> <span class="mi">80</span>
+  <span class="vc">@@host</span> <span class="o">=</span> <span class="o">+</span><span class="s2">"</span><span class="s2">localhost</span><span class="s2">"</span>
+  <span class="k">def</span> <span class="nc">self</span><span class="p">.</span><span class="nf">port</span> <span class="o">=</span> <span class="vc">@@port</span>
+  <span class="k">def</span> <span class="nc">self</span><span class="p">.</span><span class="nf">host</span> <span class="o">=</span> <span class="vc">@@host</span>
+<span class="k">end</span>
+
+<span class="nf">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> <span class="no">Config</span><span class="p">.</span><span class="nf">port</span> <span class="p">}</span><span class="p">.</span><span class="nf">value</span> <span class="c1"># =&gt; 80
+</span><span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> <span class="no">Config</span><span class="p">.</span><span class="nf">host</span> <span class="p">}</span><span class="p">.</span><span class="nf">value</span>   <span class="c1"># ~&gt; Ractor::RemoteError
+</span></code></pre>
+<p>
+<code>Config.host</code> を呼んだ Ractor では <code>can not read non-shareable class variable @@host of Config, which was created by another Ractor</code> というメッセージの <a href="../class/Ractor=3a=3aIsolationError.html">Ractor::IsolationError</a> が発生し、<a href="../method/Ractor/i/value.html">Ractor#value</a> はそれを原因とする <a href="../class/Ractor=3a=3aRemoteError.html">Ractor::RemoteError</a> を発生させます。
 </p>
 <p>
 また、Ruby 4.1 から、デフォルトの GC は Ractor ごとに動作します。各 Ractor は自分のヒープを自分のスレッドで、他の Ractor を止めずに回収します。全 Ractor を止めるグローバル GC は、明示的な <a href="../method/GC/s/start.html">GC.start</a>、共有可能オブジェクトの増加、終了した Ractor のヒープの回収のときだけ行われます。詳しくは <a href="../class/GC.html">GC</a> を参照してください。
@@ -311,6 +332,10 @@ true の場合、obj を変更する代わりに obj のコピーを作成し sh
 <dd>
 obj が <a href="../class/IO.html">IO</a> のインスタンスである場合に発生します。
 </dd>
+<dt>[EXCEPTION] <code>Ractor::IsolationError</code>:</dt>
+<dd>
+obj が <a href="../method/Method/i/to_proc.html">Method#to_proc</a> の作った <a href="../class/Proc.html">Proc</a> で、そのメソッドのレシーバが shareable でない場合に発生します。
+</dd>
 </dl>
 </dd>
 
@@ -324,6 +349,12 @@ Ractor を生成して、ブロックの評価を開始します。生成した 
 <p>
 ブロックは外側のスコープから隔離されます。ブロックの中の <code>self</code> は生成した Ractor です。隔離の規則は <a href="../method/Ractor/s/shareable_proc.html">Ractor.shareable_proc</a> と同じです。ブロックは、外側のローカル変数のうち、再代入されず、かつ shareable なオブジェクトを参照しているものだけを読めます。再代入されるローカル変数は、再代入がブロックより後にあっても参照できません。外側のローカル変数への代入、shareable でないオブジェクトを参照している外側のローカル変数の参照、<code>yield</code> があると <a href="../class/Ractor=3a=3aIsolationError.html">Ractor::IsolationError</a> が発生します。隔離はブロックの複製に対して行われるので、<code>&amp;</code> で渡した <a href="../class/Proc.html">Proc</a> 自体は変更されません。
 </p>
+<p>
+<code>&amp;</code> で <a href="../method/Method/i/to_proc.html">Method#to_proc</a> が作った <a href="../class/Proc.html">Proc</a> を渡した場合（<code>&amp;1.method(:to_s)</code> など）は、そのメソッドのレシーバが shareable でなければなりません。レシーバが shareable でないと <a href="../class/Ractor=3a=3aIsolationError.html">Ractor::IsolationError</a> が発生します。トップレベルで定義したメソッドを <code>&amp;method(:foo)</code> のように渡すと、レシーバの <code>main</code> オブジェクトは shareable でないためこの例外になります。<a class="external" href="https://bugs.ruby-lang.org/issues/22507">[bug#22507]</a>
+</p>
+<p>
+また、Ruby 4.1 から、生成した Ractor は、生成元のスレッドの fiber storage（<a href="../method/Fiber/s/=5b=5d.html">Fiber.[]</a>）と <a href="../method/Thread/s/handle_interrupt.html">Thread.handle_interrupt</a> の設定を引き継ぎません。
+</p>
 <dl>
 <dt class='method-param'>[PARAM] <code>args</code>:</dt>
 <dd>
@@ -336,6 +367,10 @@ Ractor の名前を指定します。
 <dt>[EXCEPTION] <code>Ractor::IsolationError</code>:</dt>
 <dd>
 ブロックが外側のローカル変数に代入している場合、再代入される外側のローカル変数や shareable でないオブジェクトを参照している外側のローカル変数を参照している場合、<code>yield</code> を使っている場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>Ractor::IsolationError</code>:</dt>
+<dd>
+<code>&amp;</code> で <a href="../method/Method/i/to_proc.html">Method#to_proc</a> が作った <a href="../class/Proc.html">Proc</a> を渡し、そのメソッドのレシーバが shareable でない場合に発生します。
 </dd>
 </dl>
 <span class="caption">例: 外側のローカル変数の参照</span>
@@ -354,12 +389,22 @@ c <span class="o">=</span> <span class="mi">1</span>
 r <span class="o">=</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>a<span class="p">)</span> <span class="p">{</span><span class="o">|</span>x<span class="o">|</span> x<span class="p">.</span><span class="nf">sum</span> <span class="p">}</span>
 <span class="nb">p</span> r<span class="p">.</span><span class="nf">value</span> <span class="c1"># =&gt; 3
 </span></code></pre>
+<span class="caption">例: Method#to_proc が作った Proc を渡す</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="o">&amp;</span><span class="mi">1</span><span class="p">.</span><span class="nf">method</span><span class="p">(</span><span class="ss">:to_s</span><span class="p">)</span><span class="p">)</span><span class="p">.</span><span class="nf">value</span> <span class="c1"># =&gt; &quot;1&quot;
+</span>
+<span class="k">def</span> <span class="nf">foo</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span><span class="o">&amp;</span><span class="nb">method</span><span class="p">(</span><span class="ss">:foo</span><span class="p">)</span><span class="p">)</span> <span class="c1"># ~&gt; Ractor::IsolationError
+</span></code></pre>
+<span class="caption">例: fiber storage は引き継がない</span>
+<pre class="highlight ruby"><code><span class="no">Fiber</span><span class="p">[</span><span class="ss">:key</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
+<span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">new</span> <span class="p">{</span> <span class="no">Fiber</span><span class="p">[</span><span class="ss">:key</span><span class="p">]</span> <span class="p">}</span><span class="p">.</span><span class="nf">value</span> <span class="c1"># =&gt; nil
+</span></code></pre>
 </dd>
 
 
 <dt class="method-heading" id="S_RECEIVE"><code>receive(timeout: nil) -&gt; object | nil</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Ractor/s/receive.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Ractor.html#method-c-receive">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
 <dt class="method-heading"><code>recv(timeout: nil) -&gt; object | nil</code></dt>
-<dt class="rbs-signature"><code>() &rarr; untyped</code></dt>
+<dt class="rbs-signature"><code>(?timeout: Time::_Timeout?) &rarr; untyped</code></dt>
 <dd class="method-description">
 <p>
 このメソッドを呼び出した Ractor の default port からメッセージを受信します。
@@ -384,7 +429,8 @@ r <span class="o">=</span> <span class="no">Ractor</span><span class="p">.</span
 
 
 <dt class="method-heading" id="S_SELECT"><code>select(*ports, timeout: nil) -&gt; [object, object] | nil</code><span class="method-since-badge">Ruby 3.0 から</span><span class="permalink">[<a href="../method/Ractor/s/select.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Ractor.html#method-c-select">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
-<dt class="rbs-signature"><code>(?) &rarr; <a href="../class/Array.html">Array</a>[untyped]</code></dt>
+<dt class="rbs-signature"><code>(*<a href="../class/Ractor.html">Ractor</a> | Port[untyped] ports) &rarr; [ <a href="../class/Ractor.html">Ractor</a> | Port[untyped], untyped ]</code></dt>
+<dt class="rbs-signature"><code>(*<a href="../class/Ractor.html">Ractor</a> | Port[untyped] ports, timeout: Time::_Timeout?) &rarr; [ <a href="../class/Ractor.html">Ractor</a> | Port[untyped], untyped ]?</code></dt>
 <dd class="method-description">
 <p>
 引数で指定した Ractor または <a href="../class/Ractor=3a=3aPort.html">Ractor::Port</a> のいずれかが受信可能になるまで待ち、受信可能になったものと受信した値の配列を返します。
@@ -405,10 +451,22 @@ r <span class="o">=</span> <span class="no">Ractor</span><span class="p">.</span
 <dd>
 <code>timeout</code> が負の場合や、待つ対象を 1 つも指定しなかった場合に発生します。
 </dd>
+<dt>[EXCEPTION] <code>Ractor::ClosedError</code>:</dt>
+<dd>
+指定したポートのどれかが閉じられていて、受信できるメッセージが残っていない場合に発生します。他のポートにメッセージが届いていても発生します。待っている間に閉じられた場合も同様です。届いているメッセージは失われず、後で受信できます。
+</dd>
 </dl>
 <span class="caption">例: timeout を指定</span>
 <pre class="highlight ruby"><code>port <span class="o">=</span> <span class="no">Ractor</span><span class="o">::</span><span class="no">Port</span><span class="p">.</span><span class="nf">new</span>
 <span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">select</span><span class="p">(</span>port, <span class="ss">timeout:</span> <span class="mf">0.1</span><span class="p">)</span> <span class="c1"># =&gt; nil
+</span></code></pre>
+<span class="caption">例: 閉じたポートを含む</span>
+<pre class="highlight ruby"><code>a <span class="o">=</span> <span class="no">Ractor</span><span class="o">::</span><span class="no">Port</span><span class="p">.</span><span class="nf">new</span>
+b <span class="o">=</span> <span class="no">Ractor</span><span class="o">::</span><span class="no">Port</span><span class="p">.</span><span class="nf">new</span>
+a <span class="o">&lt;&lt;</span> <span class="mi">1</span>
+b<span class="p">.</span><span class="nf">close</span>
+<span class="no">Ractor</span><span class="p">.</span><span class="nf">select</span><span class="p">(</span>a, b<span class="p">)</span> <span class="c1"># ~&gt; Ractor::ClosedError
+</span><span class="nb">p</span> a<span class="p">.</span><span class="nf">receive</span>         <span class="c1"># =&gt; 1
 </span></code></pre>
 </dd>
 
@@ -447,6 +505,14 @@ Ruby 4.1 から、<a href="../class/IO.html">IO</a> のインスタンスは fre
 <dd>
 <code>self</code> が shareable でない場合や、ブロックが shareable でないオブジェクトを参照している場合に発生します。
 </dd>
+<dt>[EXCEPTION] <code>Ractor::IsolationError</code>:</dt>
+<dd>
+<a href="../method/Method/i/to_proc.html">Method#to_proc</a> が作った <a href="../class/Proc.html">Proc</a> を渡し、そのメソッドのレシーバが shareable でない場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<a href="../method/Method/i/to_proc.html">Method#to_proc</a> が作った <a href="../class/Proc.html">Proc</a> を渡して <code>self</code> を指定した場合（nil を指定した場合も含みます）に発生します。
+</dd>
 </dl>
 <pre class="highlight ruby"><code>l <span class="o">=</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_lambda</span> <span class="p">{</span> <span class="mi">42</span> <span class="p">}</span>
 <span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable?</span><span class="p">(</span>l<span class="p">)</span> <span class="c1"># =&gt; true
@@ -471,6 +537,9 @@ Ruby 4.1 から、<a href="../class/IO.html">IO</a> のインスタンスは fre
 <p>
 作成される <a href="../class/Proc.html">Proc</a> の <code>self</code> は、キーワード引数 <code>self</code> で指定したオブジェクトになります。ブロックが外側のローカル変数を参照している場合、その値も shareable でなければなりません。
 </p>
+<p>
+<code>&amp;</code> で <a href="../method/Method/i/to_proc.html">Method#to_proc</a> が作った <a href="../class/Proc.html">Proc</a>（<code>&amp;2.method(:to_s)</code> など）を渡すこともできます。この場合は、そのメソッドのレシーバが shareable でなければなりません。レシーバは変えられないため、<code>self</code> は指定できません。<a class="external" href="https://bugs.ruby-lang.org/issues/22507">[bug#22507]</a>
+</p>
 <dl>
 <dt class='method-param'>[PARAM] <code>self</code>:</dt>
 <dd>
@@ -479,6 +548,14 @@ Ruby 4.1 から、<a href="../class/IO.html">IO</a> のインスタンスは fre
 <dt>[EXCEPTION] <code>Ractor::IsolationError</code>:</dt>
 <dd>
 <code>self</code> が shareable でない場合や、ブロックが shareable でないオブジェクトを参照している場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>Ractor::IsolationError</code>:</dt>
+<dd>
+<a href="../method/Method/i/to_proc.html">Method#to_proc</a> が作った <a href="../class/Proc.html">Proc</a> を渡し、そのメソッドのレシーバが shareable でない場合に発生します。
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<a href="../method/Method/i/to_proc.html">Method#to_proc</a> が作った <a href="../class/Proc.html">Proc</a> を渡して <code>self</code> を指定した場合（nil を指定した場合も含みます）に発生します。
 </dd>
 </dl>
 <pre class="highlight ruby"><code>pr <span class="o">=</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span> <span class="p">{</span> <span class="mi">42</span> <span class="p">}</span>
@@ -498,6 +575,11 @@ x <span class="o">=</span> <span class="mi">1</span>
 <span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span> <span class="p">{</span> x <span class="p">}</span><span class="p">.</span><span class="nf">call</span> <span class="c1"># =&gt; 1
 </span>
 <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span><span class="p">(</span><span class="ss">self:</span> <span class="no">Object</span><span class="p">.</span><span class="nf">new</span><span class="p">)</span> <span class="p">{</span> <span class="nc">self</span> <span class="p">}</span> <span class="c1"># ~&gt; Ractor::IsolationError
+</span></code></pre>
+<span class="caption">例: Method#to_proc が作った Proc を渡す</span>
+<pre class="highlight ruby"><code><span class="nb">p</span> <span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span><span class="p">(</span><span class="o">&amp;</span><span class="mi">2</span><span class="p">.</span><span class="nf">method</span><span class="p">(</span><span class="ss">:to_s</span><span class="p">)</span><span class="p">)</span><span class="p">.</span><span class="nf">call</span>      <span class="c1"># =&gt; &quot;2&quot;
+</span><span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span><span class="p">(</span><span class="ss">self:</span> <span class="mi">1</span>, <span class="o">&amp;</span><span class="mi">2</span><span class="p">.</span><span class="nf">method</span><span class="p">(</span><span class="ss">:to_s</span><span class="p">)</span><span class="p">)</span>    <span class="c1"># ~&gt; ArgumentError
+</span><span class="no">Ractor</span><span class="p">.</span><span class="nf">shareable_proc</span><span class="p">(</span><span class="o">&amp;</span><span class="no">Object</span><span class="p">.</span><span class="nf">new</span><span class="p">.</span><span class="nf">method</span><span class="p">(</span><span class="ss">:to_s</span><span class="p">)</span><span class="p">)</span>    <span class="c1"># ~&gt; Ractor::IsolationError
 </span></code></pre>
 <p>
 [SEE_ALSO] <a href="../method/Ractor/s/shareable_lambda.html">Ractor.shareable_lambda</a>, <a href="../method/Ractor/s/make_shareable.html">Ractor.make_shareable</a>
@@ -609,6 +691,7 @@ self がカレント Ractor でない場合に発生します。
 
 
 <dt class="method-heading" id="I_ALIVE--3F"><code>alive? -&gt; bool</code><span class="method-since-badge">Ruby 4.1 から</span><span class="permalink">[<a href="../method/Ractor/i/alive=3f.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/Ractor.html#method-i-alive-3F">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/_builtin/Ractor.md">edit</a>]</span></dt>
+<dt class="rbs-signature"><code>() &rarr; bool</code></dt>
 <dd class="method-description">
 <p>
 self がまだ終了していなければ true を返します。
