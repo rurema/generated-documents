@@ -1,6 +1,6 @@
 # Net::HTTP#propfind
 
-### def propfind(path, body, initheader = {'Depth' => '0'}) -> Net::HTTPResponse
+### def propfind(path, body = nil, initheader = {'Depth' => '0'}) -> Net::HTTPResponse
 
 サーバの path に PROPFIND リクエストをヘッダを initheader, ボディを body として送ります。
 

@@ -2,7 +2,7 @@
 
 不正な CSV をパースしようとしたときに発生する例外です。
 
-入力に不正なバイト列が含まれていた場合は、サブクラスの [CSV::InvalidEncodingError](../class/CSV=3a=3aInvalidEncodingError.md) が発生します。
+入力に不正なバイト列が含まれていた場合や、[IO](../class/IO.md) から読み込んだデータを内部エンコーディングへ変換できない場合は、サブクラスの [CSV::InvalidEncodingError](../class/CSV=3a=3aInvalidEncodingError.md) が発生します。
 
 ## Class Methods
 

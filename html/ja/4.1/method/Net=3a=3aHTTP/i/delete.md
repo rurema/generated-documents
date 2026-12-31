@@ -1,6 +1,6 @@
 # Net::HTTP#delete
 
-### def delete(path, initheader = nil) -> Net::HTTPResponse
+### def delete(path, initheader = {'Depth' => 'Infinity'}) -> Net::HTTPResponse
 
 サーバの path に DELETE リクエストをヘッダを initheader として送ります。
 

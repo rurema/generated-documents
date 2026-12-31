@@ -113,7 +113,7 @@ Ruby 4.1 で導入されました。<a class="external" href="https://bugs.ruby-
 構文木のノードは <code>Ruby::Prism::Node</code> のサブクラスです。ノードに共通の API は <a href="../class/Prism=3a=3aNode.html">Prism::Node</a> と同じです。
 </p>
 <p>
-このモジュールは、最初に参照したときに自動的に読み込まれます。<code>require &quot;ruby/prism&quot;</code> で明示的に読み込むこともできます。
+このモジュールは、最初に参照したときに自動的に読み込まれます。<code>require &quot;ruby/prism&quot;</code> で明示的に読み込むこともできます。ただし、<code>--parser=parse.y</code> を指定して起動した場合は自動的には読み込まれず、<code>Ruby::Prism</code> を参照すると <a href="../class/NameError.html">NameError</a> が発生します。この場合も <code>require &quot;ruby/prism&quot;</code> で読み込めば使えます。
 </p>
 <p>
 <code>Ruby::Prism::VERSION</code> で、組み込まれている prism のバージョンが分かります。
@@ -125,6 +125,20 @@ API は Ruby の minor バージョン間で変わる可能性があります。
 <a href="../method/Method/i/syntax_tree.html">Method#syntax_tree</a>・<a href="../method/UnboundMethod/i/syntax_tree.html">UnboundMethod#syntax_tree</a>・<a href="../method/Proc/i/syntax_tree.html">Proc#syntax_tree</a>・<a href="../method/Thread=3a=3aBacktrace=3a=3aLocation/i/syntax_tree.html">Thread::Backtrace::Location#syntax_tree</a>・<a href="../method/RubyVM=3a=3aInstructionSequence/i/syntax_tree.html">RubyVM::InstructionSequence#syntax_tree</a> は、このモジュールのノードを返します。
 <code>require &quot;prism&quot;</code> した prism gem の <code>Prism</code> とは別のモジュールで、ノードのクラスも別です。
 </p>
+<p>
+そのため、<code>is_a?</code> やクラスを指定したパターンマッチ(<code>in Prism::DefNode</code> など)、<code>Prism::Pattern</code> のようにノードのクラスで判定するコードは、もう一方のモジュールのノードには一致しません。
+<a href="../method/Prism=3a=3aNode/i/type.html">Prism::Node#type</a> が返すシンボルによる判定と、<code>Prism::Visitor</code> のサブクラスによる走査(<a href="../method/Prism=3a=3aNode/i/accept.html">Prism::Node#accept</a>)は、どちらのモジュールのノードにも使えます。
+</p>
+<p>
+<code>Ruby::Prism::AST_VERSION</code> と <code>Prism::AST_VERSION</code> は、構文木の構造の版を表す整数です。両者が等しければ、同じソースとオプションから同じ構造の構文木が得られ、<a href="../method/Prism=3a=3aNode/i/node_id.html">Prism::Node#node_id</a> も一致します。
+</p>
+<p>
+Ruby 4.1.0 に組み込まれている <code>Ruby::Prism.find</code> は、Ruby 4.1.0 に付属する prism 2.3.0 の <a href="../method/Prism/m/find.html">Prism?.find</a> と次の点で動作が異なります。
+</p>
+<ul>
+<li>読み込んだ後にソースファイルが書き換えられていても nil を返さず、書き換え後のソースの無関係なノードを返すことがあります。</li>
+<li><code>--parser=parse.y</code> でコンパイルされたメソッドや手続きオブジェクト、バックトレースの位置に対しては nil を返します。</li>
+</ul>
 <span class="caption">例</span>
 <pre class="highlight ruby"><code>result <span class="o">=</span> <span class="no">Ruby</span><span class="o">::</span><span class="no">Prism</span><span class="p">.</span><span class="nf">parse</span><span class="p">(</span><span class="s2">"</span><span class="s2">def m = 1</span><span class="s2">"</span><span class="p">)</span>
 <span class="nb">p</span> result<span class="p">.</span><span class="nf">class</span>                          <span class="c1"># =&gt; Ruby::Prism::ParseResult
@@ -140,6 +154,8 @@ API は Ruby の minor バージョン間で変わる可能性があります。
 <span class="nb">p</span> <span class="no">Prism</span><span class="p">.</span><span class="nf">equal?</span><span class="p">(</span><span class="no">Ruby</span><span class="o">::</span><span class="no">Prism</span><span class="p">)</span>             <span class="c1"># =&gt; false
 </span><span class="nb">p</span> <span class="o">-&gt;</span> <span class="p">{</span> <span class="mi">42</span> <span class="p">}</span><span class="p">.</span><span class="nf">syntax_tree</span><span class="p">.</span><span class="nf">is_a?</span><span class="p">(</span><span class="no">Prism</span><span class="o">::</span><span class="no">LambdaNode</span><span class="p">)</span>       <span class="c1"># =&gt; false
 </span><span class="nb">p</span> <span class="o">-&gt;</span> <span class="p">{</span> <span class="mi">42</span> <span class="p">}</span><span class="p">.</span><span class="nf">syntax_tree</span><span class="p">.</span><span class="nf">is_a?</span><span class="p">(</span><span class="no">Ruby</span><span class="o">::</span><span class="no">Prism</span><span class="o">::</span><span class="no">LambdaNode</span><span class="p">)</span> <span class="c1"># =&gt; true
+</span><span class="nb">p</span> <span class="o">-&gt;</span> <span class="p">{</span> <span class="mi">42</span> <span class="p">}</span><span class="p">.</span><span class="nf">syntax_tree</span><span class="p">.</span><span class="nf">type</span>                           <span class="c1"># =&gt; :lambda_node
+</span><span class="nb">p</span> <span class="no">Prism</span><span class="p">.</span><span class="nf">parse</span><span class="p">(</span><span class="s2">"</span><span class="s2">-&gt; { 42 }</span><span class="s2">"</span><span class="p">)</span><span class="p">.</span><span class="nf">value</span><span class="p">.</span><span class="nf">statements</span><span class="p">.</span><span class="nf">body</span><span class="p">.</span><span class="nf">first</span><span class="p">.</span><span class="nf">type</span> <span class="c1"># =&gt; :lambda_node
 </span></code></pre>
 
 

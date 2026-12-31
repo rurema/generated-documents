@@ -6,3 +6,7 @@
 [Ractor::UnsafeError](../class/Ractor=3a=3aUnsafeError.md) はいずれもこのクラスのサブクラスです。
 
 - **SEE** [Ractor](../class/Ractor.md)
+
+## Instance Methods
+
+- [detailed_message](../method/Ractor=3a=3aError/i/detailed_message.md)

@@ -1,6 +1,6 @@
 # Net::HTTP#mkcol
 
-### def mkcol(path, body, initheader = nil) -> Net::HTTPResponse
+### def mkcol(path, body = nil, initheader = nil) -> Net::HTTPResponse
 
 サーバの path に MKCOL リクエストをヘッダが initheader, ボディを body として送ります。
 
