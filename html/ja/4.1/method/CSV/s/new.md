@@ -63,7 +63,7 @@
   指定した正規表現にマッチしたそれぞれの行をコメントとして読み飛ばします。
 
 - **raise** `CSV::MalformedCSVError` -- 不正な CSV をパースしようとしたときに発生します。
-- **raise** `CSV::InvalidEncodingError` -- 入力に不正なバイト列が含まれていたときに発生します。[CSV::MalformedCSVError](../../../class/CSV=3a=3aMalformedCSVError.md) のサブクラスです。
+- **raise** `CSV::InvalidEncodingError` -- 入力に不正なバイト列が含まれていたときや、[IO](../../../class/IO.md) から読み込んだデータを内部エンコーディングへ変換できないときに発生します。[CSV::MalformedCSVError](../../../class/CSV=3a=3aMalformedCSVError.md) のサブクラスです。
 
 ```ruby title="例: ファイルの読み込み"
 require "csv"

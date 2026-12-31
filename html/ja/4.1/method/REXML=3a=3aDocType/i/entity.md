@@ -10,6 +10,7 @@ name という実体参照名を持つ実体を文字列で返します。
 name という名前を持つ実体が存在しない場合には nil を返します。
 
 - **param** `name` -- 実体参照名(文字列)
+- **raise** `REXML::ParseException` -- 実体の参照が循環している場合に発生します。
 
 ```ruby
 doctype = REXML::Document.new(<<EOS).doctype

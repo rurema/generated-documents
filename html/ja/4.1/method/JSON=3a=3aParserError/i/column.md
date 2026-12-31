@@ -5,8 +5,9 @@
 
 パースエラーが発生した位置の行番号と桁番号を返します。
 
-`JSON::ResumableParser` によって発生した例外の場合は、いずれも nil を返します。
+[JSON::ResumableParser](../../../class/JSON=3a=3aResumableParser.md) によって発生した例外の場合は、いずれも 0 を返します。
 
+[JSON::NestingError](../../../class/JSON=3a=3aNestingError.md) の場合は、いずれも nil を返します。
 
 ```ruby title="例"
 require "json"
