@@ -1,6 +1,6 @@
 # OpenSSL::Cipher::AES256.new
 
-### def OpenSSL::Cipher::AES256.new(mode) -> OpenSSL::Cipher::AES256
+### def OpenSSL::Cipher::AES256.new(mode = "CBC") -> OpenSSL::Cipher::AES256
 
 鍵長 256 ビット AES 暗号オブジェクトを生成し、返します。
 
@@ -8,4 +8,4 @@
 
 指定可能なモードは [OpenSSL::Cipher.ciphers](../../../method/OpenSSL=3a=3aCipher/s/ciphers.md) で取得できます。
 
-- **param** `mode` -- モード文字列
+- **param** `mode` -- モード文字列。省略すると `"CBC"` です

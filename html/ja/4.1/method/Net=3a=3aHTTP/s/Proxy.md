@@ -1,6 +1,6 @@
 # Net::HTTP.Proxy
 
-### def Net::HTTP.Proxy(address, port = 80, user = nil, pass = nil, use_ssl = nil) -> Class
+### def Net::HTTP.Proxy(address = :ENV, port = 80, user = nil, pass = nil, use_ssl = nil) -> Class
 
 Proxy 経由で http サーバに接続するためのクラスを作成し返します。
 
@@ -25,7 +25,7 @@ proxy_class.start('www.example.org') {|h|
 }
 ```
 
-- **param** `address` -- プロクシのホスト名を文字列で与えます。
+- **param** `address` -- プロクシのホスト名を文字列で与えます。省略した場合や `:ENV` を指定した場合は、環境変数 `http_proxy` からプロクシの設定を取り出し利用します。
 - **param** `port` -- プロクシのポート番号を与えます。
 - **param** `user` -- プロクシの認証のユーザ名を与えます。省略した場合には認証はなされません。
 - **param** `pass` -- プロクシの認証のパスワードを与えます。

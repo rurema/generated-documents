@@ -1,6 +1,6 @@
 # BasicSocket#recvmsg
 
-### def recvmsg(maxmesglen=nil, flags=0, maxcontrollen=nil, opts={}) -> [String, Addrinfo, Integer, *Socket::AncillaryData] | nil
+### def recvmsg(maxmesglen=nil, flags=0, maxcontrollen=nil, scm_rights: false) -> [String, Addrinfo, Integer, *Socket::AncillaryData] | nil
 
 [man:recvmsg(2)] を用いてメッセージを受け取ります。
 
@@ -15,8 +15,7 @@ maxmesglen, maxcontrollen で受け取るメッセージおよび補助データ
 
 flags では Socket::MSG_* という名前の定数の biwsise OR を取ったものを渡します。
 
-opts にはその他のオプションを渡します。今のところ :scm_right => bool
-というオプションのみ利用できます。このオプションに真を渡すと、 SCM_RIGHTS 制御メッセージを受け取ったときに、メッセージに含まれる
+`scm_rights` に真を渡すと、 SCM_RIGHTS 制御メッセージを受け取ったときに、メッセージに含まれる
 IO オブジェクトを生成します。詳しくは [Socket::AncillaryData#unix_rights](../../../method/Socket=3a=3aAncillaryData/i/unix_rights.md)
 を参照してください。
 
@@ -47,6 +46,6 @@ controls.each {|ancdata|
 - **param** `maxmesglen` -- 受け取るメッセージの最大長
 - **param** `flags` -- フラグ
 - **param** `maxcontrollen` -- 受け取る補助データの最大長
-- **param** `opts` -- ハッシュオプション
+- **param** `scm_rights` -- 真を指定すると、SCM_RIGHTS 制御メッセージに含まれる IO オブジェクトを生成します。
 
 - **SEE** [bug:19012]

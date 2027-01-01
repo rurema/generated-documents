@@ -429,7 +429,7 @@ Net::HTTP は、リクエストに Accept-Encoding ヘッダも Range ヘッダ�
 <h2>特異メソッド</h2>
 <dl>
 
-<dt class="method-heading" id="S_-PROXY"><code>Proxy(address, port = 80, user = nil, pass = nil, use_ssl = nil) -&gt; Class</code><span class="permalink">[<a href="../method/Net=3a=3aHTTP/s/Proxy.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.4/Net/HTTP.html#method-c-Proxy">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/http/Net__HTTP.md">edit</a>]</span></dt>
+<dt class="method-heading" id="S_-PROXY"><code>Proxy(address = :ENV, port = 80, user = nil, pass = nil, use_ssl = nil) -&gt; Class</code><span class="permalink">[<a href="../method/Net=3a=3aHTTP/s/Proxy.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.4/Net/HTTP.html#method-c-Proxy">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/http/Net__HTTP.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 Proxy 経由で http サーバに接続するためのクラスを作成し返します。
@@ -458,7 +458,7 @@ proxy_class<span class="p">.</span><span class="nf">start</span><span class="p">
 <dl>
 <dt class='method-param'>[PARAM] <code>address</code>:</dt>
 <dd>
-プロクシのホスト名を文字列で与えます。
+プロクシのホスト名を文字列で与えます。省略した場合や <code>:ENV</code> を指定した場合は、環境変数 <code>http_proxy</code> からプロクシの設定を取り出し利用します。
 </dd>
 <dt class='method-param'>[PARAM] <code>port</code>:</dt>
 <dd>
@@ -720,7 +720,7 @@ no_proxy の文字列に address のホスト名やIPアドレスが含まれて
 </dd>
 <dt class='method-param'>[PARAM] <code>proxy_addr</code>:</dt>
 <dd>
-プロクシのホスト名もしくはアドレスを文字列で指定します。:ENV を指定すると環境変数 http_proxy を利用してプロクシの設定をします。省略した場合には直接接続します。
+プロクシのホスト名もしくはアドレスを文字列で指定します。:ENV を指定すると環境変数 http_proxy を利用してプロクシの設定をします。<code>nil</code> を指定すると直接接続します。
 </dd>
 <dt class='method-param'>[PARAM] <code>proxy_port</code>:</dt>
 <dd>
@@ -939,8 +939,8 @@ uri <span class="o">=</span> <span class="no">URI</span><span class="p">(</span>
 </dd>
 
 
-<dt class="method-heading" id="S_START"><code>start(address, port = 80, proxy_addr = :ENV, proxy_port = nil, proxy_user=nil, proxy_pass=nil) -&gt; Net::HTTP</code><span class="permalink">[<a href="../method/Net=3a=3aHTTP/s/start.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.4/Net/HTTP.html#method-c-start">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/http/Net__HTTP.md">edit</a>]</span></dt>
-<dt class="method-heading"><code>start(address, port = 80, proxy_addr = :ENV, proxy_port = nil, proxy_user=nil, proxy_pass=nil) {|http| .... } -&gt; object</code></dt>
+<dt class="method-heading" id="S_START"><code>start(address, port = nil, proxy_addr = :ENV, proxy_port = nil, proxy_user=nil, proxy_pass=nil, opt = {}) -&gt; Net::HTTP</code><span class="permalink">[<a href="../method/Net=3a=3aHTTP/s/start.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.4/Net/HTTP.html#method-c-start">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/http/Net__HTTP.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>start(address, port = nil, proxy_addr = :ENV, proxy_port = nil, proxy_user=nil, proxy_pass=nil, opt = {}) {|http| .... } -&gt; object</code></dt>
 <dd class="method-description">
 <p>
 新しい <a href="../class/Net=3a=3aHTTP.html">Net::HTTP</a> オブジェクトを生成し、
@@ -956,11 +956,20 @@ TCP コネクション、 HTTP セッションを開始します。
 proxy_addr に :ENV を指定すると環境変数 http_proxy からプロクシの URI を取り出し利用します。環境変数 http_proxy が定義されていない場合にはプロクシは利用しません。
 </p>
 <p>
-このメソッドは以下と同じです。
+<code>opt</code> を指定しない場合、このメソッドは以下と同じです。
 </p>
 <span class="caption">例</span>
 <pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'net/http'</span>
 <span class="no">Net</span><span class="o">::</span><span class="no">HTTP</span><span class="p">.</span><span class="nf">new</span><span class="p">(</span>address, port, proxy_addr, proxy_port, proxy_user, proxy_pass<span class="p">)</span><span class="p">.</span><span class="nf">start</span><span class="p">(</span><span class="o">&amp;</span>block<span class="p">)</span>
+</code></pre>
+<p>
+最後の引数にハッシュを渡すと <code>opt</code> とみなされ、接続を開始する前に、各キーと同じ名前の代入メソッド(<a href="../method/Net=3a=3aHTTP/i/use_ssl=3d.html">Net::HTTP#use_ssl=</a>、<a href="../method/Net=3a=3aHTTP/i/open_timeout=3d.html">Net::HTTP#open_timeout=</a>、<a href="../method/Net=3a=3aHTTP/i/read_timeout=3d.html">Net::HTTP#read_timeout=</a> など)を呼びます。対応する代入メソッドがないキーは無視されます。
+</p>
+<span class="caption">opt を指定する例</span>
+<pre class="highlight ruby"><code><span class="nb">require</span> <span class="s1">'net/http'</span>
+<span class="no">Net</span><span class="o">::</span><span class="no">HTTP</span><span class="p">.</span><span class="nf">start</span><span class="p">(</span><span class="s1">'www.example.org'</span>, <span class="ss">use_ssl:</span> <span class="k">true</span>, <span class="ss">read_timeout:</span> <span class="mi">10</span><span class="p">)</span> <span class="p">{</span><span class="o">|</span>http<span class="o">|</span>
+  http<span class="p">.</span><span class="nf">get</span><span class="p">(</span><span class="s1">'/'</span><span class="p">)</span>
+<span class="p">}</span>
 </code></pre>
 <dl>
 <dt class='method-param'>[PARAM] <code>address</code>:</dt>
@@ -969,11 +978,11 @@ proxy_addr に :ENV を指定すると環境変数 http_proxy からプロクシ
 </dd>
 <dt class='method-param'>[PARAM] <code>port</code>:</dt>
 <dd>
-接続するポート番号を指定します。
+接続するポート番号を指定します。省略した場合は 80、<code>opt</code> の <code>use_ssl</code> が真の場合は 443 です。
 </dd>
 <dt class='method-param'>[PARAM] <code>proxy_addr</code>:</dt>
 <dd>
-プロクシのホスト名もしくはアドレスを文字列で指定します。:ENV を指定すると環境変数 http_proxy を利用してプロクシの設定をします。省略した場合には直接接続します。
+プロクシのホスト名もしくはアドレスを文字列で指定します。:ENV を指定すると環境変数 http_proxy を利用してプロクシの設定をします。<code>nil</code> を指定すると直接接続します。
 </dd>
 <dt class='method-param'>[PARAM] <code>proxy_port</code>:</dt>
 <dd>
@@ -986,6 +995,10 @@ proxy_addr に :ENV を指定すると環境変数 http_proxy からプロクシ
 <dt class='method-param'>[PARAM] <code>proxy_pass</code>:</dt>
 <dd>
 プロクシの認証のパスワードを指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>opt</code>:</dt>
+<dd>
+接続の設定を <a href="../class/Hash.html">Hash</a> で指定します。<code>use_ssl</code> が真の場合、<code>verify_mode</code> を指定しなければ <a href="../method/OpenSSL=3a=3aSSL/c/VERIFY_PEER.html">OpenSSL::SSL::VERIFY_PEER</a> を使います。
 </dd>
 <dt>[EXCEPTION] <code>Net::OpenTimeout</code>:</dt>
 <dd>

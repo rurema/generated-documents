@@ -557,7 +557,7 @@ imap <span class="o">=</span> <span class="no">Net</span><span class="o">::</spa
 <dl>
 
 <dt class="method-heading" id="I_ADD_RESPONSE_HANDLER"><code>add_response_handler(handler) -&gt; ()</code><span class="permalink">[<a href="../method/Net=3a=3aIMAP/i/add_response_handler.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.1/Net/IMAP.html#method-i-add_response_handler">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
-<dt class="method-heading"><code>add_response_handler(handler) {|resp| ...} -&gt; ()</code></dt>
+<dt class="method-heading"><code>add_response_handler {|resp| ...} -&gt; ()</code></dt>
 <dd class="method-description">
 <p>
 レスポンスハンドラを追加します。
@@ -584,6 +584,10 @@ imap <span class="o">=</span> <span class="no">Net</span><span class="o">::</spa
 <dt class='method-param'>[PARAM] <code>handler</code>:</dt>
 <dd>
 追加するハンドラ(<a href="../class/Proc.html">Proc</a> や <a href="../class/Method.html">Method</a> オブジェクト)
+</dd>
+<dt>[EXCEPTION] <code>ArgumentError</code>:</dt>
+<dd>
+<code>handler</code> とブロックの両方を指定した場合に発生します。
 </dd>
 </dl>
 <p>
@@ -977,7 +981,7 @@ quota root を得たいメールボックス名(文字列)
 </dd>
 
 
-<dt class="method-heading" id="I_IDLE"><code>idle {|resp| ...} -&gt; Net::IMAP::TaggedResponse</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Net=3a=3aIMAP/i/idle.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.1/Net/IMAP.html#method-i-idle">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_IDLE"><code>idle(timeout = nil) {|resp| ...} -&gt; Net::IMAP::TaggedResponse</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Net=3a=3aIMAP/i/idle.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.1/Net/IMAP.html#method-i-idle">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 IDLE 命令を送り、メールボックスの非同期的変化を待ち受けます。
@@ -993,10 +997,17 @@ IDLE 命令を送り、メールボックスの非同期的変化を待ち受け
 </p>
 <p>
 別のスレッドが <a href="../method/Net=3a=3aIMAP/i/idle_done.html">Net::IMAP#idle_done</a> を呼びだすまでこのメソッドを呼びだしたスレッドは停止します。
+<code>timeout</code> を指定した場合は、指定した秒数が経過すると <a href="../method/Net=3a=3aIMAP/i/idle_done.html">Net::IMAP#idle_done</a> が呼ばれていなくても IDLE を終了して戻ります。
 </p>
 <p>
 この命令は <a class="external" href="https://tools.ietf.org/html/rfc2177">[RFC2177]</a> で定義されています。詳しくはそちらを参照してください。
 </p>
+<dl>
+<dt class='method-param'>[PARAM] <code>timeout</code>:</dt>
+<dd>
+待ち受ける最大の秒数を指定します。省略すると、<a href="../method/Net=3a=3aIMAP/i/idle_done.html">Net::IMAP#idle_done</a> が呼ばれるまで待ち続けます。
+</dd>
+</dl>
 </dd>
 
 
@@ -1403,8 +1414,8 @@ search_key には検索条件を渡します。<a href="../method/Net=3a=3aIMAP/
 </dd>
 
 
-<dt class="method-heading" id="I_STARTTLS"><code>starttls(options) -&gt; Net::IMAP::TaggedResponse</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Net=3a=3aIMAP/i/starttls.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.1/Net/IMAP.html#method-i-starttls">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
-<dt class="method-heading"><code>starttls(certs, verify) -&gt; Net::IMAP::TaggedResponse</code></dt>
+<dt class="method-heading" id="I_STARTTLS"><code>starttls(options = {}) -&gt; Net::IMAP::TaggedResponse</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Net=3a=3aIMAP/i/starttls.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.1/Net/IMAP.html#method-i-starttls">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/net/imap.md">edit</a>]</span></dt>
+<dt class="method-heading"><code>starttls(certs, verify = true) -&gt; Net::IMAP::TaggedResponse</code></dt>
 <dd class="method-description">
 <p>
 STARTTLS コマンドを送って TLS のセッションを開始します。

@@ -1,10 +1,10 @@
 # OpenSSL::Buffering#write
 
-### def write(str) -> Integer
+### def write(*str) -> Integer
 
-str を出力します。
+`str` を順に出力します。
 
-書き込んだデータの長さを返します。
+書き込んだデータの長さの合計を返します。
 
 [IO#write](../../../method/IO/i/write.md) と同様です。
 

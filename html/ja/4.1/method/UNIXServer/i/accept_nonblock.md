@@ -1,6 +1,6 @@
 # UNIXServer#accept_nonblock
 
-### def accept_nonblock -> UnixSocket
+### def accept_nonblock(exception: true) -> UNIXSocket | :wait_readable
 
 ソケットをノンブロッキングモードに設定した後、
 [man:accept(2)] を呼び出します。
@@ -25,5 +25,7 @@ rescue IO::WaitReadable, Errno::EINTR
 end
 # sock is an accepted socket.
 ```
+
+- **param** `exception` -- false を指定すると、[IO::WaitReadable](../../../class/IO=3a=3aWaitReadable.md) を extend した例外を発生させる代わりに `:wait_readable` を返します。
 
 - **SEE** [UNIXServer#accept](../../../method/UNIXServer/i/accept.md)

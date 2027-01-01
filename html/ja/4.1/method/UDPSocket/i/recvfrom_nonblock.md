@@ -1,6 +1,6 @@
 # UDPSocket#recvfrom_nonblock
 
-### def recvfrom_nonblock(maxlen, flags=0) -> [String, Array]
+### def recvfrom_nonblock(maxlen, flags=0, outbuf=nil, exception: true) -> [String, Array] | :wait_readable
 
 ソケットをノンブロッキングモードに設定した後、
 [man:recvfrom(2)] でソケットからデータを受け取ります。
@@ -38,4 +38,6 @@ end
 
 - **param** `maxlen` -- 受け取るデータの最大バイト数
 - **param** `flags` -- フラグ
+- **param** `outbuf` -- 受け取ったデータを格納する文字列を指定します。
+- **param** `exception` -- false を指定すると、[IO::WaitReadable](../../../class/IO=3a=3aWaitReadable.md) を extend した例外を発生させる代わりに `:wait_readable` を返します。
 - **SEE** [IPSocket#recvfrom](../../../method/IPSocket/i/recvfrom.md)

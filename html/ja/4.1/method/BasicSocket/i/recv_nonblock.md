@@ -1,6 +1,6 @@
 # BasicSocket#recv_nonblock
 
-### def recv_nonblock(maxlen, flags = 0) -> String | nil
+### def recv_nonblock(maxlen, flags = 0, outbuf = nil, exception: true) -> String | :wait_readable | nil
 
 ソケットをノンブロッキングモードに設定した後、
 [man:recvfrom(2)] でソケットからデータを受け取ります。
@@ -14,6 +14,10 @@ EAGAIN, EINTR を含め例外 [Errno::EXXX](../../../class/Errno=3a=3aEXXX.md) �
 - **param** `maxlen` -- 受け取る文字列の最大の長さを指定します。
 
 - **param** `flags` -- [man:recv(2)] を参照してください。
+
+- **param** `outbuf` -- 受け取ったデータを格納する文字列を指定します。
+
+- **param** `exception` -- false を指定すると、[IO::WaitReadable](../../../class/IO=3a=3aWaitReadable.md) を extend した例外を発生させる代わりに `:wait_readable` を返します。
 
 - **raise** `IOError` --
 

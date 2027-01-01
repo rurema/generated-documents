@@ -1,6 +1,6 @@
 # OpenSSL::Buffering#write_nonblock
 
-### def write_nonblock(s) -> Integer
+### def write_nonblock(s, exception: true) -> Integer | :wait_readable | :wait_writable
 
 文字列 s をノンブロッキングモードで書き込みます。
 
@@ -21,5 +21,6 @@
 通信データをある程度の大きさのブロック単位で暗号化/復号化するためです。
 
 - **param** `s` -- 出力する文字列
+- **param** `exception` -- false を指定すると、読み込み可能状態・書き込み可能状態を待つ必要がある場合に、例外を発生させる代わりにそれぞれ `:wait_readable`・`:wait_writable` を返します。
 - **raise** `OpenSSL::SSL::SSLError` -- ソケットが読み込み/書き込み可能状態になるのを待つ必要がある場合に発生します。
        読み込み可能状態を待つ必要がある場合には [IO::WaitReadable](../../../class/IO=3a=3aWaitReadable.md) を、書き込み可能状態を待つ必要がある場合には [IO::WaitWritable](../../../class/IO=3a=3aWaitWritable.md) を、それぞれ extend した例外オブジェクトが生成されます。
