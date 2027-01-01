@@ -1,6 +1,6 @@
 # OpenSSL::SSL::SSLContext#set_params
 
-### def set_params(params) -> Hash
+### def set_params(params = {}) -> Hash
 
 パラメータをハッシュで設定します。
 

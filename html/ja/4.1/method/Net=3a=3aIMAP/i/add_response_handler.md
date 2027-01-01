@@ -1,7 +1,7 @@
 # Net::IMAP#add_response_handler
 
 ### def add_response_handler(handler) -> ()
-### def add_response_handler(handler){|resp| ...} -> ()
+### def add_response_handler {|resp| ...} -> ()
 
 レスポンスハンドラを追加します。
 
@@ -22,4 +22,5 @@ end
 ```
 
 - **param** `handler` -- 追加するハンドラ([Proc](../../../class/Proc.md) や [Method](../../../class/Method.md) オブジェクト)
+- **raise** `ArgumentError` -- `handler` とブロックの両方を指定した場合に発生します。
 - **SEE** [Net::IMAP#remove_response_handler](../../../method/Net=3a=3aIMAP/i/remove_response_handler.md)

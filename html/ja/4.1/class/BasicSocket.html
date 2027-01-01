@@ -1043,7 +1043,7 @@ s1<span class="p">.</span><span class="nf">close</span>
 </dd>
 
 
-<dt class="method-heading" id="I_RECV_NONBLOCK"><code>recv_nonblock(maxlen, flags = 0) -&gt; String | nil</code><span class="permalink">[<a href="../method/BasicSocket/i/recv_nonblock.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/BasicSocket.html#method-i-recv_nonblock">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/socket/BasicSocket.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_RECV_NONBLOCK"><code>recv_nonblock(maxlen, flags = 0, outbuf = nil, exception: true) -&gt; String | :wait_readable | nil</code><span class="permalink">[<a href="../method/BasicSocket/i/recv_nonblock.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/BasicSocket.html#method-i-recv_nonblock">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/socket/BasicSocket.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 ソケットをノンブロッキングモードに設定した後、
@@ -1065,6 +1065,14 @@ EAGAIN, EINTR を含め例外 <a href="../class/Errno=3a=3aEXXX.html">Errno::EXX
 <dd>
 <a class="external" href="http://www.opengroup.org/onlinepubs/009695399/functions/recv.html">recv(2)</a> を参照してください。
 </dd>
+<dt class='method-param'>[PARAM] <code>outbuf</code>:</dt>
+<dd>
+受け取ったデータを格納する文字列を指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>exception</code>:</dt>
+<dd>
+false を指定すると、<a href="../class/IO=3a=3aWaitReadable.html">IO::WaitReadable</a> を extend した例外を発生させる代わりに <code>:wait_readable</code> を返します。
+</dd>
 <dt>[EXCEPTION] <code>IOError</code>:</dt>
 <dd>
 </dd>
@@ -1079,7 +1087,7 @@ EAGAIN, EINTR を含め例外 <a href="../class/Errno=3a=3aEXXX.html">Errno::EXX
 </dd>
 
 
-<dt class="method-heading" id="I_RECVMSG"><code>recvmsg(maxmesglen=nil, flags=0, maxcontrollen=nil, opts={}) -&gt; [String, Addrinfo, Integer, *Socket::AncillaryData] | nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/BasicSocket/i/recvmsg.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/BasicSocket.html#method-i-recvmsg">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/socket/BasicSocket.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_RECVMSG"><code>recvmsg(maxmesglen=nil, flags=0, maxcontrollen=nil, scm_rights: false) -&gt; [String, Addrinfo, Integer, *Socket::AncillaryData] | nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/BasicSocket/i/recvmsg.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/BasicSocket.html#method-i-recvmsg">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/socket/BasicSocket.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 <a class="external" href="http://www.opengroup.org/onlinepubs/009695399/functions/recvmsg.html">recvmsg(2)</a> を用いてメッセージを受け取ります。
@@ -1099,8 +1107,7 @@ maxmesglen, maxcontrollen で受け取るメッセージおよび補助データ
 flags では Socket::MSG_* という名前の定数の biwsise OR を取ったものを渡します。
 </p>
 <p>
-opts にはその他のオプションを渡します。今のところ :scm_right =&gt; bool
-というオプションのみ利用できます。このオプションに真を渡すと、 SCM_RIGHTS 制御メッセージを受け取ったときに、メッセージに含まれる
+<code>scm_rights</code> に真を渡すと、 SCM_RIGHTS 制御メッセージを受け取ったときに、メッセージに含まれる
 IO オブジェクトを生成します。詳しくは <a href="../method/Socket=3a=3aAncillaryData/i/unix_rights.html">Socket::AncillaryData#unix_rights</a>
 を参照してください。
 </p>
@@ -1144,9 +1151,9 @@ controls<span class="p">.</span><span class="nf">each</span> <span class="p">{</
 <dd>
 受け取る補助データの最大長
 </dd>
-<dt class='method-param'>[PARAM] <code>opts</code>:</dt>
+<dt class='method-param'>[PARAM] <code>scm_rights</code>:</dt>
 <dd>
-ハッシュオプション
+真を指定すると、SCM_RIGHTS 制御メッセージに含まれる IO オブジェクトを生成します。
 </dd>
 </dl>
 <p>
@@ -1155,7 +1162,7 @@ controls<span class="p">.</span><span class="nf">each</span> <span class="p">{</
 </dd>
 
 
-<dt class="method-heading" id="I_RECVMSG_NONBLOCK"><code>recvmsg_nonblock(maxmesglen=nil, flags=0, maxcontrollen=nil, opts={}) -&gt; [String, Addrinfo, Integer, *Socket::AncillaryData] | nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/BasicSocket/i/recvmsg_nonblock.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/BasicSocket.html#method-i-recvmsg_nonblock">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/socket/BasicSocket.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_RECVMSG_NONBLOCK"><code>recvmsg_nonblock(maxmesglen=nil, flags=0, maxcontrollen=nil, scm_rights: false, exception: true) -&gt; [String, Addrinfo, Integer, *Socket::AncillaryData] | :wait_readable | nil</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/BasicSocket/i/recvmsg_nonblock.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/BasicSocket.html#method-i-recvmsg_nonblock">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/socket/BasicSocket.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 <a class="external" href="http://www.opengroup.org/onlinepubs/009695399/functions/recvmsg.html">recvmsg(2)</a> を用いてノンブロッキング方式でメッセージを受け取ります。
@@ -1176,9 +1183,13 @@ controls<span class="p">.</span><span class="nf">each</span> <span class="p">{</
 <dd>
 受け取る補助データの最大長
 </dd>
-<dt class='method-param'>[PARAM] <code>opts</code>:</dt>
+<dt class='method-param'>[PARAM] <code>scm_rights</code>:</dt>
 <dd>
-ハッシュオプション
+<a href="../method/BasicSocket/i/recvmsg.html">BasicSocket#recvmsg</a> の <code>scm_rights</code> と同じです。
+</dd>
+<dt class='method-param'>[PARAM] <code>exception</code>:</dt>
+<dd>
+false を指定すると、<a href="../class/IO=3a=3aWaitReadable.html">IO::WaitReadable</a> を extend した例外を発生させる代わりに <code>:wait_readable</code> を返します。
 </dd>
 </dl>
 <p>
@@ -1310,7 +1321,7 @@ sock<span class="p">.</span><span class="nf">sendmsg</span><span class="p">(</sp
 </dd>
 
 
-<dt class="method-heading" id="I_SENDMSG_NONBLOCK"><code>sendmsg_nonblock(mesg, flags=0, dest_sockaddr=nil, *controls) -&gt; Integer</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/BasicSocket/i/sendmsg_nonblock.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/BasicSocket.html#method-i-sendmsg_nonblock">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/socket/BasicSocket.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_SENDMSG_NONBLOCK"><code>sendmsg_nonblock(mesg, flags=0, dest_sockaddr=nil, *controls, exception: true) -&gt; Integer | :wait_writable</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/BasicSocket/i/sendmsg_nonblock.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/4.1/BasicSocket.html#method-i-sendmsg_nonblock">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/socket/BasicSocket.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 <a class="external" href="http://www.opengroup.org/onlinepubs/009695399/functions/sendmsg.html">sendmsg(2)</a> を用いてノンブロッキング方式でメッセージを送ります。
@@ -1338,6 +1349,10 @@ sock<span class="p">.</span><span class="nf">sendmsg</span><span class="p">(</sp
 <dt class='method-param'>[PARAM] <code>controls</code>:</dt>
 <dd>
 補助データの配列
+</dd>
+<dt class='method-param'>[PARAM] <code>exception</code>:</dt>
+<dd>
+false を指定すると、<a href="../class/IO=3a=3aWaitWritable.html">IO::WaitWritable</a> を extend した例外を発生させる代わりに <code>:wait_writable</code> を返します。
 </dd>
 </dl>
 <p>

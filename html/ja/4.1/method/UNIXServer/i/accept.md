@@ -1,6 +1,6 @@
 # UNIXServer#accept
 
-### def accept -> UnixSocket
+### def accept -> UNIXSocket
 
 クライアントからの接続要求を [man:accept(2)]で待ち受け、接続した
 [UNIXSocket](../../../class/UNIXSocket.md) のインスタンスを返します。

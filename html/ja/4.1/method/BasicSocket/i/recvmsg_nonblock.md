@@ -1,6 +1,6 @@
 # BasicSocket#recvmsg_nonblock
 
-### def recvmsg_nonblock(maxmesglen=nil, flags=0, maxcontrollen=nil, opts={}) -> [String, Addrinfo, Integer, *Socket::AncillaryData] | nil
+### def recvmsg_nonblock(maxmesglen=nil, flags=0, maxcontrollen=nil, scm_rights: false, exception: true) -> [String, Addrinfo, Integer, *Socket::AncillaryData] | :wait_readable | nil
 
 [man:recvmsg(2)] を用いてノンブロッキング方式でメッセージを受け取ります。
 
@@ -11,6 +11,7 @@
 - **param** `maxmesglen` -- 受け取るメッセージの最大長
 - **param** `flags` -- フラグ
 - **param** `maxcontrollen` -- 受け取る補助データの最大長
-- **param** `opts` -- ハッシュオプション
+- **param** `scm_rights` -- [BasicSocket#recvmsg](../../../method/BasicSocket/i/recvmsg.md) の `scm_rights` と同じです。
+- **param** `exception` -- false を指定すると、[IO::WaitReadable](../../../class/IO=3a=3aWaitReadable.md) を extend した例外を発生させる代わりに `:wait_readable` を返します。
 
 - **SEE** [bug:19012]

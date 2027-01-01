@@ -1,6 +1,6 @@
 # OpenSSL::Buffering#read_nonblock
 
-### def read_nonblock(maxlen, buf) -> String
+### def read_nonblock(maxlen, buf = nil, exception: true) -> String | :wait_readable | :wait_writable | nil
 
 通信路から maxlen  バイトを上限としてデータを読み込み、文字列として返します。
 
@@ -19,6 +19,7 @@
 
 - **param** `maxlen` -- 読み込む長さの上限(整数)
 - **param** `buf` -- 読み込みバッファ
+- **param** `exception` -- false を指定すると、読み込み可能状態・書き込み可能状態を待つ必要がある場合に、例外を発生させる代わりにそれぞれ `:wait_readable`・`:wait_writable` を返します。また、読み込みが終端に到達している場合は [EOFError](../../../class/EOFError.md) を発生させる代わりに nil を返します。
 - **raise** `EOFError` -- 読み込みが既に終端に到達している場合に発生します
 - **raise** `OpenSSL::SSL::SSLError` -- ソケットが読み込み/書き込み可能状態になるのを待つ必要がある場合に発生します。
        読み込み可能状態を待つ必要がある場合には [IO::WaitReadable](../../../class/IO=3a=3aWaitReadable.md) を、書き込み可能状態を待つ必要がある場合には [IO::WaitWritable](../../../class/IO=3a=3aWaitWritable.md) を、それぞれ extend した例外オブジェクトが生成されます。

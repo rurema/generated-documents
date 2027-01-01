@@ -1612,7 +1612,7 @@
 <h2>特異メソッド</h2>
 <dl>
 
-<dt class="method-heading" id="S_ACCEPT_LOOP"><code>accept_loop(sockets) {|sock, client_addrinfo| ...} -&gt; ()</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Socket/s/accept_loop.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.1/Socket.html#method-c-accept_loop">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/socket/Socket.md">edit</a>]</span></dt>
+<dt class="method-heading" id="S_ACCEPT_LOOP"><code>accept_loop(*sockets) {|sock, client_addrinfo| ...} -&gt; ()</code><span class="method-since-badge">Ruby 1.9.3 から</span><span class="permalink">[<a href="../method/Socket/s/accept_loop.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.1/Socket.html#method-c-accept_loop">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/socket/Socket.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 sockets でサーバソケットを受け取り、接続を待ち受け、クライアントとの接続が確立するたびにブロックにその接続ソケットを渡し呼び出します。
@@ -1627,7 +1627,7 @@ sockets でサーバソケットを受け取り、接続を待ち受け、クラ
 <dl>
 <dt class='method-param'>[PARAM] <code>sockets</code>:</dt>
 <dd>
-待ち受けたいサーバソケットの配列
+待ち受けたいサーバソケット。複数の引数で指定することも、配列で指定することもできます
 </dd>
 </dl>
 <p>
@@ -2590,7 +2590,7 @@ sock <span class="o">=</span> serv<span class="p">.</span><span class="nf">accep
 </dd>
 
 
-<dt class="method-heading" id="I_ACCEPT_NONBLOCK"><code>accept_nonblock -&gt; Array</code><span class="permalink">[<a href="../method/Socket/i/accept_nonblock.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.1/Socket.html#method-i-accept_nonblock">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/socket/Socket.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_ACCEPT_NONBLOCK"><code>accept_nonblock(exception: true) -&gt; Array | :wait_readable</code><span class="permalink">[<a href="../method/Socket/i/accept_nonblock.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.1/Socket.html#method-i-accept_nonblock">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/socket/Socket.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 ソケットをノンブロッキングモードに設定した後、
@@ -2603,6 +2603,12 @@ sock <span class="o">=</span> serv<span class="p">.</span><span class="nf">accep
 <a class="external" href="http://www.opengroup.org/onlinepubs/009695399/functions/accept.html">accept(2)</a> がエラーになった場合、
 EAGAIN, EINTR を含め例外 <a href="../class/Errno=3a=3aEXXX.html">Errno::EXXX</a> が発生します。
 </p>
+<dl>
+<dt class='method-param'>[PARAM] <code>exception</code>:</dt>
+<dd>
+false を指定すると、<a href="../class/IO=3a=3aWaitReadable.html">IO::WaitReadable</a> を extend した例外を発生させる代わりに <code>:wait_readable</code> を返します。
+</dd>
+</dl>
 </dd>
 
 
@@ -2664,7 +2670,7 @@ s<span class="p">.</span><span class="nf">write</span> <span class="s2">"</span>
 </dd>
 
 
-<dt class="method-heading" id="I_CONNECT_NONBLOCK"><code>connect_nonblock(server_sockaddr) -&gt; 0</code><span class="permalink">[<a href="../method/Socket/i/connect_nonblock.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.1/Socket.html#method-i-connect_nonblock">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/socket/Socket.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_CONNECT_NONBLOCK"><code>connect_nonblock(server_sockaddr, exception: true) -&gt; 0 | :wait_writable</code><span class="permalink">[<a href="../method/Socket/i/connect_nonblock.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.1/Socket.html#method-i-connect_nonblock">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/socket/Socket.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 ソケットをノンブロッキングモードに設定した後、
@@ -2698,6 +2704,10 @@ results <span class="o">=</span> socket<span class="p">.</span><span class="nf">
 <dt class='method-param'>[PARAM] <code>server_sockaddr</code>:</dt>
 <dd>
 接続先アドレス
+</dd>
+<dt class='method-param'>[PARAM] <code>exception</code>:</dt>
+<dd>
+false を指定すると、<a href="../class/IO=3a=3aWaitWritable.html">IO::WaitWritable</a> を extend した例外を発生させる代わりに <code>:wait_writable</code> を返します。また、既に接続している場合は <a href="../class/Errno=3a=3aEISCONN.html">Errno::EISCONN</a> を発生させる代わりに 0 を返します。
 </dd>
 <dt>[EXCEPTION] <code>Errno::EXXX</code>:</dt>
 <dd>
@@ -2783,7 +2793,7 @@ mesg, sockaddr <span class="o">=</span> s1<span class="p">.</span><span class="n
 </dd>
 
 
-<dt class="method-heading" id="I_RECVFROM_NONBLOCK"><code>recvfrom_nonblock(maxlen, flags=0) -&gt; [String, Addrinfo]</code><span class="permalink">[<a href="../method/Socket/i/recvfrom_nonblock.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.1/Socket.html#method-i-recvfrom_nonblock">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/socket/Socket.md">edit</a>]</span></dt>
+<dt class="method-heading" id="I_RECVFROM_NONBLOCK"><code>recvfrom_nonblock(maxlen, flags=0, outbuf=nil, exception: true) -&gt; [String, Addrinfo] | :wait_readable</code><span class="permalink">[<a href="../method/Socket/i/recvfrom_nonblock.html">permalink</a>][<a href="https://docs.ruby-lang.org/en/3.1/Socket.html#method-i-recvfrom_nonblock">rdoc</a>][<a href="https://github.com/rurema/doctree/edit/master/manual/api/socket/Socket.md">edit</a>]</span></dt>
 <dd class="method-description">
 <p>
 ソケットをノンブロッキングモードに設定した後、
@@ -2806,6 +2816,14 @@ Errno::EWOULDBLOCK、Errno::EAGAIN のような待ってからリトライする
 <dt class='method-param'>[PARAM] <code>flags</code>:</dt>
 <dd>
 フラグ
+</dd>
+<dt class='method-param'>[PARAM] <code>outbuf</code>:</dt>
+<dd>
+受け取ったデータを格納する文字列を指定します。
+</dd>
+<dt class='method-param'>[PARAM] <code>exception</code>:</dt>
+<dd>
+false を指定すると、<a href="../class/IO=3a=3aWaitReadable.html">IO::WaitReadable</a> を extend した例外を発生させる代わりに <code>:wait_readable</code> を返します。
 </dd>
 <dt>[EXCEPTION] <code>Errno::EXXX</code>:</dt>
 <dd>

@@ -1,6 +1,6 @@
 # Net::SMTP#authenticate
 
-### def authenticate(user, secret, authtype) -> ()
+### def authenticate(user, secret, authtype = DEFAULT_AUTH_TYPE) -> ()
 
 認証を行います。
 
@@ -10,6 +10,6 @@
 
 - **param** `user` -- 認証で使うアカウント名
 - **param** `secret` -- 認証で使うパスワード
-- **param** `authtype` -- 認証の種類(:plain, :login, :cram_md5 のいずれか)
+- **param** `authtype` -- 認証の種類(:plain, :login, :cram_md5 のいずれか)。省略すると `:plain` です
 
 - **SEE** [Net::SMTP.start](../../../method/Net=3a=3aSMTP/s/start.md), [Net::SMTP#start](../../../method/Net=3a=3aSMTP/i/start.md)

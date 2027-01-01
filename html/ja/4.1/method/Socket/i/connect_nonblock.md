@@ -1,6 +1,6 @@
 # Socket#connect_nonblock
 
-### def connect_nonblock(server_sockaddr) -> 0
+### def connect_nonblock(server_sockaddr, exception: true) -> 0 | :wait_writable
 
 ソケットをノンブロッキングモードに設定した後、
 [man:connect(2)] を呼び出します。
@@ -31,5 +31,6 @@ results = socket.read
 ```
 
 - **param** `server_sockaddr` -- 接続先アドレス
+- **param** `exception` -- false を指定すると、[IO::WaitWritable](../../../class/IO=3a=3aWaitWritable.md) を extend した例外を発生させる代わりに `:wait_writable` を返します。また、既に接続している場合は [Errno::EISCONN](../../../class/Errno=3a=3aEISCONN.md) を発生させる代わりに 0 を返します。
 - **raise** `Errno::EXXX` -- [man:connect(2)] がエラーを報告した場合に発生します。詳しくは
        man を参照してください。
